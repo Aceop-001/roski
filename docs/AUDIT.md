@@ -157,3 +157,15 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | Motion | 4 | two animations, each with a reason (hero entrance, step-by-step reveal); reduced-motion verified at mount; the pin's payoff is modest |
 | Data honesty | 5 | every figure from `/stats` or a row, provenance labels ("ours" vs "QIE explorer"), freshness footer on every data page, "0 with a passport" shown as-is on mainnet |
 | **Average** | **4.33** | ≥ 4.0 → no mandatory fixes (§13) |
+
+## Docs — M13, 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/web` | **23 passed** (+2: `endpointsOf(openapi)` lists every route with params, response schema and statuses; empty doc → []) |
+| `/docs` content | all 8 API routes rendered **from the live `openapi.json`** (no hand-copied endpoint list); sections Quickstart · API v1 · Errors · SDK · CLI · Recipes · Contract; safety note present; degraded state if `openapi.json` is unreachable |
+| Docs recipes executed | quickstart `curl` on an unclaimed contract → HTTP 200; CI-gate `npx roski resolve … || …` → blocked with exit 1; badge URL → 200 `image/svg+xml` |
+| Lighthouse mobile after M13 | `/` perf 98–99, a11y 100, **best practices 100** (the `/docs` prefetch 404 is gone), SEO 100 · `/explore` 99 / 100 / 100 / 100 · `/docs` 97 / **100** / 100 / 100 |
+| Accessibility finding | `/docs` a11y 96: two in-paragraph links distinguished by colour only (accent on muted 2.57:1 < 3:1) → always underlined |
+| `/docs` layout | 0 px horizontal overflow at 390 and 1440; no console or network errors |
+| README | rewritten for evaluators; test counts from a fresh run (49 + 75 + 23 + 7 + 6 = **160**); every on-chain claim linked to the testnet explorer; testnet claim count checked against the chain (`totalClaims` = 5, 2 re-claims → 7 claim txs) after correcting a draft that said 6 |

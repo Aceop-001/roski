@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import { Fragment } from "react";
+import Link from "next/link";
+import { api, API_URL } from "@/lib/api";
+import { endpointsOf } from "@/lib/openapi";
+import { Code } from "@/components/code";
+import { SAFETY_NOTE } from "@/lib/verdict";
+
+export const metadata: Metadata = { title: "Docs", description: "Roski API v1, TypeScript SDK, CLI and recipes — generated from the live OpenAPI document." };
+export const dynamic = "force-dynamic";
+
+const SECTIONS = [["quickstart", "Quickstart"], ["api", "API v1"], ["errors", "Errors"], ["sdk", "SDK"], ["cli", "CLI"], ["recipes", "Recipes"], ["contract", "Contract"]] as const;
+const ERRORS = [
+  ["400", "invalid_address", "Path address is not 0x + 40 hex."], ["400", "invalid_cursor", "Cursor was not issued by this API for this sort."],
+  ["400", "invalid_query", "A query parameter is out of range (e.g. limit 0)."], ["404", "not_found", "Contract not in the registry (never returned by /resolve)."],
+  ["429", "rate_limited", "60 requests/min per IP, burst 20. Honour Retry-After."], ["502", "rpc_error", "Upstream chain error."],
+  ["503", "indexer_unavailable", "The indexer has not committed a block yet."],
+] as const;
+
+function H2({ id, children }: { id: string; children: React.ReactNode }) {
+  return <h2 id={id} className="display scroll-mt-20 text-[clamp(32px,4vw,52px)]">{children}</h2>;
+}
+
+export default async function Docs() {
+  const oa = await api.openapi();
+  const endpoints = oa.ok ? endpointsOf(oa.doc) : [];
+  return (
+    <div className="pt-10 sm:pt-14 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
+      <nav aria-label="On this page" className="hidden lg:block">
+        <ul className="sticky top-24 space-y-2 text-sm text-muted">
+          {SECTIONS.map(([id, l]) => <li key={id}><a href={`#${id}`} className="hover:text-text">{l}</a></li>)}
+        </ul>
+      </nav>
+      <article className="min-w-0 space-y-20">
+        <header>
+          <p className="text-xs uppercase tracking-wider text-muted">Documentation</p>
+          <h1 className="display mt-2 text-[clamp(40px,6vw,80px)]">Build on Roski.</h1>
+          <p className="mt-4 max-w-2xl text-muted">A read API over QIE contracts and their passports, a TypeScript SDK, a CLI and an SVG badge. Every response says which block it reflects.</p>
+          <p className="mt-3 font-mono text-xs text-muted">Base URL used by this page: <span className="text-text">{API_URL}</span></p>
+        </header>
+
+        <section aria-labelledby="quickstart" className="space-y-5">
+          <H2 id="quickstart">Quickstart</H2>
+          <p className="max-w-2xl text-sm leading-6 text-muted">Ask whether a contract has a passport. Unclaimed contracts answer <span className="font-mono">claimed: false</span> with HTTP 200 — never a 404 — so you can call this for any address.</p>
+          <Code label="curl" code={`curl -s ${API_URL}/resolve/0x<contract-address>`} />
+          <Code label="Response (envelope)" code={`{
+  "data": { "address": "0x…", "claimed": true, "revoked": false, "owner": "0x…", "name": "my-app",
+            "name_hash": "0x…", "attested": false, "owner_verified": true, "claimed_at": 1795844664, "token_id": "…" },
+  "meta": { "source": "chain", "indexed_block": 12232054, "indexed_at": "…", "stale": false,
+            "partial": false, "schema": "v1", "cursor": null },
+  "error": null
+}`} />
+          <ul className="max-w-2xl list-disc space-y-1 pl-5 text-sm text-muted">
+            <li><span className="font-mono text-text">meta.indexed_block</span> is the block our indexer had committed when the answer was built.</li>
+            <li><span className="font-mono text-text">meta.stale</span> is true when the indexer is more than 500 blocks behind, or when <span className="font-mono">/resolve</span> could not reach the chain and answered from its last synced copy (<span className="font-mono">source: &quot;cache&quot;</span>).</li>
+            <li><span className="font-mono text-text">owner_verified</span> means the contract’s own <span className="font-mono">owner()</span> matched the claimant at claim time. Otherwise the passport is self-declared.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="api" className="space-y-5">
+          <H2 id="api">API v1</H2>
+          <p className="max-w-2xl text-sm leading-6 text-muted">
+            Generated from the live <a className="text-accent underline underline-offset-4" href={`${API_URL}/openapi.json`}>openapi.json</a> (OpenAPI 3.1). All responses are JSON envelopes except <span className="font-mono">/health</span> and the badge. Lists use an opaque keyset <span className="font-mono">cursor</span> from <span className="font-mono">meta.cursor</span> — there are no page numbers.
+          </p>
+          {!oa.ok ? (
+            <p role="alert" className="rounded-sm border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger">The API’s OpenAPI document could not be loaded ({oa.message}), so the endpoint list is not shown rather than guessed.</p>
+          ) : (
+            <ol className="divide-y divide-line border-y border-line">
+              {endpoints.map((e) => (
+                <li key={e.method + e.path} className="py-5">
+                  <p className="flex flex-wrap items-baseline gap-3 font-mono text-sm">
+                    <span className="rounded-xs border border-accent/40 px-1.5 text-[11px] text-accent">{e.method}</span>
+                    <span className="break-all text-text">{e.path}</span>
+                  </p>
+                  <p className="mt-2 text-sm text-muted">{e.summary}</p>
+                  {e.params.length > 0 && (
+                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-xs">
+                      {e.params.map((p) => (<Fragment key={p.name}><dt className="text-text">{p.name}{p.required ? "" : "?"}</dt><dd className="text-muted">{p.in} · {p.type}</dd></Fragment>))}
+                    </dl>
+                  )}
+                  <p className="mt-3 font-mono text-xs text-muted">returns <span className="text-text">{e.returns ?? "—"}</span> · status {e.statuses.join(", ")}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="text-xs text-muted">Rate limit: 60 requests per minute per client IP, burst 20 (headers <span className="font-mono">X-RateLimit-Remaining</span>, <span className="font-mono">Retry-After</span>). CORS is limited to the Roski web app; call the API server-side from other origins.</p>
+        </section>
+
+        <section aria-labelledby="errors" className="space-y-5">
+          <H2 id="errors">Errors</H2>
+          <p className="max-w-2xl text-sm text-muted">Errors keep the envelope: <span className="font-mono">{`{"data": null, "meta": {…}, "error": {"code", "message", "retryable"}}`}</span>.</p>
+          <dl className="divide-y divide-line border-y border-line">
+            {ERRORS.map(([s, c, d]) => (
+              <div key={c} className="grid grid-cols-[3.5rem_11rem_1fr] gap-3 py-3 text-sm max-sm:grid-cols-[3rem_1fr]">
+                <dt className="font-mono text-muted">{s}</dt><dd className="font-mono text-text">{c}</dd><dd className="text-muted max-sm:col-span-2">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="sdk" className="space-y-5">
+          <H2 id="sdk">SDK</H2>
+          <p className="max-w-2xl text-sm text-muted"><span className="font-mono">@roski/sdk</span> validates every response against the v1 schemas and throws <span className="font-mono">RoskiError</span> with the API’s error code (or <span className="font-mono">transport</span>). It reads <span className="font-mono">ROSKI_API_URL</span> at call time.</p>
+          <Code label="TypeScript" code={`import { resolve, getContract, listContracts, badgeUrl, RoskiError } from "@roski/sdk";
+
+const p = await resolve("0x…");                 // never throws not_found
+if (p.claimed) console.log(p.name, p.owner, p.owner_verified ? "owner-verified" : "self-declared");
+
+try {
+  const c = await getContract("0x…");           // registry profile: activity, identity, provenance
+  console.log(c.activity.tx_count_72h);
+} catch (e) {
+  if (e instanceof RoskiError && e.code === "not_found") console.log("not in the registry");
+}
+
+const { items, cursor } = await listContracts({ verified: true, sort: "activity", limit: 10 });
+const next = cursor ? await listContracts({ verified: true, sort: "activity", limit: 10, cursor }) : null;
+
+badgeUrl("0x…");                                 // → …/badge/0x….svg`} />
+        </section>
+
+        <section aria-labelledby="cli" className="space-y-5">
+          <H2 id="cli">CLI</H2>
+          <Code label="shell" code={`export ROSKI_API_URL=${API_URL}
+npx roski resolve 0x…              # name, owner, attested
+npx roski check 0x…                # one verdict: found / revoked / none
+npx roski list --verified --limit 10`} />
+          <dl className="divide-y divide-line border-y border-line text-sm">
+            {([["0", "success — every check verdict, every list"], ["1", "not_found — resolve found no live passport, or the API answered 404"], ["2", "transport error, invalid address or usage error"]] as const).map(([c, d]) => (
+              <div key={c} className="grid grid-cols-[4rem_1fr] gap-3 py-3"><dt className="font-mono text-text">exit {c}</dt><dd className="text-muted">{d}</dd></div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="recipes" className="space-y-8">
+          <H2 id="recipes">Recipes</H2>
+          <div className="space-y-3">
+            <h3 className="text-lg text-text">Show a badge in your README</h3>
+            <Code label="markdown" code={`[![Roski passport](${API_URL}/badge/0x<your-contract>.svg)](https://roski.xyz/check/0x<your-contract>)`} />
+            <p className="text-sm text-muted">Three states: <span className="text-accent">claimed · name</span>, <span className="text-danger">revoked</span>, unclaimed. Cached 60 s in browsers, 300 s at the CDN.</p>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-lg text-text">Gate a deploy script on a live passport</h3>
+            <Code label="shell" code={`npx roski resolve "$CONTRACT" > /dev/null || { echo "no live Roski passport for $CONTRACT"; exit 1; }`} />
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-lg text-text">Check before you interact</h3>
+            <Code label="TypeScript" code={`const p = await resolve(target);
+if (!p.claimed) warn(p.revoked ? "passport revoked" : "no passport — nobody has vouched for this contract");
+else if (!p.owner_verified) warn("passport is self-declared");`} />
+            <p className="text-sm text-muted">{SAFETY_NOTE}</p>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-lg text-text">Claim your contract</h3>
+            <p className="max-w-2xl text-sm leading-6 text-muted">Open <span className="font-mono">/claim/&lt;address&gt;</span> with the wallet that controls the contract. You sign one EIP-712 message (domain <span className="font-mono">Roski / 1 / chainId / passport</span>, type <span className="font-mono">Claim(address contractAddr,address claimant,string name,bytes32 commitHash,uint256 nonce,uint256 deadline)</span>) and send one transaction. Names are 1–64 characters of <span className="font-mono">a–z 0–9 -</span>, unique across Roski.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="contract" className="space-y-5">
+          <H2 id="contract">Contract</H2>
+          <p className="max-w-2xl text-sm leading-6 text-muted"><span className="font-mono">BuildPassport</span> is a soulbound ERC-721 (ERC-5192 <span className="font-mono">locked</span> = true for every token). The token id is <span className="font-mono">uint256(uint160(contract))</span>. Revoking burns the token and frees the name; only the last holder can re-claim, which re-mints the same id.</p>
+          <dl className="divide-y divide-line border-y border-line text-sm">
+            {([["QIE testnet (1983)", "0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598", "https://testnet.qie.digital/address/0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598"],
+               ["QIE mainnet (1990)", "not deployed yet", null]] as const).map(([k, v, href]) => (
+              <div key={k} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[12rem_1fr]"><dt className="text-muted">{k}</dt>
+                <dd className="break-all font-mono text-text">{href ? <a className="hover:text-accent" href={href} target="_blank" rel="noreferrer noopener">{v} ↗</a> : v}</dd></div>
+            ))}
+          </dl>
+          <p className="text-sm text-muted">Live system health: <Link href="/status" className="text-accent underline underline-offset-4">/status</Link>.</p>
+        </section>
+      </article>
+    </div>
+  );
+}

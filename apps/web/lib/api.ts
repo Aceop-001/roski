@@ -31,7 +31,17 @@ async function get<T extends z.ZodType>(path: string, schema: T, revalidate: num
   return { ok: true, data: env.data as z.infer<T>, meta: env.meta };
 }
 
+/** Raw OpenAPI document (not enveloped). */
+async function openapi(): Promise<{ ok: true; doc: unknown } | { ok: false; message: string }> {
+  try {
+    const r = await fetch(`${API_URL}/openapi.json`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return { ok: false, message: `HTTP ${r.status}` };
+    return { ok: true, doc: await r.json() };
+  } catch (e) { return { ok: false, message: (e as Error).message }; }
+}
+
 export const api = {
+  openapi,
   stats: () => get("/stats", Stats, 10),
   contracts: (query: string) => get(`/contracts?${query}`, z.array(ContractListItem), 30),
   contract: (a: string) => get(`/contracts/${a}`, ContractProfile, 30),
