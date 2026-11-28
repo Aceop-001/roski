@@ -347,3 +347,34 @@ the server-rendered paint. The 3-line stagger is now a CSS keyframe (`.hero-line
 at first paint: 0/15 loads flash, works without JS, disabled by the global `prefers-reduced-motion` rule. GSAP +
 ScrollTrigger stay on `/` for the single pinned section, which now moves the steps (`y`) instead of dimming them — the
 dimmed resting state failed WCAG contrast (2.16:1). Deviation from §13's literal "GSAP … hero stagger"; the effect is kept.
+
+## D-022 — v3.0 upgrade: owner decisions and corrections to the prompt (2026-11-28)
+
+Owner answers (AskUserQuestion, 2026-11-28):
+- **Mainnet approved** with this procedure: a throwaway deployer key is generated in the build container (`.env`,
+  git-ignored, never printed; address `0x656dCd8563Eea4AdD1A60939f666D5e3725B9178`), the owner funds it, and after
+  deploying it grants every role to the owner's own wallet and renounces its own, so no long-lived authority stays
+  in an ephemeral container.
+- **Testnet first** for the new contracts (ValidatorNames, RoskiGate): local → testnet → mainnet. Overrides the
+  prompt's "Mainnet only" header, consistent with D-003.
+- **Name rules identical** to BuildPassport via one shared `NameRules` library and a parity test; `--` stays allowed
+  (BuildPassport is frozen and allows it); `/check`'s hyphen-variant warning covers `--` lookalikes. Overrides the
+  prompt's "no consecutive `--`".
+- **Start the phases with no external dependency now.**
+
+Corrections to the prompt (its §0 says measured values win and conflicts are recorded here):
+
+| Prompt says | Measured / actual | Applied |
+|---|---|---|
+| `proThreshold` e.g. `25e18` QUSDC wei | QUSDC `0x3F43…5DA5` has **6** decimals (spec v2.3 §2.1) | 25 QUSDC = `25_000_000` |
+| `/pricing` Free tier "API reads at 20 req/s"; Pro "higher rate limit, priority sync"; Protocol "directory placement, integration support" | API limit is 60/min per IP, burst 20; none of the other items can be enforced by an on-chain read | listed only what `RoskiGate` enforces (prompt §13: "if a tier cannot be enforced by a read, do not list it") |
+| Verify with `solidity-single-file` (flattened) "proven" | the flattened file failed (D-007); the clean standard-JSON input reproduces the deploy bytecode byte-for-byte | standard-JSON input |
+| P3 "counts self-correct from `v_activity`" | the API reads `contracts.tx_count_indexed` | pruning also recomputes rows whose txs were pruned |
+| `trustProxy` "a function returning `1`" | implemented as `(addr, hop) => hop === 0` (trust exactly one hop, D-014) | unchanged |
+| `pnpm -r test/lint/build` | repository uses npm workspaces | `npm run … --workspaces` |
+| QIE ID resolver address | no official, verified address known | `address(0)` (criterion skipped, NatSpec-documented) unless the owner supplies one |
+
+Open dependencies (owner): funding the deployer; owner wallet address for the role handover; hosting accounts +
+domain (P2); a QIE validator operator to sign (P4/P5) and a **validator-set source** (without one, `/validators` would
+let any address call itself a validator); other teams' owners to claim their own contracts (DoD #5). Roski will not
+claim contracts it does not control.
