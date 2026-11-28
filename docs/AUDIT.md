@@ -195,3 +195,33 @@ Fixed because M14 found them:
 | Pinned "how it works" steps rested at 0.4 opacity (2.16:1) | animate `y` only |
 | Hero visible → hidden → fade (lazy GSAP), intermittent axe failure | D-021 CSS stagger; 0/15 flashes |
 | Vitest would execute Playwright specs | `vitest.config.ts` scoped to `test/` |
+
+## P0 — Preflight (v3.0 upgrade) — 2026-11-28T12:51Z
+Commit: 0dc607e
+Changed: docs/AUDIT.md only
+Tests: forge 49/49 · core 77/77 · web 23/23 · sdk 7/7 · cli 6/6 (npm workspaces; the prompt's `pnpm -r` maps to `npm run … --workspaces` here)
+Acceptance:
+- `forge build --sizes` → BuildPassport runtime **12,662 B**, initcode 14,019 B (unchanged)
+- `git diff 0dc607e -- packages/contracts/src/BuildPassport.sol` → 0 lines
+- `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm run build` → exit 0
+- `/stats` (local mainnet core, restarted after the container stopped it):
+```json
+{
+ "head_block": 12232716,
+ "indexed_through": 12232716,
+ "lag_blocks": 0,
+ "window_start_block": 12156500,
+ "window_hours": 72,
+ "contracts_total": 297,
+ "contracts_verified": 227,
+ "contracts_with_passport": 0,
+ "seed_status": "complete",
+ "seed_contract_count": 290,
+ "seed_completed_at": 1795847865,
+ "gaps": 0,
+ "reorgs_24h": 0,
+ "rpc_p95_ms": 1436,
+ "last_sync": "2026-11-28T11:20:27.000Z"
+}
+```
+Cut or deviation: finding — for the first seconds after a restart `/stats` reports the previous process's `head_block`, so `lag_blocks` read 0 while the indexer was 806 blocks behind (live head 12,234,227); `/health` correctly returned 503 seconds later. Low severity; fix candidate: write `head_block` at boot before serving.
