@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M4 — database migrations done. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
+Status: **M5 — mainnet seed done (290 contracts).  Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
 
 ## M0 acceptance
 
@@ -37,3 +37,4 @@ npm run migrate          # idempotent — second run prints "up to date"
 npm run backup           # better-sqlite3 db.backup() → services/core/backups/roski-YYYY-MM-DD.db
 npm run test -w @roski/core
 ```
+NODE_USE_ENV_PROXY=1 npm run seed   # ~35 min, resumable; NODE_USE_ENV_PROXY only inside a proxied sandbox

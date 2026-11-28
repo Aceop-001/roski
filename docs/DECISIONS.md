@@ -161,3 +161,31 @@ required and happens only at the owner-approved mainnet stage (D-003).
 | `identity_status` after a re-claim | `revoked` iff `revoked_at IS NOT NULL`; M7 must clear `revoked_at` when a later `Claimed` arrives (highest `(block, logIndex)` wins, §9.5) |
 | Required `sync_state` keys at boot | migrate seeds only keys with a true initial value: `seed_status=pending`, `gaps=0`, `reorgs_24h=0`, `schema_version`. Runtime keys (`head_block`, `indexed_through`, …) are written by their owners, never with placeholder numbers (§0.6) |
 | Views in `001_init.sql`? | kept 001 verbatim; views + the column live in `002_views.sql` |
+
+## D-010 — Seed details (M5)
+
+| Item | Choice | Why |
+|---|---|---|
+| `display_name` / `name_source` from the explorer row's `name` | stored with `name_source='explorer'` when non-null; never overwrites a `passport` or `token` name | §7 already has the column and the `'explorer'` enum value; §8 step 2 is silent |
+| `tx_count_explorer` | from the row's `transaction_count` | §7 column; labelled as the explorer's lifetime count, never shown as ours |
+| Re-seed of an `indexer`-origin row | `origin` becomes `'both'` | §7 enum |
+| Page retry | exponential backoff 1 s, 2 s; 3 consecutive failures → `seed_status='failed'`, cursor kept, exit 1 | §8 rule |
+| Completion | `seed_cursor` deleted, `seed_status='complete'`, `seed_completed_at`, `seed_contract_count = COUNT(*)` | §8 step 4 |
+| Second pass, verified contract not in `contracts` | not inserted; counted and logged as `notInTable` | §8 says "fill … where they are null", i.e. update only |
+| Node `fetch` in this sandbox | run with `NODE_USE_ENV_PROXY=1` (Node's fetch ignores `HTTPS_PROXY` otherwise); not baked into `package.json` because production needs no proxy | sandbox-only |
+
+## D-011 — Seed coverage: `/addresses` omits zero-balance addresses; second pass inserts verified contracts (M5)
+
+Observed 2026-11-28 on `mainnet.qie.digital`: the §8 walk completed (2,868 pages, 0 failures, 33.5 min) but returned
+only **80** contracts. The list is ordered by coin balance and stops at ~143,400 rows of the explorer's 158,480
+addresses; every sampled missing verified contract (e.g. `0xf55614bC…6E29`, `is_contract: true`) has `coin_balance: 0`.
+So most contracts, which hold no QIE, are structurally absent from that endpoint.
+
+Change: `enrichVerified` (the §8 second pass over `/smart-contracts`, which lists all verified contracts) now **inserts**
+a verified contract that is not yet in `contracts` (`origin='seed_explorer'`, `is_verified=1`, explorer name,
+compiler, verified_at, is_proxy, tx_count_explorer) and refreshes `seed_contract_count = COUNT(*)`. Result: 210
+inserted → **contracts_total 290**. `npm run seed` skips the walk when `seed_status='complete'` (`--rewalk` forces it).
+
+Not reachable: ~690 unverified zero-balance contracts (explorer counter 982 − 290). No explorer list exposes them
+(`filter=unverified` is ignored, §2.3). They enter via the M6 indexer when active in the window (`origin='indexer'`).
+The explorer's 982 stays a third-party claim and is never printed as our count (§8).

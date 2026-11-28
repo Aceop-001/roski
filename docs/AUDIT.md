@@ -42,3 +42,15 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | re-claim without re-mint | `test_lifecycle_claim_revoke_reclaim` |
 | `tokenId` assigned late | 6 tests incl. `test_28_exactTokenId` |
 | `abi.decode` in `_control` | `test_30_dirtyOwnerWord` |
+
+## Seed — M5 (QIE mainnet explorer, read-only), 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/core` | **22 passed** (DB 14 + seed 8: walk/lowercase/contracts-only, cursor resume, retry, atomic page commit, idempotent re-run, passport name kept, enrich fill-nulls, enrich insert) |
+| `/addresses` walk | `seed_status=complete`, 2,868 pages, 0 page failures, 33.5 min (log every 50 pages) |
+| `/smart-contracts` pass | 5 pages, 222 rows: 12 updated, 210 inserted (D-011) |
+| `seed_contract_count` / `contracts_total` (`COUNT(*)`) | **290** |
+| verified / with compiler_version / named / proxies | 227 / 222 / 230 / 9 |
+| malformed addresses (not lowercase or ≠ 42 chars) | 0 |
+| explorer's own counters (third-party, not ours) | 982 contracts, 222 verified, 158,480 addresses |

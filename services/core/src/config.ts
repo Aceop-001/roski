@@ -7,4 +7,5 @@ loadEnv({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet:
 
 export const config = {
   dbPath: resolve(process.env.DB_PATH ?? "./data/roski.db"),
+  explorerApi: process.env.EXPLORER_API ?? "https://mainnet.qie.digital/api/v2",
 };
