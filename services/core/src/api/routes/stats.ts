@@ -7,11 +7,12 @@ export function statsRoutes(app: FastifyInstance, deps: ApiDeps) {
     const data = m10("stats", () => {
       const { raw, num } = syncState(db);
       const one = (sql: string) => db.prepare(sql).pluck().get() as number;
-      const head = num("head_block"), through = num("indexed_through");
+      const head = num("head_block"), through = num("indexed_through"), ws = num("window_start_block");
       const lastSync = db.prepare("SELECT max(indexed_at) FROM blocks").pluck().get() as number | null;
       return {
         head_block: head, indexed_through: through, lag_blocks: head !== null && through !== null ? head - through : null,
-        window_start_block: num("window_start_block"), window_hours: deps.windowHours,
+        window_start_block: ws, window_blocks: ws !== null && through !== null ? through - ws + 1 : null,
+        window_hours: deps.windowHours,
         contracts_total: one("SELECT count(*) FROM contracts"),                         // always COUNT(*) of our table (§8)
         contracts_verified: one("SELECT count(*) FROM contracts WHERE is_verified = 1"),
         contracts_with_passport: one("SELECT count(*) FROM passports WHERE revoked_at IS NULL"),

@@ -105,6 +105,7 @@ export const Stats = z.object({
   indexed_through: z.number().int().nullable(),
   lag_blocks: z.number().int().nullable(),
   window_start_block: z.number().int().nullable(),
+  window_blocks: z.number().int().nullable(),          // indexed_through - window_start_block + 1 (v3 P3)
   window_hours: z.number(),
   contracts_total: z.number().int(),
   contracts_verified: z.number().int(),

@@ -295,3 +295,34 @@ Acceptance:
   addresses" on mainnet, with real QUSDC — needs the funded mainnet deployer, and a real validator name for the
   validator row.
 Cut or deviation: D-024.
+
+## P3 — Rolling 72 h window — 2026-11-28T13:40Z
+Commit: the P3 commit (parent c7dc592)
+Changed: `services/core/src/indexer/commit.ts` (window rolls inside the single batch transaction; pruned addresses
+are recomputed), `services/core/src/indexer/run.ts` (`windowBlocksFor`, `initWindow`, `window_floor_block`; `head_block`
+written at boot — the P0 finding), `services/core/src/api/routes/stats.ts` + `packages/shared` (`window_blocks`),
+tests.
+Tests: core **84/84** at this commit (+7 rolling-window tests, `/stats` test extended); typecheck 0.
+Mutation: dropping `touched.push(...pruned)` (no recompute for pruned addresses) first stayed green 83/83 — the
+tests only pruned addresses also touched in the same batch. Added "an address active only in an EARLIER batch is
+recomputed when a later batch prunes its txs"; mutation now red (1 failed | 83 passed), restored 84/84.
+Acceptance (prompt: "after 30 minutes of running, `stats.window.blocks` ≤ 71,681 + one batch; DB size stable across
+two measurements 10 minutes apart"). Live mainnet core restarted on this code at 2026-11-28T12:58:25Z. Before the
+change: `head_block` 12,234,306 − `window_start_block` 12,156,500 = **77,806** blocks held.
+```
+== T+30min 2026-11-28T13:28:37Z
+{'head_block': 12234838, 'indexed_through': 12234838, 'lag_blocks': 0, 'window_start_block': 12163157, 'window_blocks': 71682, 'window_hours': 72}
+blocks rows 71682 txs rows 5344 page_count 5321 freelist 267 page_size 4096
+21794816 data/roski.db
+4144752 data/roski.db-wal
+== T+40min 2026-11-28T13:38:37Z
+{'head_block': 12235004, 'indexed_through': 12235004, 'lag_blocks': 0, 'window_start_block': 12163323, 'window_blocks': 71682, 'window_hours': 72}
+blocks rows 71682 txs rows 5333 page_count 5321 freelist 267 page_size 4096
+21794816 data/roski.db
+4144752 data/roski.db-wal
+```
+`window_blocks` 71,682 = the 71,681-block span counted inclusively (≤ 71,681 + one batch). The window advanced 166
+blocks between measurements with the row count constant; the DB file and `page_count` are identical (SQLite reuses the
+freed pages; no VACUUM needed).
+Cut or deviation: `/stats` exposes the count as flat `window_blocks` (the prompt names `stats.window.blocks`; `/stats`
+is flat, and nesting would break v1 clients). Pruning also recomputes `tx_count_indexed` (D-022).

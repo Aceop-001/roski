@@ -9,6 +9,7 @@ import { createRpc, RateLimited, RPC_BATCH_MAX } from "../src/rpc/client.js";
 import { AdaptivePool } from "../src/rpc/pool.js";
 import { fetchBatch, type BatchData } from "../src/indexer/blocks.js";
 import { commitBatch, commitGap, ReorgDetected } from "../src/indexer/commit.js";
+import { windowBlocksFor, initWindow } from "../src/indexer/run.js";
 import { runFrontier } from "../src/indexer/frontier.js";
 import { rewind } from "../src/indexer/reorg.js";
 
@@ -315,5 +316,76 @@ describe("rewind (§9.4)", () => {
     await expect(rewind(db, async () => bh(0, "x"), 105, { now: 1, maxDepth: 3 })).rejects.toThrow(/halt/i);
     expect(db.prepare("SELECT count(*) FROM blocks").pluck().get()).toBe(5);
     expect(state("indexed_through")).toBe("104");
+  });
+});
+
+// ---------------------------------------------------------------- P3 rolling window (v3 §7)
+describe("rolling window (v3 P3)", () => {
+  const blocksCount = () => db.prepare("SELECT count(*) FROM blocks").pluck().get() as number;
+  beforeEach(() => { setState("window_start_block", "100"); setState("window_floor_block", "100"); });
+
+  it("advances window_start with the checkpoint, prunes rows below it and recomputes counts, in one transaction", async () => {
+    contract(A);
+    // fill 100..1099 with one tx to A per block, window of 200 blocks
+    for (let f = 100; f < 1100; f += 50) commitBatch(db, batch(f, f + 49, (n) => [txTo(n, 0, A)]), { now: 1, windowBlocks: 200 });
+    expect(state("indexed_through")).toBe("1099");
+    expect(state("window_start_block")).toBe(String(1099 - 200));
+    expect(db.prepare("SELECT min(number) FROM blocks").pluck().get()).toBe(899);
+    expect(blocksCount()).toBe(201);
+    expect(db.prepare("SELECT count(*) FROM txs WHERE block_number < 899").pluck().get()).toBe(0);
+    // count recomputed against the new window, not left at the old total
+    expect(db.prepare("SELECT tx_count_indexed FROM contracts").pluck().get()).toBe(201);
+    // +1,000 blocks later: window advanced by exactly 1,000
+    for (let f = 1100; f < 2100; f += 50) commitBatch(db, batch(f, f + 49, (n) => [txTo(n, 0, A)]), { now: 1, windowBlocks: 200 });
+    expect(state("window_start_block")).toBe(String(1899));
+    expect(blocksCount()).toBe(201);
+  });
+
+  it("an address whose last txs were pruned is recomputed to 0 / null, not left stale", () => {
+    contract(A); contract(C2.addr);
+    commitBatch(db, batch(100, 104, (n) => (n === 100 ? [txTo(n, 0, C2.addr)] : [txTo(n, 0, A)])), { now: 1, windowBlocks: 3 });
+    expect(db.prepare("SELECT tx_count_indexed, last_seen_block FROM contracts WHERE address = ?").get(C2.addr))
+      .toEqual({ tx_count_indexed: 0, last_seen_block: null });
+  });
+
+  it("an address active only in an EARLIER batch is recomputed when a later batch prunes its txs", () => {
+    contract(C2.addr);
+    commitBatch(db, batch(100, 104, (n) => (n === 100 ? [txTo(n, 0, C2.addr)] : [])), { now: 1, windowBlocks: 1000 });
+    expect(db.prepare("SELECT tx_count_indexed FROM contracts WHERE address = ?").pluck().get(C2.addr)).toBe(1);
+    commitBatch(db, batch(105, 109), { now: 1, windowBlocks: 5 });     // no tx to C2 here; prunes block 100
+    expect(db.prepare("SELECT tx_count_indexed, last_seen_block FROM contracts WHERE address = ?").get(C2.addr))
+      .toEqual({ tx_count_indexed: 0, last_seen_block: null });
+  });
+
+  it("a commit that throws (reorg) changes neither the window nor any row — no partial prune", () => {
+    commitBatch(db, batch(100, 199), { now: 1, windowBlocks: 50 });
+    const before = { ws: state("window_start_block"), blocks: blocksCount() };
+    const bad = batch(200, 204); bad.blocks[0].parentHash = bh(199, "dead");
+    expect(() => commitBatch(db, bad, { now: 1, windowBlocks: 50 })).toThrow(ReorgDetected);
+    expect({ ws: state("window_start_block"), blocks: blocksCount() }).toEqual(before);
+  });
+
+  it("never moves the window backwards or below the floor", () => {
+    setState("window_floor_block", "150");
+    commitBatch(db, batch(100, 104), { now: 1, windowBlocks: 1000 });   // 104 − 1000 < floor
+    expect(state("window_start_block")).toBe("150");
+  });
+
+  it("without windowBlocks the window is left alone (v2 behaviour)", () => {
+    commitBatch(db, batch(100, 199), { now: 1 });
+    expect(state("window_start_block")).toBe("100");
+    expect(blocksCount()).toBe(100);
+  });
+
+  it("INDEX_WINDOW_HOURS is honoured at boot; floor recorded once", () => {
+    expect(windowBlocksFor(72)).toBe(71_681);
+    expect(windowBlocksFor(24)).toBe(23_893);
+    db.prepare("DELETE FROM sync_state WHERE key IN ('window_start_block','window_floor_block')").run();
+    expect(initWindow(db, 1_000_000, 72)).toEqual({ windowStart: 1_000_000 - 71_681, created: true });
+    expect(state("window_floor_block")).toBe(String(1_000_000 - 71_681));
+    // existing DB from v2 (window set, no floor): floor = existing window start, nothing else changes
+    db.prepare("DELETE FROM sync_state WHERE key = 'window_floor_block'").run();
+    expect(initWindow(db, 2_000_000, 72)).toEqual({ windowStart: 1_000_000 - 71_681, created: false });
+    expect(state("window_floor_block")).toBe(String(1_000_000 - 71_681));
   });
 });

@@ -24,7 +24,12 @@ export function windowStartOf(db: Database.Database): number {
 }
 
 /** §9.2: one transaction per batch — parent check, inserts, creations, recompute, checkpoint. */
-export function commitBatch(db: Database.Database, data: BatchData, o: { now: number }) {
+/**
+ * §9.2 + v3 P3. With `windowBlocks`, the window rolls with the checkpoint: window_start = max(floor, current,
+ * indexed_through − windowBlocks); rows below it are deleted and the counts of every address that lost txs are
+ * recomputed — all inside the same transaction as the checkpoint, so no crash can leave a partial window.
+ */
+export function commitBatch(db: Database.Database, data: BatchData, o: { now: number; windowBlocks?: number }) {
   const storedHash = db.prepare("SELECT hash FROM blocks WHERE number = ?").pluck();
   const insBlock = db.prepare("INSERT OR IGNORE INTO blocks(number,hash,parent_hash,timestamp,tx_count,indexed_at) VALUES (?,?,?,?,?,?)");
   const insTx = db.prepare("INSERT OR IGNORE INTO txs(hash,block_number,tx_index,from_addr,to_addr,status,value_wei) VALUES (?,?,?,?,?,NULL,?)");
@@ -54,9 +59,17 @@ export function commitBatch(db: Database.Database, data: BatchData, o: { now: nu
       markCreated.run(c.address, c.txHash);
       touched.push(c.address);
     }
-    recompute(db, touched, w, o.now);                               // 4. recompute
     db.prepare(setStateSql).run("indexed_through", String(data.to)); // 5. checkpoint
-    db.prepare("DELETE FROM blocks WHERE number < ?").run(w - 2000); // §9.7 prune (cascades to txs)
+    let ws = w;
+    if (o.windowBlocks !== undefined) {                              // 6. roll the window (v3 P3)
+      const floor = Number(db.prepare("SELECT value FROM sync_state WHERE key='window_floor_block'").pluck().get() ?? w);
+      ws = Math.max(floor, w, data.to - o.windowBlocks);
+      if (ws !== w) db.prepare(setStateSql).run("window_start_block", String(ws));
+      const pruned = db.prepare("SELECT DISTINCT to_addr FROM txs WHERE block_number < ? AND to_addr IS NOT NULL").pluck().all(ws) as string[];
+      db.prepare("DELETE FROM blocks WHERE number < ?").run(ws);    // cascades to txs
+      touched.push(...pruned);
+    }
+    recompute(db, touched, ws, o.now);                              // 4. recompute against the (new) window
   })();
 }
 
