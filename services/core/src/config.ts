@@ -14,6 +14,7 @@ export const config = {
   concurrency: Number(process.env.INDEX_CONCURRENCY ?? 16),
   maxConcurrency: Number(process.env.INDEX_MAX_CONCURRENCY ?? 32),
   confirmations: Number(process.env.INDEX_CONFIRMATIONS ?? 12),   // applied to passport sync (§9.5), see D-012
+  port: Number(process.env.PORT ?? 4000),
   passportAddress: process.env.PASSPORT_ADDRESS || null,
   passportDeployBlock: process.env.PASSPORT_DEPLOY_BLOCK ? Number(process.env.PASSPORT_DEPLOY_BLOCK) : null,
 };

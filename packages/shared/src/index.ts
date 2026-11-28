@@ -1,2 +1,132 @@
-// @roski/shared — zod schemas + TS types shared by api/sdk/web (§3). Populated from M8.
-export {};
+// @roski/shared — Zod schemas + TS types shared by api/sdk/web (§3). The API's openapi.json is generated from these.
+import { z } from "zod";
+
+export const Address = z.string().regex(/^0x[0-9a-f]{40}$/, "lowercase 0x-prefixed 20-byte address");
+
+export const Meta = z.object({
+  source: z.enum(["indexer", "chain", "cache"]),
+  indexed_block: z.number().int().nullable(),   // == sync_state.indexed_through at read time (§10)
+  indexed_at: z.string().nullable(),            // ISO time that block was indexed
+  stale: z.boolean(),                           // head − indexed_through > 500, or /resolve fell back to cache
+  partial: z.boolean(),                         // gaps recorded, or seed not complete
+  schema: z.literal("v1"),
+  cursor: z.string().nullable(),
+});
+export type Meta = z.infer<typeof Meta>;
+
+export const ErrorCode = z.enum(["invalid_address", "invalid_cursor", "invalid_query", "not_found", "rate_limited",
+  "rpc_error", "indexer_unavailable"]);
+export const ApiErrorBody = z.object({ code: ErrorCode, message: z.string(), retryable: z.boolean() });
+
+export const envelope = <T extends z.ZodType>(data: T) =>
+  z.object({ data: data.nullable(), meta: Meta, error: ApiErrorBody.nullable() });
+
+export const IdentityStatus = z.enum(["unclaimed", "claimed", "revoked"]);
+
+export const ContractListItem = z.object({
+  address: Address,
+  name: z.string().nullable(),                  // passport name when claimed, else DB display_name (§10)
+  is_verified: z.boolean(),
+  identity_status: IdentityStatus,
+  ownership_verified: z.boolean(),
+  tx_count_indexed: z.number().int(),           // ours: txs in the indexed window
+  tx_count_explorer: z.number().int().nullable(), // third-party lifetime count from the explorer
+  last_active_block: z.number().int().nullable(),
+  last_active_at: z.number().int().nullable(),  // unix s, from blocks; null when that block is pruned
+  origin: z.enum(["seed_explorer", "indexer", "both"]),
+});
+export type ContractListItem = z.infer<typeof ContractListItem>;
+
+export const ContractProfile = ContractListItem.extend({
+  activity: z.object({
+    tx_count_indexed: z.number().int(),
+    tx_count_24h: z.number().int(),
+    tx_count_72h: z.number().int(),
+    last_active_at: z.number().int().nullable(),
+    trend: z.object({ direction: z.enum(["up", "down", "flat"]), last_24h: z.number().int(), prev_24h: z.number().int() }).nullable(),
+    window_start_block: z.number().int(),
+  }),
+  identity: z.object({
+    status: IdentityStatus,
+    token_id: z.string().nullable(),
+    owner: Address.nullable(),
+    name: z.string().nullable(),
+    attested: z.boolean(),
+    ownership_verified: z.boolean(),
+    claimed_at: z.number().int().nullable(),
+    revoked_at: z.number().int().nullable(),
+    revocation_count: z.number().int(),
+  }),
+  provenance: z.object({
+    origin: z.enum(["seed_explorer", "indexer", "both"]),
+    name_source: z.enum(["passport", "token", "explorer", "none"]),
+    seeded_at: z.number().int().nullable(),
+    compiler_version: z.string().nullable(),
+    verified_at: z.number().int().nullable(),
+    is_proxy: z.boolean().nullable(),
+    creator: Address.nullable(),
+    creation_tx: z.string().nullable(),
+    creation_block: z.number().int().nullable(),
+    creation_status: z.enum(["confirmed", "unresolved"]).nullable(),
+    first_seen_block: z.number().int().nullable(),
+  }),
+});
+export type ContractProfile = z.infer<typeof ContractProfile>;
+
+export const Tx = z.object({
+  hash: z.string(),
+  block_number: z.number().int(),
+  tx_index: z.number().int(),
+  from: Address,
+  to: Address.nullable(),
+  value_wei: z.string(),
+  status: z.null(),                             // receipts are not fetched (§2.2)
+  timestamp: z.number().int().nullable(),
+  status_note: z.string(),
+});
+export type Tx = z.infer<typeof Tx>;
+
+export const Resolve = z.object({
+  address: Address,
+  claimed: z.boolean(),                         // false when unclaimed OR revoked; 200 either way, never 404
+  revoked: z.boolean(),
+  owner: Address.nullable(),                    // after a revoke: the last holder (the only one who may re-claim)
+  name: z.string().nullable(),
+  name_hash: z.string().nullable(),
+  attested: z.boolean(),
+  owner_verified: z.boolean(),
+  claimed_at: z.number().int().nullable(),
+  token_id: z.string(),
+});
+export type Resolve = z.infer<typeof Resolve>;
+
+export const Stats = z.object({
+  head_block: z.number().int().nullable(),
+  indexed_through: z.number().int().nullable(),
+  lag_blocks: z.number().int().nullable(),
+  window_start_block: z.number().int().nullable(),
+  window_hours: z.number(),
+  contracts_total: z.number().int(),
+  contracts_verified: z.number().int(),
+  contracts_with_passport: z.number().int(),
+  seed_status: z.enum(["pending", "partial", "complete", "failed"]),
+  seed_contract_count: z.number().int().nullable(),
+  seed_completed_at: z.number().int().nullable(),
+  gaps: z.number().int(),
+  reorgs_24h: z.number().int(),
+  rpc_p95_ms: z.number().nullable(),
+  last_sync: z.string().nullable(),
+});
+export type Stats = z.infer<typeof Stats>;
+
+export const Health = z.object({ status: z.enum(["ok", "degraded"]), lag_blocks: z.number().int().nullable() });
+
+export const ListQuery = z.object({
+  q: z.string().max(80).optional(),
+  verified: z.enum(["0", "1"]).optional(),
+  identity: IdentityStatus.optional(),
+  sort: z.enum(["activity", "recent", "name", "created"]).default("activity"),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  cursor: z.string().optional(),
+});
+export type ListQuery = z.infer<typeof ListQuery>;

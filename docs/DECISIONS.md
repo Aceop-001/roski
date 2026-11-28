@@ -222,3 +222,31 @@ The explorer's 982 stays a third-party claim and is never printed as our count (
 | `contracts.display_name` | not written by passport sync; the API composes name = passport name when claimed | avoids losing the explorer name on revoke |
 | Testnet vs mainnet | passport is only on testnet (chain 1983) until the owner approves mainnet, so M7 ran against a **separate** DB `data/roski-testnet.db` with testnet RPC; the mainnet DB has no passport rows yet | owner rule D-003: keep testnet and mainnet separate |
 | One-shot command | `tsx src/indexer/passports.ts` checks the chain id, syncs once, exits; `main.ts` repeats it every 30 s when `PASSPORT_ADDRESS` and `PASSPORT_DEPLOY_BLOCK` are set | — |
+
+## D-014 — API details, and `trustProxy: 1` no longer works as §10 describes (M8)
+
+**Security finding.** Fastify **5.12.8** (what `fastify@5` resolves to on 2026-11-28) makes a *numeric* `trustProxy`
+fail closed — `lib/request.js`: `if (typeof tp === 'number') return function () { return false }`. With the spec's
+literal `trustProxy: 1`, `X-Forwarded-For` is ignored and `req.ip` is the socket address — behind Railway, the edge proxy
+for every visitor: one global 60/min bucket, the exact failure §10 warns about. Observed with `fastify.inject`:
+`trustProxy: 1` → `ip 127.0.0.1` for any XFF; `true` → leftmost (spoofable). Resolution: `trustProxy: (addr, hop) => hop === 0`
+— trust only the socket peer and take the address it appended, which is §10's stated intent. **Assumption:** every
+request reaches the app through Railway's single edge proxy (a direct connection could set its own rightmost XFF).
+If a CDN is added in front, trust `hop <= 1`. Regression tests: forged prefixes share a bucket; a different appended hop
+gets its own; no-XFF direct client is keyed by socket.
+
+| Item | Choice | Why |
+|---|---|---|
+| Rate limit | own token bucket (capacity 20, refill 1/s = 60/min) in `api/ratelimit.ts`, `X-RateLimit-Limit/Remaining`, `Retry-After`, 429 `rate_limited` | §10 asks for "60/min, burst 20"; `@fastify/rate-limit` is a fixed window with no burst. `@fastify/rate-limit` stays installed but unused |
+| Memo vs meta | 30 s / 10 s memo holds **data only**; `meta` is rebuilt per response | §10: `meta.indexed_block` must equal `indexed_through` at read time |
+| `/contracts` sorts (keyset) | activity = `tx_count_indexed` desc; recent = `last_seen_block` desc; created = `creation_block` desc; name = `lower(name)` asc; unknowns last; tie-break `address` asc; cursor `{k, i}` type-checked per sort | §10 cursor shape; never offset |
+| `name` | passport name when claimed, else `display_name` | §10 mapping; D-013 |
+| `q` | `0x…` → address prefix; otherwise case-insensitive name substring, LIKE wildcards escaped | §10 "address prefix or name" |
+| `tx_count_24h`, `trend` | by block timestamp relative to the `indexed_through` block; `trend = {direction, last_24h, prev_24h}` or `null` unless the window start is ≥ 48 h before that block | §10 leaves `trend`'s shape open |
+| `/transactions` | incoming txs (`to_addr = address`), newest first, cursor `{k: block, i: tx_index}`, `status: null` + `status_note` | §2.2 no receipts |
+| `/resolve` | live `eth_call resolve()` + `nameOf()` in one batch, 5 s timeout; on error/timeout → cached passport row with `meta.source='cache'`, `stale: true`; no passport configured on this chain → DB (`source='indexer'`) | §10, §14.6 |
+| Badge | three states `claimed` (with name) / `revoked` / `unclaimed`, from the passport table; all text XML-escaped | §10, §14.4 |
+| `/health` | 200 `{status:'ok', lag_blocks}` when `head − indexed_through ≤ 500`, else 503 `degraded`; no envelope | §10 |
+| 503 `indexer_unavailable` | contract routes before the first commit | §10 error list |
+| Extra error code | `400 invalid_query` for out-of-range `limit` / bad enum params | §10's list has no code for a bad query parameter |
+| OpenAPI | 3.1.0 built from `@roski/shared` Zod schemas via `z.toJSONSchema` | §10 |

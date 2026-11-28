@@ -79,3 +79,13 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | Live run 2 | **0 events, 0 inserted** (M7 acceptance) |
 | Full replay with cursor reset | 0 applied, 0 inserted, rows **byte-identical** |
 | DB vs on-chain `resolve()` / `nameOf()` / `revocations()` for all 5 | **5/5 MATCH** on claimed, owner, attested, ownerVerified, revoked, claimedAt, name, revocation count |
+
+## API — M8, 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/core` | **75 passed** (+25 API via `fastify.inject`: all 8 routes; meta == indexed_through incl. after memo; stale > 500; partial; list fields + name mapping; **cursor round-trip for all 4 sorts**; sort orders; filters incl. escaped LIKE; 400 invalid_cursor / invalid_query / invalid_address; 404; profile activity/trend/identity/provenance; trend null when window too short; tx pagination; resolve 200 `claimed:false` + `no-store`; **revoked resolves with last holder**; live eth_call; timeout + error → cache `stale:true` < 2 s; badge 3 states + cache header; stats; health 200/503; 503 indexer_unavailable; openapi 8 paths; **burst 20 → 429 + Retry-After**; **forged XFF shares a bucket**; socket keying; CORS allowlist + previews, no credentials; 64 KB body limit) |
+| `npm run typecheck` (all workspaces) | exit 0 |
+| Live, mainnet DB via `curl` | 8/8 routes answer; `/stats` head 12,228,643 = indexed_through, lag 0, contracts_total 292, verified 227; top contract `SimplePushOracle` 570 txs in window (explorer lifetime 13,932, labelled separately); errors 400/404/400/404 with correct codes |
+| Live `/resolve` against testnet passport | `source: chain`, `roski-demo-1b` claimed/owner/ownerVerified from the contract; unreachable RPC → `source: cache`, `stale: true` in 2 ms; cached `name_hash` = on-chain value |
+| Finding | Fastify 5.12.8 numeric `trustProxy` fails closed → fixed with a one-hop trust function (D-014) |

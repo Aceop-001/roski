@@ -1,10 +1,11 @@
-// @roski/core — one process: indexer now (M6); passport sync (M7) and API (M8) join here.
+// @roski/core — one process, one SQLite handle: API (M8) + indexer (M6) + passport sync (M7).
 import { openDb } from "./db/index.js";
 import { migrate } from "./db/migrate.js";
 import { config } from "./config.js";
 import { startIndexer } from "./indexer/run.js";
 import { syncPassports } from "./indexer/passports.js";
 import { createRpc } from "./rpc/client.js";
+import { buildServer } from "./api/server.js";
 
 const db = openDb(config.dbPath);
 migrate(db);
@@ -21,5 +22,8 @@ if (config.passportAddress && config.passportDeployBlock !== null) {
     .finally(() => { if (!stopping) setTimeout(tick, 30_000); });
   void tick();
 } else console.log("core: PASSPORT_ADDRESS / PASSPORT_DEPLOY_BLOCK not set — passport sync off");
+const app = await buildServer({ db, windowHours: config.windowHours, logger: true,
+  passport: config.passportAddress, rpc: config.passportAddress ? createRpc(config.rpcUrl, { timeoutMs: 5000 }) : null });
+await app.listen({ port: config.port, host: "0.0.0.0" });
 await startIndexer(db, config, { stop: () => stopping });
 db.close();

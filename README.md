@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M7 — passport sync verified against the testnet passport; mainnet indexer live (72 h, lag 0–1), 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
+Status: **M8 — REST API v1 (8 routes) serving live mainnet rows; indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
 
 ## M0 acceptance
 
@@ -37,4 +37,15 @@ npm run migrate          # idempotent — second run prints "up to date"
 npm run backup           # better-sqlite3 db.backup() → services/core/backups/roski-YYYY-MM-DD.db
 npm run test -w @roski/core
 npm run seed             # mainnet explorer seed, ~35 min, resumable (in a proxied sandbox prefix NODE_USE_ENV_PROXY=1)
+```
+
+## API (local)
+
+```bash
+npm run dev:core                                   # API :4000 + indexer in one process
+curl -s localhost:4000/api/v1/health
+curl -s localhost:4000/api/v1/stats
+curl -s "localhost:4000/api/v1/contracts?sort=activity&limit=5"
+curl -s localhost:4000/api/v1/resolve/0x<address>   # 200 with claimed:false when unclaimed
+curl -s localhost:4000/api/v1/openapi.json
 ```
