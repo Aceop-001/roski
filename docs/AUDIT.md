@@ -124,3 +124,12 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | **Browser E2E on QIE testnet** (Playwright, injected EIP-1193 provider; key stays in the Node test process) | connect → taken name `roski-demo-3` blocked in preview with **0 signatures** → preview "owner-verified" → `eth_signTypedData_v4` → `eth_sendTransaction` (page sends no gas; wallet estimates 161,331 +20 %) → **success screen**; tx `0x0aa16046…1382` block 10,020,985 status success; on-chain `claimed`, `ownerVerified`, `nameOf = roski-demo-5b`, `revocations = 1`; `/check` then shows "Passport found" |
 | Reject path | wallet rejection (code 4001) → "You cancelled the request in your wallet. Nothing was signed or sent." |
 | Finding | QIE `eth_fillTransaction` under-estimates gas → D-017 |
+
+## SDK + CLI — M11, 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/sdk` | **7 passed** (default URL + `ROSKI_API_URL` at call time; resolve validated; 404 → `not_found`; network/malformed → `transport`; invalid address rejected without a request; `listContracts` query + cursor; `badgeUrl`) |
+| `npm run test -w @roski/cli` | **6 passed** (resolve prints name/owner/attested → 0; unclaimed/revoked → 1; check three verdicts + safety note → 0; `list --verified --limit 10`; transport → 2; invalid address → 2 with no request; unknown command → 2; API 404 → 1) |
+| Live (`npx roski`, local mainnet core :4000 / testnet core :4001) | testnet `resolve roski-demo-1b` → fields, exit 0; testnet `check` → "Passport found — roski-demo-5b", exit 0; mainnet `resolve` unclaimed → exit 1; mainnet `check` → "No passport" + note, exit 0; `list --verified --limit 5` → 5 real rows, exit 0; unreachable API → exit 2; `0x12` → exit 2 |
+| **Fresh clone** | first attempt **failed** (`npm ci` exit 2: workspace `prepare` ran cli before sdk) → fixed with one ordered root `prepare`; then `npm ci` exit 0, `node_modules/.bin/roski → ../@roski/cli/bin/roski.mjs`, `npx roski resolve …` exit 0 and `npx roski list …` exit 0 **without any build command**; typecheck 0; M0 `build -w @roski/shared` 0; sdk 7 · cli 6 · core 75 · web 20 passed |

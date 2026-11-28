@@ -301,3 +301,16 @@ wallet estimates.
 | Signing | `claimTypedData()` = §6.3 domain `Roski/1/chainId/passport`, exact `Claim(...)` type; nonce read from `nonces(account)`; deadline now + 30 min; optional note → `commitHash = keccak256(note)` else `0x0` | §6.3, §6.4 |
 | Errors | custom errors decoded by name (`NameTaken`, `BadSignature`, …) into sentences; user rejection → "Nothing was signed or sent" | — |
 | Web TS target | ES2020 (BigInt literals; viem is bigint-native); `typecheck` runs with `--incremental false` | a stale `tsconfig.tsbuildinfo` kept reporting ES2017 errors after the change |
+
+## D-018 — SDK + CLI (M11)
+
+| Item | Choice | Why |
+|---|---|---|
+| "`npx roski` from a fresh clone with no build step" | committed executable launcher `packages/cli/bin/roski.mjs` (`bin` target exists at link time) that imports `../dist/index.js`; **one root `prepare`** builds `shared → sdk → cli` during `npm ci` | a `bin` pointing at an unbuilt `dist/` is not linkable; per-workspace `prepare` scripts are **not** run in dependency order by npm (observed: `@roski/cli` compiled before `@roski/sdk` existed → `npm ci` exit 2) |
+| Exit codes | 0 success (every `check` verdict, every `list`); **1 not_found** = `resolve` with no live passport (unclaimed or revoked) or any API 404; **2** = transport error, invalid address or usage error | §12 lists 0/1/2; `/resolve` never 404s, so `resolve` maps "no live passport" to 1 for scripting (`roski resolve x && …`) |
+| SDK errors | `RoskiError { code, status, retryable }`; `code` is the API's §10 code, or `transport` / `invalid_address` from the SDK | — |
+| SDK validation | every response parsed with the `@roski/shared` Zod envelope; mismatch → `transport` | the SDK never returns unvalidated data |
+| `ROSKI_API_URL` | read at call time; default `https://api.roski.xyz/api/v1` (§12) — **that host is not live until the §16 deploy**, so today the env var must point at a running core | §12 |
+| `listContracts` | returns `{ items, cursor }`; keyset cursor only | §10 |
+| `check` text | same three verdicts as `/check` + §11 safety note verbatim; never "unverified" | §11 |
+| No gas filling in SDK/CLI | read-only; no transactions | D-017 does not apply |

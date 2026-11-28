@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M10 — /explore, /p profile and /check verdicts and /claim (wallet sign + tx, proven on testnet) on live data; REST API v1 (8 routes); indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.**
+Status: **M11 — SDK + `npx roski` CLI; /explore, /p profile and /check verdicts and /claim (wallet sign + tx, proven on testnet) on live data; REST API v1 (8 routes); indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.**
 
 ## M0 acceptance
 
@@ -56,4 +56,19 @@ curl -s localhost:4000/api/v1/openapi.json
 npm run dev:core                                              # API on :4000
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1 npm run dev:web   # http://localhost:3000/explore
 npm run test -w @roski/web
+```
+
+## SDK and CLI
+
+```bash
+npm ci                                            # builds shared → sdk → cli; no separate build step
+export ROSKI_API_URL=http://localhost:4000/api/v1 # default https://api.roski.xyz/api/v1 is not live until deploy
+npx roski resolve 0x<address>                     # name, owner, attested — exit 1 if no live passport
+npx roski check 0x<address>                       # verdict: found / revoked / none
+npx roski list --verified --limit 10
+```
+
+```ts
+import { resolve, getContract, listContracts, badgeUrl } from "@roski/sdk";
+const p = await resolve("0x…");          // { claimed, revoked, owner, name, attested, owner_verified, … }
 ```
