@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { shortAddr, fmtInt, relTime, identityBadge, sourceBadge } from "../lib/format";
+import { shortAddr, fmtInt, relTime, identityBadge, sourceBadge, fmtBlocks } from "../lib/format";
 import { exploreParams, contractsQuery, exploreHref } from "../lib/explore";
 
 describe("format", () => {
@@ -10,6 +10,12 @@ describe("format", () => {
     expect(fmtInt(13932)).toBe("13,932");
     expect(fmtInt(0)).toBe("0");
     expect(fmtInt(null)).toBe("—");
+  });
+  it("fmtBlocks pluralises", () => {
+    expect(fmtBlocks(1)).toBe("1 block");
+    expect(fmtBlocks(0)).toBe("0 blocks");
+    expect(fmtBlocks(1500)).toBe("1,500 blocks");
+    expect(fmtBlocks(null)).toBe("—");
   });
   it("relTime", () => {
     const now = 1_800_000_000;

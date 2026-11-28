@@ -41,3 +41,5 @@ const trim = (u: string) => u.replace(/\/$/, "");
 export const explorerTx = (hash: string, base: string) => `${trim(base)}/tx/${hash}`;
 export const explorerAddress = (a: string, base: string) => `${trim(base)}/address/${a}`;
 export const EXPLORER_URL = process.env["NEXT_PUBLIC_EXPLORER_URL"] ?? "https://mainnet.qie.digital";   // runtime on the server (D-016)
+
+export const fmtBlocks = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${fmtInt(n)} ${n === 1 ? "block" : "blocks"}`);

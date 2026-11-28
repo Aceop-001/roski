@@ -314,3 +314,15 @@ wallet estimates.
 | `listContracts` | returns `{ items, cursor }`; keyset cursor only | §10 |
 | `check` text | same three verdicts as `/check` + §11 safety note verbatim; never "unverified" | §11 |
 | No gas filling in SDK/CLI | read-only; no transactions | D-017 does not apply |
+
+## D-019 — Design pass (M12)
+
+| Item | Choice | Why |
+|---|---|---|
+| Home `/` | §11 sections: 3-line hero, live stat strip (`/stats`), problem/solution, 3 steps, 5-contract preview (`/contracts?sort=activity&limit=5`), CLI + SDK snippet, freshness footer; no hard-coded numbers | §11 rule 5 |
+| Motion | GSAP + ScrollTrigger **only on `/`**: 0.6 s 3-line hero stagger + **one** pinned section (the 3 steps, desktop ≥ 1024 px, 500 px of scroll, steps 2–3 brighten from 0.4); Lenis on desktop with a fine pointer only; both **dynamically imported after first paint**; `prefers-reduced-motion` returns before any timeline exists | §13 motion budget; keeps `/` route JS at ~1 kB |
+| Framer Motion | not used | budget is a ceiling; nothing needed it, and it would cost Lighthouse |
+| `/status` | 7 rows from `/stats`: API, indexer lag (< 12 ok, ≤ 500 warn), indexed window, seed, gaps, reorgs (24 h), RPC p95 (< 800 ok, < 2000 warn) | §11 |
+| Metadata in `<head>` | `next.config.ts` `htmlLimitedBots: /.*/` | Next 15 streams metadata into `<body>` for browser UAs on dynamic routes; Lighthouse (and some crawlers) then report "no meta description" — observed on `/` (SEO 90) |
+| Lighthouse | `lighthouse@13.6.0` (published 2026-10-27) from the scratchpad against the pre-installed Chromium, mobile emulation (default), 3 runs per page | QA tool, not a project dependency |
+| Nav | Explore · Check · Docs · Status | `/check` is a primary job; `/docs` arrives in M13 (until then its prefetch 404s in the console → Best Practices 96) |

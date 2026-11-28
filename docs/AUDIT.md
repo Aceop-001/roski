@@ -133,3 +133,27 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | `npm run test -w @roski/cli` | **6 passed** (resolve prints name/owner/attested → 0; unclaimed/revoked → 1; check three verdicts + safety note → 0; `list --verified --limit 10`; transport → 2; invalid address → 2 with no request; unknown command → 2; API 404 → 1) |
 | Live (`npx roski`, local mainnet core :4000 / testnet core :4001) | testnet `resolve roski-demo-1b` → fields, exit 0; testnet `check` → "Passport found — roski-demo-5b", exit 0; mainnet `resolve` unclaimed → exit 1; mainnet `check` → "No passport" + note, exit 0; `list --verified --limit 5` → 5 real rows, exit 0; unreachable API → exit 2; `0x12` → exit 2 |
 | **Fresh clone** | first attempt **failed** (`npm ci` exit 2: workspace `prepare` ran cli before sdk) → fixed with one ordered root `prepare`; then `npm ci` exit 0, `node_modules/.bin/roski → ../@roski/cli/bin/roski.mjs`, `npx roski resolve …` exit 0 and `npx roski list …` exit 0 **without any build command**; typecheck 0; M0 `build -w @roski/shared` 0; sdk 7 · cli 6 · core 75 · web 20 passed |
+
+## Design pass — M12, 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/web` | **21 passed** (+ `fmtBlocks` pluralisation, red → green) |
+| typecheck / lint / build | clean / clean / compiled; `/` route JS 1.01 kB (GSAP/Lenis lazy) |
+| **Lighthouse mobile, 3 runs each** (Lighthouse 13.6.0) | `/`: performance **99 · 99 · 99**, accessibility 100, best practices 96, SEO 100, LCP 0.8 s, CLS 0.003 · `/explore`: performance **99 · 99 · 99**, accessibility 100, best practices 96, SEO 100, LCP 0.9 s, CLS 0.009 — target ≥ 90 **met** |
+| Baseline before M12 | `/` performance 87 (TBT 530 ms), SEO 90; `/explore` 98 |
+| Best practices 96 | only `errors-in-console`: RSC prefetch of `/docs` → 404 until M13 builds it |
+| Reduced motion (Playwright `reducedMotion`) | `no-preference`: GSAP wrote 3/3 hero lines, 1 pin spacer · `reduce`: **0/3, 0 pin spacers** |
+| Review loop (§13, 390 + 1440 px, 3 rounds) | r1: pinned section 900 px of dead scroll + "1 blocks" plural → pin 500 px, steps 0.4 → 1, `fmtBlocks`; r2/r3: Lighthouse SEO 90 traced to streamed metadata (description in `<body>`) → `htmlLimitedBots`; orphaned "40-" → non-breaking hyphen; 0 px horizontal overflow on `/` and `/status` at both widths every round |
+
+### Self-score (§13), 1–5, after round 3
+
+| Criterion | Score | Evidence / what keeps it from a 5 |
+|---|---:|---|
+| Hierarchy | 4 | one idea per section, primary CTA obvious; hero's right half is intentionally empty |
+| Typography | 4 | Instrument Serif display vs Inter Tight UI vs JetBrains Mono numbers used by role; orphan fixed; long mono hashes still wrap on mobile facts tables |
+| Spacing | 4 | 4 px Tailwind rhythm, 80–112 px section gaps; card padding varies (p-5/p-6/p-8) by context |
+| Restraint | 5 | one accent (#C8F751) + the separate "source published" green by design; no gradients, glow or shadows beyond the nav's 1 px inner highlight |
+| Motion | 4 | two animations, each with a reason (hero entrance, step-by-step reveal); reduced-motion verified at mount; the pin's payoff is modest |
+| Data honesty | 5 | every figure from `/stats` or a row, provenance labels ("ours" vs "QIE explorer"), freshness footer on every data page, "0 with a passport" shown as-is on mainnet |
+| **Average** | **4.33** | ≥ 4.0 → no mandatory fixes (§13) |
