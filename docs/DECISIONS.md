@@ -417,3 +417,19 @@ its own copy; two fuzz tests compare the two on arbitrary and near-alphabet byte
    length in bounds, length > 0) and at most two words are copied, so no answer can revert the gate or expand memory.
 5. **Testnet deploy skips QUSDC and QIE ID** (`address(0)`): no testnet QUSDC or resolver is known. Mainnet uses QUSDC
    `0x3F43…5DA5` (spec v2.3 §2.1) and `address(0)` for the resolver unless the owner supplies one (D-022).
+
+## D-025 — Similarity warnings (v3 P7): three precision choices (2026-11-28)
+
+1. **One warning per existing name, the most specific**: digit_swap > hyphen_variant > contains > lookalike. Read
+   literally, a hyphen variant is always also `lookalike(0)` and `bridge-v2` vs `bridge` is both `contains` and
+   `lookalike(2)`; repeating one pair twice adds noise, not information.
+2. **`lookalike` also needs distance < the shorter normalised length.** Two 2-letter names are always within distance
+   2, so the literal rule would flag every short name against every other. With the guard, `ab`/`ac` warns and
+   `ab`/`cd` does not. Table row 19.
+3. **`digit_swap` is defined precisely**: same length after dropping non-`[a-z0-9]`, and every differing position has a
+   digit in the checked name where the other name has that digit's look-alike letter (0→o 1→l 3→e 5→s).
+   `un1swap` vs `uniswap` is therefore a `lookalike`, not a digit swap (1 looks like l, not i).
+
+The route lives at `/api/v1/check/:address` in the standard envelope (`data` holds exactly the prompt's fields);
+each warning also carries the other name's `address`, which the required wording prints. Warnings are computed only for
+a live (claimed, unrevoked) name, against live names held by other addresses.

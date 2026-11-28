@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -255,13 +255,13 @@ describe("GET /api/v1/stats, /health, /openapi.json", () => {
     expect(r.statusCode).toBe(503); expect(body(r).error).toMatchObject({ code: "indexer_unavailable", retryable: true });
   });
 
-  it("openapi.json lists all 8 routes, generated from the Zod schemas", async () => {
+  it("openapi.json lists all 9 routes, generated from the Zod schemas", async () => {
     const r = await get("/api/v1/openapi.json");
     expect(r.statusCode).toBe(200);
     const doc = body(r);
     expect(doc.openapi).toMatch(/^3\./);
     expect(Object.keys(doc.paths).sort()).toEqual([
-      "/api/v1/badge/{address}.svg", "/api/v1/contracts", "/api/v1/contracts/{address}", "/api/v1/contracts/{address}/transactions",
+      "/api/v1/badge/{address}.svg", "/api/v1/check/{address}", "/api/v1/contracts", "/api/v1/contracts/{address}", "/api/v1/contracts/{address}/transactions",
       "/api/v1/health", "/api/v1/openapi.json", "/api/v1/resolve/{address}", "/api/v1/stats"]);
     expect(doc.components.schemas.Resolve.properties.claimed.type).toBe("boolean");
     expect(r.headers["cache-control"]).toBe("public, max-age=3600");
@@ -314,5 +314,65 @@ describe("security (§10, §14)", () => {
     const bad = await get("/api/v1/stats", { origin: "https://evil.example" });
     expect(bad.headers["access-control-allow-origin"]).toBeUndefined();
     expect(app.initialConfig.bodyLimit).toBe(65536);
+  });
+});
+
+describe("GET /api/v1/check/:address (v3 P7)", () => {
+  const addPassport = (addr: string, name: string, ownerVerified: number) =>
+    db.prepare(`INSERT INTO passports(address,token_id,owner,name,attested,claimed_at,revoked_at,revocation_count,last_synced_block,owner_verified)
+                VALUES (?,?,?,?,0,?,NULL,0,990,?)`).run(addr, BigInt(addr).toString(), OWNER, name, ts(990), ownerVerified);
+
+  it("claimed + owner-verified, warned about a live look-alike held by another address", async () => {
+    addPassport(D, "brav0", 0);
+    const r = body(await get(`/api/v1/check/${B.toUpperCase().replace("0X", "0x")}`));
+    expect(r.error).toBeNull();
+    expect(r.data).toEqual({ address: B, verdict: "claimed", name: "bravo", attestation: "owner-verified",
+      warnings: [{ kind: "lookalike", of: "brav0", address: D, distance: 0 }], indexed_block: 995 });
+    expect(r.meta.indexed_block).toBe(995);
+  });
+
+  it("the look-alike side gets digit_swap and self-declared", async () => {
+    addPassport(D, "brav0", 0);
+    const r = body(await get(`/api/v1/check/${D}`));
+    expect(r.data).toMatchObject({ verdict: "claimed", name: "brav0", attestation: "self-declared",
+      warnings: [{ kind: "digit_swap", of: "bravo", address: B }] });
+  });
+
+  it("revoked and unknown addresses: no name, no attestation, no warnings", async () => {
+    addPassport(D, "brav0", 0);
+    expect(body(await get(`/api/v1/check/${C}`)).data).toEqual({ address: C, verdict: "revoked", name: null,
+      attestation: "none", warnings: [], indexed_block: 995 });
+    expect(body(await get(`/api/v1/check/${A}`)).data).toEqual({ address: A, verdict: "none", name: null,
+      attestation: "none", warnings: [], indexed_block: 995 });
+  });
+
+  it("revoked names are not 'live': they never produce a warning", async () => {
+    db.prepare("UPDATE passports SET name='charlie' WHERE address=?").run(C);     // revoked row keeps a name
+    addPassport(D, "charl1e", 0);                                                 // resembles only the revoked name
+    expect(body(await get(`/api/v1/check/${D}`)).data.warnings).toEqual([]);
+    db.prepare("UPDATE passports SET revoked_at=NULL WHERE address=?").run(C);    // control: live again -> warns
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 2_001);
+    expect(body(await get(`/api/v1/check/${D}`)).data.warnings).toEqual([{ kind: "lookalike", of: "charlie", address: C, distance: 1 }]);
+    vi.restoreAllMocks();
+  });
+
+  it("2 s memo per address for warnings; indexed_block stays fresh", async () => {
+    expect(body(await get(`/api/v1/check/${B}`)).data.warnings).toEqual([]);
+    addPassport(D, "brav0", 0);
+    set("indexed_through", "996");
+    const r = body(await get(`/api/v1/check/${B}`));
+    expect(r.data.warnings).toEqual([]);                               // memoised
+    expect(r.data.indexed_block).toBe(996);                            // not memoised
+    const t = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(t + 2_001);
+    expect(body(await get(`/api/v1/check/${B}`)).data.warnings).toHaveLength(1);
+    vi.restoreAllMocks();
+  });
+
+  it("400 on a bad address; listed in OpenAPI", async () => {
+    expect((await get("/api/v1/check/0x12")).statusCode).toBe(400);
+    const doc = body(await get("/api/v1/openapi.json"));
+    expect(doc.paths["/api/v1/check/{address}"].get.responses[200]).toBeTruthy();
+    expect(doc.components.schemas.Check).toBeTruthy();
   });
 });

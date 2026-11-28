@@ -100,6 +100,25 @@ export const Resolve = z.object({
 });
 export type Resolve = z.infer<typeof Resolve>;
 
+export const Warning = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("lookalike"), of: z.string(), address: Address, distance: z.number().int() }),
+  z.object({ kind: z.literal("contains"), of: z.string(), address: Address }),
+  z.object({ kind: z.literal("digit_swap"), of: z.string(), address: Address }),
+  z.object({ kind: z.literal("hyphen_variant"), of: z.string(), address: Address }),
+]);
+export type Warning = z.infer<typeof Warning>;
+
+/** GET /api/v1/check/:address (v3 P7): verdict + impersonation warnings against live names. */
+export const Check = z.object({
+  address: Address,
+  verdict: z.enum(["claimed", "revoked", "none"]),
+  name: z.string().nullable(),
+  attestation: z.enum(["owner-verified", "self-declared", "none"]),
+  warnings: z.array(Warning),
+  indexed_block: z.number().int().nullable(),
+});
+export type Check = z.infer<typeof Check>;
+
 export const Stats = z.object({
   head_block: z.number().int().nullable(),
   indexed_through: z.number().int().nullable(),

@@ -6,7 +6,7 @@ import * as S from "@roski/shared";
 export function buildOpenApi() {
   const schema = (s: z.ZodType) => z.toJSONSchema(s, { io: "output", unrepresentable: "any" });
   const components = { Meta: S.Meta, ApiError: S.ApiErrorBody, ContractListItem: S.ContractListItem, ContractProfile: S.ContractProfile,
-    Tx: S.Tx, Resolve: S.Resolve, Stats: S.Stats, Health: S.Health };
+    Tx: S.Tx, Resolve: S.Resolve, Check: S.Check, Stats: S.Stats, Health: S.Health };
   const env = (data: object) => ({ type: "object", required: ["data", "meta", "error"], properties: {
     data: data, meta: { $ref: "#/components/schemas/Meta" }, error: { anyOf: [{ $ref: "#/components/schemas/ApiError" }, { type: "null" }] } } });
   const ref = (n: string) => ({ $ref: `#/components/schemas/${n}` });
@@ -30,6 +30,8 @@ export function buildOpenApi() {
         responses: { 200: json(env({ type: "array", items: ref("Tx") })), 404: json(env({ type: "null" }), "not_found"), ...errors } } },
       "/api/v1/resolve/{address}": { get: { summary: "Passport resolution — 200 with claimed:false when absent, never 404", parameters: [addr],
         responses: { 200: json(env(ref("Resolve"))), ...errors } } },
+      "/api/v1/check/{address}": { get: { summary: "Verdict + look-alike warnings against live names (advice, never a block)", parameters: [addr],
+        responses: { 200: json(env(ref("Check"))), ...errors } } },
       "/api/v1/badge/{address}.svg": { get: { summary: "SVG badge: claimed | revoked | unclaimed", parameters: [addr],
         responses: { 200: { description: "SVG", content: { "image/svg+xml": { schema: { type: "string" } } } } } } },
       "/api/v1/stats": { get: { summary: "Indexer + registry stats", responses: { 200: json(env(ref("Stats"))) } } },

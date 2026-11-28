@@ -9,6 +9,7 @@ import { Facts } from "@/components/facts";
 import { ErrorState } from "@/components/state";
 import { InvalidAddress } from "@/components/invalid";
 import { CheckForm } from "@/components/check-form";
+import { FIRST_COME, warningSentence } from "@/lib/warnings";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ address: string }> };
@@ -25,7 +26,8 @@ export default async function Check({ params }: Props) {
   const { address: raw } = await params;
   if (!isAddress(raw)) return <InvalidAddress raw={raw} />;
   const address = raw.toLowerCase();
-  const [r, inRegistry] = await Promise.all([api.resolve(address), api.contract(address)]);
+  const [r, inRegistry, chk] = await Promise.all([api.resolve(address), api.contract(address), api.check(address)]);
+  const warnings = chk.ok ? chk.data.warnings : [];   // on failure render nothing: never a false "no issues"
   if (!r.ok) return <div className="pt-16"><ErrorState code={r.code} message={r.message} /></div>;
   const d = r.data, v = verdictOf(d);
   const date = (u: number | null) => (u === null ? "—" : new Date(u * 1000).toISOString().replace("T", " ").slice(0, 19) + " UTC");
@@ -36,6 +38,22 @@ export default async function Check({ params }: Props) {
     <div className="pt-10 sm:pt-14">
       <p className="text-xs uppercase tracking-wider text-muted">Passport check</p>
       <p className="mt-2 flex flex-wrap items-center gap-2 font-mono text-sm text-muted"><span className="break-all">{address}</span><CopyButton value={address} label="Copy" /></p>
+
+      {warnings.length > 0 && (
+        <section aria-label="Name warnings" className="mt-6 rounded-md border border-warn/50 bg-surface p-5 sm:p-6">
+          <h2 className="text-xs uppercase tracking-wider text-warn">Similar name{warnings.length > 1 ? "s" : ""} in Roski</h2>
+          <ul className="mt-3 space-y-3">
+            {warnings.map((w) => (
+              <li key={`${w.kind}:${w.address}`} className="text-text">
+                {warningSentence(w)[0]}<span className="whitespace-nowrap font-mono">{w.of}</span>{" "}
+                (<span className="whitespace-nowrap font-mono">{shortAddr(w.address)}</span>){warningSentence(w)[1]}{" "}
+                <Link className="whitespace-nowrap text-warn underline underline-offset-4" href={`/check/${w.address}`}>Check that address →</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-muted">{FIRST_COME}</p>
+        </section>
+      )}
 
       <section aria-live="polite" aria-label="Verdict" className={`mt-6 rounded-md border bg-surface p-6 sm:p-8 ${TONE_BORDER[v.tone]}`}>
         <div className="flex flex-wrap items-center gap-2">

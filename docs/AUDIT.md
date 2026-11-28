@@ -326,3 +326,30 @@ blocks between measurements with the row count constant; the DB file and `page_c
 freed pages; no VACUUM needed).
 Cut or deviation: `/stats` exposes the count as flat `window_blocks` (the prompt names `stats.window.blocks`; `/stats`
 is flat, and nesting would break v1 clients). Pruning also recomputes `tx_count_indexed` (D-022).
+
+## P7 — Anti-phishing similarity on /check — 2026-11-28T13:45Z
+Commit: the P7 commit (parent 3809dc6)
+Changed: `services/core/src/identity/similarity.ts` (new), `services/core/src/api/routes/check.ts` (new, registered in
+`server.ts`, listed in OpenAPI), `packages/shared` (`Warning`, `Check`), `apps/web/lib/{api,warnings}.ts`,
+`apps/web/app/check/[address]/page.tsx` (amber block above the verdict), tests, `docs/DECISIONS.md` (D-025),
+`docs/evidence/p7-check-lookalike-{1440,390}.png`.
+Tests: core **116/116** (+26 similarity incl. the 20-pair table, +6 route; the OpenAPI route-count test updated 8 → 9)
+· web **25/25** (+2 copy) · typecheck 0 · lint 0 · E2E + axe **6/6** (`./e2e/run-local.sh`, 7 pages × 390/1440 px).
+Mutations on `similarity.ts` (each red, file restored, `cmp` identical): no short-name guard (1 failed) · no
+same-address skip (1) · contains ≥ 3 (1) · no rn→m (2) · lookalike before contains (3) · digit swap allows any digit (3).
+Route tests include a control: a revoked name produces no warning, and the same row made live again does.
+Acceptance:
+- Unit table of 20 name pairs with expected warnings: `test/similarity.test.ts` "warningsFor: 20-pair table" — 20 rows
+  plus a row-count assertion, all green.
+- Live screenshot of a real look-alike warning: `/check/0xc6fd7e6823a47a420e25f4352f7377b71fcc8a0e` against the QIE
+  **testnet** registry (core on :4001, passport `0xdF5C…b598`). Real on-chain names, not fixtures:
+  - "This name is two characters away from roski-demo-1b (0x682d…4e1c)."
+  - "This name is one character away from roski-demo-3 (0x249c…24e1)."
+  - "This name is one character away from roski-demo-4 (0xf2a4…8299)."
+  - "This name is two characters away from roski-demo-5b (0x2847…6381)."
+  - closing line "Names are first-come — check the address, not the name."
+  Files: `docs/evidence/p7-check-lookalike-1440.png`, `docs/evidence/p7-check-lookalike-390.png`.
+  Mainnet has no passports yet, so no mainnet warning can exist.
+- axe: 0 critical / 0 serious on the warned page and on a page with no warnings, at 390 and 1440 px; 0 px overflow.
+  The no-warning page renders no block and no "no issues" text.
+Cut or deviation: D-025 (one warning per pair, short-name guard, precise digit_swap).
