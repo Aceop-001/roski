@@ -189,15 +189,15 @@ contract BuildPassport is ERC721, EIP712, AccessControl, Pausable, IERC5192 {
 
     /// @dev Steps 6-7 of claim: consume the caller's nonce inside the signed struct and require the
     ///      signature to recover to msg.sender. Split out of claim() only to stay under the stack limit
-    ///      without via-IR. Any malformed signature maps to BadSignature().
+    ///      without via-IR. A well-formed signature by anyone else -> BadSignature(); a malformed one
+    ///      reverts inside OZ ECDSA (ECDSAInvalidSignature / ECDSAInvalidSignatureLength / ...S).
     function _checkSignature(address contractAddr, bytes32 nameHash, bytes32 commitHash, uint256 deadline,
                              bytes calldata signature) internal
     {
         bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(
             CLAIM_TYPEHASH, contractAddr, msg.sender, nameHash, commitHash, nonces[msg.sender]++, deadline
         )));
-        (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecover(digest, signature);
-        if (err != ECDSA.RecoverError.NoError || signer != msg.sender) revert BadSignature();
+        if (ECDSA.recover(digest, signature) != msg.sender) revert BadSignature();
     }
 
     /// @dev Honesty check (§6.5). Never reverts; any non-canonical answer means "declared".

@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M1 — contract implemented and tested locally.** No API or UI yet. Nothing is deployed (no testnet, no mainnet).
+Status: **M2 — contract tested (49 tests, 100 % line coverage, Slither 0 high/medium), local only.** No API or UI yet. Nothing is deployed (no testnet, no mainnet).
 
 ## M0 acceptance
 
@@ -22,5 +22,10 @@ Testnet and mainnet configs are separate (`.env.testnet.example`, `.env.example`
 ## Contract tests (local)
 
 ```bash
-cd packages/contracts && forge test
+cd packages/contracts
+forge test
+forge coverage --no-match-path test/BuildPassport.gas.t.sol --report summary
+slither .        # pip install slither-analyzer
 ```
+
+Evidence: `docs/AUDIT.md`, gas: `docs/GAS.md`.

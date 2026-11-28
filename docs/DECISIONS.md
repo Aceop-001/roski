@@ -78,6 +78,21 @@ testnet verification/acceptance → **mainnet only after explicit human approval
 | `attest` on a revoked passport | allowed | the attestation is about the contract and survives revocation (§6.6) |
 | `attestBatch` | same check per address; one unclaimed entry reverts the whole batch | atomic; no partial state |
 | `resolve().ownerVerified` | live `_control(c.owner, addr)` when `claimed`, else `false` | the `Claim` struct has no field for it (slot 0 is exactly full); the claim-time value is in the `Claimed` event |
-| Signature recovery | `ECDSA.tryRecover`; any recover error or wrong signer → `BadSignature()` | OZ 5 `recover` reverts with its own errors on malformed signatures; §6.4 step 7 wants `BadSignature` |
+| Signature recovery | `ECDSA.recover(digest, signature) != msg.sender` → `BadSignature()`, exactly §6.4 step 7. A **malformed** signature reverts inside OZ (`ECDSAInvalidSignature*`) | M1 used `tryRecover`; Slither flagged its discarded third return as Medium `unused-return`, so M2 reverted to the spec's literal form instead of suppressing |
 | Steps 6–7 in `_checkSignature` | internal helper | `claim` hit stack-too-deep; `via_ir` rejected because it changes the compile settings M3 verifies against |
 | `tokenURI` JSON | `name`, `description`, attributes `contract`, `owner`, `attested`, `claimedAt`, `revocations`; built from two `string.concat` halves | spec says only "data:application/json;base64"; a single 15-argument `abi.encodePacked` overflowed the stack |
+
+## D-005 — Gas ceilings re-baselined to measured cold figures (owner decision, 2026-11-28)
+
+Measured per §6.9 with isolated cold calls (method in `docs/GAS.md`): claim repeat **203,562** vs ceiling 200,000;
+resolve **20,974** vs ceiling 15,000. Root cause, not a structural fault: `Claim` packs into 4 slots; a cold `resolve`
+costs 15,070 even with the live `owner()` probe removed, and the spec's own first/repeat figures differ by more than
+the three slots that can differ — they were not measured cold. Owner chose to keep code and method and set:
+
+| Op | Old ceiling | New ceiling |
+|---|---:|---:|
+| claim repeat | 200,000 | 215,000 |
+| resolve | 15,000 | 22,000 |
+
+All other ceilings unchanged (claim first ≤ 270 k, revoke ≤ 75 k, attest ≤ 35 k) and enforced in
+`test/BuildPassport.gas.t.sol`.
