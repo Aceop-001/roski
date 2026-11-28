@@ -112,3 +112,15 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | `/p` testnet | `roski-demo-1b` panel = name; `roski-demo-5` panel = **Revoked** + last holder; creator + creation tx from our indexer; footer "partial seed / gaps recorded" (testnet DB is not seeded) |
 | Passport sync on the live revoke | `roski-demo-5`: `revoked_at` set, `name` NULL, owner kept |
 | Layout | 0 px horizontal overflow on all four pages at 390 and 1440; review round fixed "stale" on live answers and "0 s ago" |
+
+## /claim — M10b, 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/web` | **20 passed** (+6 claim: name rules mirror `_validateName`; §6.3 domain + exact type string; **typed-data digest equals an independent re-implementation of the contract's construction** + signature recovers; preview gate (live / revoked-by-other / revoked-by-me / name taken); every custom error has a sentence) |
+| Parity on the real contract (local anvil, chain 1983) | UI `claimTypedData()` + wallet signature → `claim()` **success**; owner = claimant; on-chain nameHash matches; replay → `BadSignature` |
+| typecheck (all workspaces) / lint / `next build` | exit 0 / clean / compiled (`/claim/[address]` 125 kB route JS) |
+| Mainnet `/claim/<SimplePushOracle>` | designed "Claims open when the passport contract is live on this network" |
+| **Browser E2E on QIE testnet** (Playwright, injected EIP-1193 provider; key stays in the Node test process) | connect → taken name `roski-demo-3` blocked in preview with **0 signatures** → preview "owner-verified" → `eth_signTypedData_v4` → `eth_sendTransaction` (page sends no gas; wallet estimates 161,331 +20 %) → **success screen**; tx `0x0aa16046…1382` block 10,020,985 status success; on-chain `claimed`, `ownerVerified`, `nameOf = roski-demo-5b`, `revocations = 1`; `/check` then shows "Passport found" |
+| Reject path | wallet rejection (code 4001) → "You cancelled the request in your wallet. Nothing was signed or sent." |
+| Finding | QIE `eth_fillTransaction` under-estimates gas → D-017 |

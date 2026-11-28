@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M10 — /explore, /p profile and /check verdicts (found/revoked/none) on live data; REST API v1 (8 routes); indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.**
+Status: **M10 — /explore, /p profile and /check verdicts and /claim (wallet sign + tx, proven on testnet) on live data; REST API v1 (8 routes); indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.**
 
 ## M0 acceptance
 

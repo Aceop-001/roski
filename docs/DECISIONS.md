@@ -279,3 +279,25 @@ gets its own; no-XFF direct client is keyed by socket.
 | Not in registry | `/p/<a>` shows a designed state linking to `/check/<a>` (resolve works for any address) | §11 rule 4 |
 | Testnet proof | mainnet has no passports yet, so claimed/revoked verdicts were proven on testnet: one **testnet** `revoke(roski-demo-5)` tx `0x32dcaf10217cf6a6f1da1fea09cb7ffca1d25a2c0ceb18e59020680b49c90ce2` (block 10,020,743), a separate testnet `core` (:4001, DB `roski-testnet.db`) and web (:3001) | D-003: testnet before mainnet; data kept separate |
 | `relTime` < 5 s | "just now" | "0 s ago" read as broken |
+
+## D-017 — /claim (M10b), and a QIE gas-estimation bug
+
+**QIE node finding (testnet, observed 2026-11-28).** `eth_fillTransaction` with `from` returns `gas: 23,744` (≈ intrinsic
+cost of the 356-byte calldata) for a `claim()` that `eth_estimateGas` prices at **161,331** on rpc4/rpc5 (with or
+without block tag, value, type or fee fields); without `from` it errors `method handler crashed`. viem 2.58's
+`prepareTransactionRequest` uses `eth_fillTransaction` for local accounts, so a local-account `sendTransaction` on QIE
+sends an under-gassed tx. That happened once in testing — tx `0xd17cd071fdc44b4ec4999ef2d3cf789a022818173fed3a29e2fdadcc7c716267`,
+block 10,020,903, status 0, gasUsed 23,744 (`gas floor (27860) exceeds the gas limit (23744)`); nothing was claimed and
+the passport nonce was not consumed. **Rule:** any Roski code that sends from a local viem account on QIE passes `gas`
+from `eth_estimateGas` (+20 %). The web app is unaffected: it sends `eth_sendTransaction` without `gas` and the user's
+wallet estimates.
+
+| Item | Choice | Why |
+|---|---|---|
+| Wallet stack | wagmi 2 + viem, **injected connector only**, imported from `wagmi` (not `wagmi/connectors`) | §11; the `wagmi/connectors` barrel pulls every connector SDK (Base Account → `@coinbase/cdp-sdk` → missing `@x402/evm`) and broke `next build` |
+| Network for /claim | server reads `NEXT_PUBLIC_PASSPORT_ADDRESS`, `NEXT_PUBLIC_CHAIN_ID`, `NEXT_PUBLIC_RPC_URL`, `NEXT_PUBLIC_EXPLORER_URL` at request time and passes them to the client; no passport → designed "claims open when the passport contract is live on this network" state | one build serves testnet and mainnet; mainnet has no passport yet |
+| Chain definition | `defineChain` from runtime config (§11's mainnet values when chain 1990) | testnet 1983 needs the same flow |
+| Preview before signing | `resolve` (§6.4 step-5 gate), `nameOwner(keccak(name))`, `paused()`, target `owner()` → owner-verified vs self-declared; client-side name rules mirror `_validateName` | the user hears "no" before signing anything |
+| Signing | `claimTypedData()` = §6.3 domain `Roski/1/chainId/passport`, exact `Claim(...)` type; nonce read from `nonces(account)`; deadline now + 30 min; optional note → `commitHash = keccak256(note)` else `0x0` | §6.3, §6.4 |
+| Errors | custom errors decoded by name (`NameTaken`, `BadSignature`, …) into sentences; user rejection → "Nothing was signed or sent" | — |
+| Web TS target | ES2020 (BigInt literals; viem is bigint-native); `typecheck` runs with `--incremental false` | a stale `tsconfig.tsbuildinfo` kept reporting ES2017 errors after the change |

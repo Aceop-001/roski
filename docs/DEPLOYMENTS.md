@@ -37,6 +37,14 @@ revoke → re-claim · `supportsInterface(0xb45a3c0e)` true · `resolve` claimed
 Explorer indexing observed 2026-11-28: of 26 testnet txs sent from the deployer, the explorer lists 3 (blocks 10019068,
 10019305, 10019313); neither deploy tx is indexed, so source verification cannot complete yet (D-007).
 
+### Later testnet transactions (integration testing, M10/M10b)
+
+| Purpose | Tx hash | Block | Status | gasUsed |
+|---|---|---:|---|---:|
+| `revoke(roski-demo-5)` — real "revoked" verdict for M10 | [`0x32dcaf10217cf6a6f1da1fea09cb7ffca1d25a2c0ceb18e59020680b49c90ce2`](https://testnet.qie.digital/tx/0x32dcaf10217cf6a6f1da1fea09cb7ffca1d25a2c0ceb18e59020680b49c90ce2) | 10020743 | 0x1 | 49,292 |
+| `/claim` UI E2E, attempt 1 — **failed**, under-gassed by viem's `eth_fillTransaction` on QIE (D-017) | [`0xd17cd071fdc44b4ec4999ef2d3cf789a022818173fed3a29e2fdadcc7c716267`](https://testnet.qie.digital/tx/0xd17cd071fdc44b4ec4999ef2d3cf789a022818173fed3a29e2fdadcc7c716267) | 10020903 | **0x0** | 23,744 |
+| `/claim` UI E2E — re-claim `roski-demo-5` as `roski-demo-5b` through the browser (owner-verified, revocations 1) | [`0x0aa1604694d9e8d6ecded85d99b3660419e3f18fd4e99b06ada60d3777a31382`](https://testnet.qie.digital/tx/0x0aa1604694d9e8d6ecded85d99b3660419e3f18fd4e99b06ada60d3777a31382) | 10020985 | 0x1 | 156,531 |
+
 ## Stage 2 — QIE TESTNET first deploy (superseded, unverified) — 2026-11-28
 
 Network facts from QIE's official docs (fetched 2026-11-28):
