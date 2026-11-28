@@ -142,3 +142,22 @@ QIE team to re-index block 10019043.
 
 Reproducing the verified input: `forge build --build-info --force --skip test --skip script`, take `input` from the single
 `out/build-info/*.json`, keep only `language`, `sources`, `settings`.
+
+## D-008 — M3 closed on testnet without explorer source verification (owner decision, 2026-11-28)
+
+Owner: "its qie testnet … lets move towards next". M3 is accepted with: contract deployed on QIE testnet 1983
+(`0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598`), 5 claims + revoke/re-claim, all §15 on-chain contract checks passing.
+**Not met:** §5 M3 "source verified" — blocked by the testnet explorer not indexing the creation tx (D-007). The proven
+standard-JSON input is reproducible from the repo. §5's acceptance names chain 1990: verification on **mainnet** is still
+required and happens only at the owner-approved mainnet stage (D-003).
+
+## D-009 — Schema gaps filled for §7 views (M4)
+
+| Gap | Resolution |
+|---|---|
+| `v_contract_full.ownership_verified` has no source column: `passports` (§7) stores no owner-verified flag | `migrations/002_views.sql` adds `passports.owner_verified INTEGER` (nullable), to be filled in M7 from `Claimed.ownerVerified` (§6.8). `ownership_verified = 1` only when claimed, not revoked and `owner_verified = 1`; `NULL` → 0 |
+| `metadata_status` values are not defined | `verified` (`is_verified = 1`) → `named` (`display_name` set) → `none` |
+| `first_indexed_block` meaning (Appendix A row 15) | first block **inside our window** where the address received a tx — bounded by `window_start_block`, never "first ever" |
+| `identity_status` after a re-claim | `revoked` iff `revoked_at IS NOT NULL`; M7 must clear `revoked_at` when a later `Claimed` arrives (highest `(block, logIndex)` wins, §9.5) |
+| Required `sync_state` keys at boot | migrate seeds only keys with a true initial value: `seed_status=pending`, `gaps=0`, `reorgs_24h=0`, `schema_version`. Runtime keys (`head_block`, `indexed_through`, …) are written by their owners, never with placeholder numbers (§0.6) |
+| Views in `001_init.sql`? | kept 001 verbatim; views + the column live in `002_views.sql` |

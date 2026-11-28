@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M3 in progress — local anvil rehearsal done; QIE testnet deploy blocked on network details (docs/DEPLOYMENTS.md).** No API or UI yet. Nothing is deployed (no testnet, no mainnet).
+Status: **M4 — database migrations done. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet. Nothing is deployed (no testnet, no mainnet).
 
 ## M0 acceptance
 
@@ -29,3 +29,11 @@ slither .        # pip install slither-analyzer
 ```
 
 Evidence: `docs/AUDIT.md`, gas: `docs/GAS.md`.
+
+## Database (local)
+
+```bash
+npm run migrate          # idempotent — second run prints "up to date"
+npm run backup           # better-sqlite3 db.backup() → services/core/backups/roski-YYYY-MM-DD.db
+npm run test -w @roski/core
+```
