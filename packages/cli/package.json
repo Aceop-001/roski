@@ -4,13 +4,20 @@
   "private": true,
   "type": "module",
   "bin": {
-    "roski": "./dist/index.js"
+    "roski": "./bin/roski.mjs"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepare": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@roski/sdk": "^0.0.0",
     "commander": "^15.1.0"
-  }
+  },
+  "files": [
+    "bin",
+    "dist"
+  ]
 }
