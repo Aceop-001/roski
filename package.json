@@ -16,7 +16,8 @@
     "dev:web": "npm run dev -w @roski/web",
     "migrate": "npm run migrate -w @roski/core",
     "seed": "npm run seed -w @roski/core",
-    "backup": "npm run backup -w @roski/core"
+    "backup": "npm run backup -w @roski/core",
+    "prepare": "npm run build -w @roski/shared && npm run build -w @roski/sdk && npm run build -w @roski/cli"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
