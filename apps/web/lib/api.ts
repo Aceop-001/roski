@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats } from "@roski/shared";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1").replace(/\/$/, "");
+// Bracket access: read at request time on the server instead of being inlined at build, so one build can serve
+// mainnet and testnet deployments (D-016).
+export const API_URL = (process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:4000/api/v1").replace(/\/$/, "");
 
 type Meta = z.infer<ReturnType<typeof envelope>>["meta"];
 export type ApiResult<T> =

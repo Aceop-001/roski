@@ -99,3 +99,16 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | `/explore` HTTP checks | 200 with 25 rows + Next; `q=oracle` 6 rows; `q=0x1912` 1 row; `identity=claimed` → designed empty state (mainnet has no passports yet); `verified=1&sort=name` 25 rows; `q=zzzzzz` → empty state; `cursor=garbage` → "page link has expired"; freshness line `indexed through block 12,228,757` on every response; the string "unverified" never appears |
 | Playwright (Chromium) | pagination via the UI: 4 pages, **100 rows, 100 unique**; search through the client box `bridge` → `/explore?q=bridge`, 6 rows; horizontal overflow **0 px** at 390 and 1440 |
 | Review loop (§13) | round 1: desktop "Last active" wrapped unevenly, mobile chip divider stranded → fixed; round 2: harness served stale HTML from a surviving old `next-server` (CSS 400) → killed by pid, rebuilt; round 3: clean |
+
+## Profile + checker — M10, 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/web` | **14 passed** at M10 (+ verdict: found / found self-declared / revoked / none never "unverified" / safety note verbatim; fmtQie exact wei; explorer links; isAddress; relTime "just now") |
+| typecheck / lint / build | clean / clean / compiled |
+| `/check` verdicts (HTTP) | testnet live chain: `roski-demo-1b` → **Passport found**; `roski-demo-5` → **Passport revoked**; `0x…dEaD` → **No passport**; mainnet `SimplePushOracle` → **No passport** ("registry copy — no passport contract on this network yet"); safety note present on all four; "unverified" on none |
+| Other `/check` paths | `0x12` → designed invalid page; `/check?address=0x…UPPER` → 307 to lowercase canonical |
+| `/p` mainnet `SimplePushOracle` | activity 72 h / 24 h / trend / explorer lifetime (labelled), 10 latest txs with explorer links, passport panel "No passport yet" + claim CTA, provenance with per-row source, freshness footer |
+| `/p` testnet | `roski-demo-1b` panel = name; `roski-demo-5` panel = **Revoked** + last holder; creator + creation tx from our indexer; footer "partial seed / gaps recorded" (testnet DB is not seeded) |
+| Passport sync on the live revoke | `roski-demo-5`: `revoked_at` set, `name` NULL, owner kept |
+| Layout | 0 px horizontal overflow on all four pages at 390 and 1440; review round fixed "stale" on live answers and "0 s ago" |

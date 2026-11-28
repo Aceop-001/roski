@@ -13,6 +13,7 @@ describe("format", () => {
   });
   it("relTime", () => {
     const now = 1_800_000_000;
+    expect(relTime(now - 2, now)).toBe("just now");
     expect(relTime(now - 20, now)).toBe("20 s ago");
     expect(relTime(now - 180, now)).toBe("3 min ago");
     expect(relTime(now - 7200, now)).toBe("2 h ago");

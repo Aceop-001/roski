@@ -8,6 +8,7 @@ export const fmtInt = (n: number | null | undefined) => (n === null || n === und
 export function relTime(unix: number | null | undefined, nowUnix = Math.floor(Date.now() / 1000)) {
   if (unix === null || unix === undefined) return "—";
   const s = Math.max(0, nowUnix - unix);
+  if (s < 5) return "just now";
   if (s < 60) return `${s} s ago`;
   if (s < 3600) return `${Math.floor(s / 60)} min ago`;
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
@@ -25,3 +26,18 @@ export function identityBadge(status: "claimed" | "unclaimed" | "revoked"): { la
 export function sourceBadge(isVerified: boolean): { label: string; tone: Tone } {
   return isVerified ? { label: "source published", tone: "ok" } : { label: "source not published", tone: "muted" };
 }
+
+export const isAddress = (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a);
+
+/** Exact wei → QIE (18 decimals) with no float rounding; thousands separators on the integer part. */
+export function fmtQie(wei: string) {
+  const v = BigInt(wei), base = BigInt(10) ** BigInt(18);
+  const int = (v / base).toLocaleString("en-US");
+  const frac = (v % base).toString().padStart(18, "0").replace(/0+$/, "");
+  return `${int}${frac ? "." + frac : ""} QIE`;
+}
+
+const trim = (u: string) => u.replace(/\/$/, "");
+export const explorerTx = (hash: string, base: string) => `${trim(base)}/tx/${hash}`;
+export const explorerAddress = (a: string, base: string) => `${trim(base)}/address/${a}`;
+export const EXPLORER_URL = process.env["NEXT_PUBLIC_EXPLORER_URL"] ?? "https://mainnet.qie.digital";   // runtime on the server (D-016)

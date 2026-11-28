@@ -265,3 +265,17 @@ gets its own; no-XFF direct client is keyed by socket.
 | Home `/` | minimal, every number from `/stats`; full §11 home is M12 | §11 rule 5 |
 | `/p/*`, `/docs`, `/status` | link targets render the designed 404 until M10/M13 | scope |
 | `@roski/web` `test` | `vitest run` (unit tests of `lib/`); Playwright E2E lands in M14 | — |
+
+## D-016 — Profile + checker (M10)
+
+| Item | Choice | Why |
+|---|---|---|
+| Runtime network config in the web app | server code reads `process.env["NEXT_PUBLIC_API_URL"]` / `["NEXT_PUBLIC_EXPLORER_URL"]` (bracket access) | Next inlines `process.env.NEXT_PUBLIC_*` at build time; bracket access is read per request, so one build serves the mainnet and the testnet deployment |
+| Verdicts | `found` (accent) / `revoked` (danger, last holder shown) / `none` (muted, "No passport"); `found` states owner-verified vs self-declared | §11 /check, rule 2 |
+| Safety note | §11 rule 3 sentence verbatim on every verdict (constant `SAFETY_NOTE`, unit-tested) | §11 |
+| "stale" on /check | the verdict card shows **"cached answer"** only when `/resolve` fell back to the DB (`meta.source='cache'`); §10's global `meta.stale` (indexer lag) is not shown on a live chain answer | a live `eth_call` verdict is not stale even while the indexer catches up |
+| `/check?address=` | server redirect (307) to `/check/<lowercase>`; plain GET form, works without JS | — |
+| Invalid address | designed page (HTTP 200 from Next) | Next server components cannot set 400 without a custom route handler; the page states `400 · invalid_address` |
+| Not in registry | `/p/<a>` shows a designed state linking to `/check/<a>` (resolve works for any address) | §11 rule 4 |
+| Testnet proof | mainnet has no passports yet, so claimed/revoked verdicts were proven on testnet: one **testnet** `revoke(roski-demo-5)` tx `0x32dcaf10217cf6a6f1da1fea09cb7ffca1d25a2c0ceb18e59020680b49c90ce2` (block 10,020,743), a separate testnet `core` (:4001, DB `roski-testnet.db`) and web (:3001) | D-003: testnet before mainnet; data kept separate |
+| `relTime` < 5 s | "just now" | "0 s ago" read as broken |
