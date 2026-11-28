@@ -9,7 +9,18 @@ import { SAFETY_NOTE } from "@/lib/verdict";
 export const metadata: Metadata = { title: "Docs", description: "Roski API v1, TypeScript SDK, CLI and recipes — generated from the live OpenAPI document." };
 export const dynamic = "force-dynamic";
 
-const SECTIONS = [["quickstart", "Quickstart"], ["api", "API v1"], ["errors", "Errors"], ["sdk", "SDK"], ["cli", "CLI"], ["recipes", "Recipes"], ["contract", "Contract"]] as const;
+const SECTIONS = [["quickstart", "Quickstart"], ["api", "API v1"], ["errors", "Errors"], ["sdk", "SDK"], ["cli", "CLI"], ["recipes", "Recipes"], ["contract", "Contract"], ["gate", "On-chain gate"]] as const;
+const GATE_SNIPPET = `interface IRoskiGate {
+    function TIER_PRO() external view returns (uint8);
+    function isEligible(address who, uint8 tier) external view returns (bool);
+}
+
+contract MyApp {
+    IRoskiGate constant GATE = IRoskiGate(0x8414CB8445BBc122Becaff78a1DbF1314a21F416); // QIE testnet
+    function join() external {
+        require(GATE.isEligible(msg.sender, GATE.TIER_PRO()), "needs a Roski name");
+    }
+}`;
 const ERRORS = [
   ["400", "invalid_address", "Path address is not 0x + 40 hex."], ["400", "invalid_cursor", "Cursor was not issued by this API for this sort."],
   ["400", "invalid_query", "A query parameter is out of range (e.g. limit 0)."], ["404", "not_found", "Contract not in the registry (never returned by /resolve)."],
@@ -167,6 +178,29 @@ else if (!p.owner_verified) warn("passport is self-declared");`} />
             ))}
           </dl>
           <p className="text-sm text-muted">Live system health: <Link href="/status" className="text-accent underline underline-offset-4">/status</Link>.</p>
+        </section>
+
+        <section aria-labelledby="gate" className="space-y-5">
+          <H2 id="gate">On-chain gate</H2>
+          <p className="max-w-2xl text-sm leading-6 text-muted"><span className="font-mono">RoskiGate</span> lets your contract check a caller in one read. It has no storage, no owner and no setters. <span className="font-mono">isEligible</span> never reverts: a dependency that reverts, runs out of its 30,000-gas cap or answers garbage counts as <span className="font-mono">false</span>.</p>
+          <Code label="Solidity" code={GATE_SNIPPET} />
+          <dl className="divide-y divide-line border-y border-line text-sm">
+            {([["1 · Named", "a live BuildPassport name for the address (a claimed, unrevoked contract) or a ValidatorNames name for the key"],
+               ["2 · Pro", "named, and a QUSDC balance ≥ 25 QUSDC"],
+               ["3 · Protocol", "Pro, and a QIE ID or a validator name"],
+               ["any other id", "false"]] as const).map(([k, v]) => (
+              <div key={k} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[12rem_1fr]"><dt className="font-mono text-text">{k}</dt><dd className="text-muted">{v}</dd></div>
+            ))}
+          </dl>
+          <dl className="divide-y divide-line border-y border-line text-sm">
+            {([["RoskiGate · testnet", "0x8414CB8445BBc122Becaff78a1DbF1314a21F416", "https://testnet.qie.digital/address/0x8414CB8445BBc122Becaff78a1DbF1314a21F416"],
+               ["ValidatorNames · testnet", "0x520d57519B8743B6741e9781a25d6ec2cf889C91", "https://testnet.qie.digital/address/0x520d57519B8743B6741e9781a25d6ec2cf889C91"],
+               ["QIE mainnet (1990)", "not deployed yet", null]] as const).map(([k, v, href]) => (
+              <div key={k} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[12rem_1fr]"><dt className="text-muted">{k}</dt>
+                <dd className="break-all font-mono text-text">{href ? <a className="hover:text-accent" href={href} target="_blank" rel="noreferrer noopener">{v} ↗</a> : v}</dd></div>
+            ))}
+          </dl>
+          <p className="max-w-2xl text-sm leading-6 text-muted">On testnet the QUSDC and QIE ID criteria are <strong className="text-text">skipped</strong> (deployed with <span className="font-mono">address(0)</span>: no testnet QUSDC or QIE ID resolver is known), so tiers 2 and 3 reduce to “named” there. An externally owned account that holds a passport is not itself named; the name belongs to the contract.</p>
         </section>
       </article>
     </div>

@@ -400,3 +400,20 @@ timestamp-derived value). `hashClaim` returns the EIP-712 *struct* hash (it is `
 chain-bound domain separator) and reverts `ZeroAddress` for `validator == address(0)` (rule 1).
 Name rules: `src/NameRules.sol` is BuildPassport's `_validateName` body as a library; BuildPassport stays frozen and keeps
 its own copy; two fuzz tests compare the two on arbitrary and near-alphabet bytes (D-022).
+
+## D-024 — RoskiGate (v3 P6): interpretation of "named" and of skipped dependencies (2026-11-28)
+
+1. **"Named" = `BuildPassport.nameOf(who) != ""` or `ValidatorNames.nameOfValidator(who) != ""`.** BuildPassport names
+   contracts, so a named `who` is a claimed, unrevoked contract (`nameOf` is `""` while revoked); an EOA that merely
+   holds passports is not named itself. Matches the prompt's acceptance ("one named contract, one named validator,
+   one stranger"). Test: `test_real_passport_name_counts_until_revoked` against the real BuildPassport.
+2. **`passport` and `validators` cannot be `address(0)`** (constructor reverts `ZeroAddress`). Rule 2 ("address(0) →
+   criterion skipped and treated as satisfied") applied to either would make *every* address "named"; the prompt's
+   own code block marks only `qieIdResolver` and `qusdc` as "may be address(0)". Those two are skipped as specified.
+3. **A failed balance read is "false", not a balance of 0**, so a zero `proThreshold` cannot pass on a broken token
+   (rule 1: failure resolves to false). `describe` reports 0 for a failed read.
+4. **No `abi.decode` on dependency answers.** Rule 3 asks for `returndatasize >= 64` before decoding; `abi.decode` can
+   still revert on a bad offset or length, which rule 1 forbids. Strings are checked by hand (size ≥ 64, offset and
+   length in bounds, length > 0) and at most two words are copied, so no answer can revert the gate or expand memory.
+5. **Testnet deploy skips QUSDC and QIE ID** (`address(0)`): no testnet QUSDC or resolver is known. Mainnet uses QUSDC
+   `0x3F43…5DA5` (spec v2.3 §2.1) and `address(0)` for the resolver unless the owner supplies one (D-022).

@@ -8,7 +8,30 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 | 2. QIE testnet | **done** — deployed, 5 claims, revoke → re-claim, all on chain 1983 (below) |
 | 3. Testnet verification + acceptance | on-chain acceptance checks **pass** on both deployments; explorer source verification **pending** — the explorer has not indexed either creation tx (D-007) |
 | ValidatorNames (v3 P4) | local **done** · testnet **deployed** (below) · mainnet not started |
+| RoskiGate (v3 P6) | local **done** · testnet **deployed** (below) · mainnet not started |
 | 4. QIE mainnet | not started — requires explicit owner approval; `Deploy.s.sol` refuses chain 1990 without `ROSKI_MAINNET_APPROVED=true` (D-006) |
+
+## RoskiGate (v3 P6) — QIE TESTNET — 2026-11-28
+
+Same burner deployer; no roles, so it keeps no authority. Constructor: `passport` = testnet BuildPassport
+`0xdF5C…b598`, `validators` = testnet ValidatorNames `0x520d…9C91`, `qieIdResolver` = **`address(0)`**, `qusdc` =
+**`address(0)`** (no testnet QUSDC or QIE ID resolver is known — both criteria are *skipped* on testnet),
+`proThreshold` = 25,000,000 (25 QUSDC, 6 decimals). Rehearsed first on local anvil.
+
+| Step | Address | Tx hash | Block | Status | gasUsed |
+|---|---|---|---:|---|---:|
+| Deploy `RoskiGate` | [`0x8414CB8445BBc122Becaff78a1DbF1314a21F416`](https://testnet.qie.digital/address/0x8414CB8445BBc122Becaff78a1DbF1314a21F416) | [`0x654a9c30b76aa801eb0524a5e9abd9202554a93989ca8ebfeae9f07933628cc5`](https://testnet.qie.digital/tx/0x654a9c30b76aa801eb0524a5e9abd9202554a93989ca8ebfeae9f07933628cc5) | 10025535 | 0x1 | 435,164 |
+
+`describe()` / `isEligible()` on chain (`cast call`, rpc4testnet) — balance reads `type(uint256).max` because `qusdc` is skipped:
+
+| Address | Kind | hasName | hasValidatorName | hasQieId | tiers 1/2/3 | tier 9 |
+|---|---|---|---|---|---|---|
+| `0x682dD8818Cd86784c0B95C23968A2d4EB9154e1c` | named contract (`nameOf` = "roski-demo-1b") | true | false | true (skipped) | true/true/true | false |
+| `0x07DD5e0D308155D1D3c67e206113598D2f02171D` | named key (`nameOfValidator` = "roski-test-node"; not a real validator) | false | true | true (skipped) | true/true/true | false |
+| `0x000000000000000000000000000000000000dEaD` | stranger | false | false | true (skipped) | false/false/false | false |
+
+Runtime 1,756 B, identical to the artifact after masking 14 immutable references. Explorer source verification: not
+attempted on testnet for the D-007 reason; part of the mainnet step.
 
 ## ValidatorNames (v3 P4) — QIE TESTNET — 2026-11-28
 

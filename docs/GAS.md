@@ -50,3 +50,10 @@ Why 90,000 cannot hold with the prompt's own storage layout: a typical attest wr
 the signature check, the name loop, hashing or the event. Experiment (code restored): packing `nonce` + `namedAt` into
 one slot measured **91,955** — still over 90,000, and it changes the prompt's declared layout. Not adopted.
 Bytecode: runtime **4,725 B**, initcode **5,680 B** (`forge build --sizes`). BuildPassport unchanged at 12,662 / 14,019 B.
+
+# Gas — RoskiGate (v3 P6)
+
+`test/RoskiGate.t.sol`. `isEligible(who, TIER_PRO)` with warm mocks, worst named path (validators call, then the
+token): **4,830** (prompt ceiling 45,000). A dependency that burns gas is cut at 30,000 per call; a valid 88 KiB answer
+costs the gate 41,477 in total (bound 50,000) because only two words of any answer are copied — the copy-everything
+mutant measured 73,991. Runtime **1,756 B**, initcode 2,143 B.

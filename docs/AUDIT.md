@@ -261,3 +261,37 @@ Acceptance:
   for one real validator attestation signed by the operator's key; screenshot". Needs the funded mainnet deployer and
   a QIE validator operator. Testnet explorer verification impossible for the D-007 reason (creation tx not indexed).
 Cut or deviation: D-023 (gas ceiling, second-name guard, malformed signature error).
+
+## P6 — RoskiGate.sol — 2026-11-28T13:17Z
+Commit: the P6 commit (parent 11da5e8)
+Changed: `src/RoskiGate.sol` (new), `test/RoskiGate.t.sol` (18 tests), `script/DeployRoskiGate.s.sol`, testnet
+broadcast, `apps/web/app/docs/page.tsx` ("On-chain gate" section: snippet, tiers, testnet addresses),
+`docs/{DECISIONS (D-024), GAS, DEPLOYMENTS}.md`. `src/BuildPassport.sol` unchanged.
+Tests: forge **91/91** (`Ran 12 test suites … 91 tests passed, 0 failed`) · web 23/23 · typecheck 0 · lint 0.
+RoskiGate's 18: tier 1/2/3 true and false, threshold equal passes / −1 fails, huge balance, unknown tiers 0/4/42/255,
+zero qusdc and zero resolver skipped, zero passport/validators rejected (D-024), reverting dependencies → false,
+failed balance read with zero threshold → false, garbage answers (empty, 31 bytes, bad offset, huge length) → false,
+gas-burning dependency capped, valid 88 KiB answer not copied, describe for three kinds of address, tier-2 gas,
+never-reverts fuzz over every dependency behaviour (256 runs), and two tests against the real BuildPassport and
+ValidatorNames (revoked passport stops counting).
+Mutations (file restored afterwards, md5 identical): copy whole answer → red (73,991 ≥ 50,000) · no string length
+bound → red · no offset bound → red (gate reverts) · no balance size check → red (gate reverts) · threshold `<=` → red
+(6 tests) · empty string counts as a name → red (10 tests) · tier 3 ignores QIE ID → red · failed balance read
+accepted → red.
+Gas: `isEligible` tier 2, warm mocks, 4,830 (≤ 45,000). Slither: 0 High, 0 Medium; new Lows are the two intentional
+missing zero-checks (`qusdc_`, `qieIdResolver_`: address(0) = skipped, rule 2).
+`/docs#gate` rendered from `next dev` against the local core: axe 0 critical / 0 serious and 0 px overflow at 390 px
+and 1440 px.
+Acceptance:
+- Local anvil: BuildPassport + ValidatorNames + RoskiGate deployed, validator attested → `describe` (false, true, true,
+  max), `isEligible(validator, 3)` true, stranger tier 1 false; `--chain-id 1990` → "mainnet deploy needs explicit owner approval".
+- QIE testnet: `RoskiGate` `0x8414CB8445BBc122Becaff78a1DbF1314a21F416`, tx
+  `0x654a9c30b76aa801eb0524a5e9abd9202554a93989ca8ebfeae9f07933628cc5` (block 10025535, status 0x1).
+  `describe()` for three real testnet addresses (QUSDC and QIE ID **skipped** on testnet):
+  - named contract `0x682dD8818Cd86784c0B95C23968A2d4EB9154e1c` → `(true, false, true, 2^256-1)`, tiers 1/2/3 true, tier 9 false
+  - named key `0x07DD5e0D308155D1D3c67e206113598D2f02171D` (burner, not a validator) → `(false, true, true, 2^256-1)`, tiers 1/2/3 true
+  - stranger `0x…dEaD` → `(false, false, true, 2^256-1)`, tiers 1/2/3 false
+- **Prompt acceptance NOT met yet** (blocked on owner): "verified on mainnet; `describe()` correct for three real
+  addresses" on mainnet, with real QUSDC — needs the funded mainnet deployer, and a real validator name for the
+  validator row.
+Cut or deviation: D-024.
