@@ -5,9 +5,54 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 | Stage | Status |
 |---|---|
 | 1. Local (anvil) | **done** — rehearsal below |
-| 2. QIE testnet | **blocked** — testnet RPC URL / chain id / explorer not confirmed from an official source; QIE hosts not allowed by this sandbox's network policy; no testnet deployer key provided |
-| 3. Testnet verification + acceptance | not started |
+| 2. QIE testnet | **done** — deployed, 5 claims, revoke → re-claim, all on chain 1983 (below) |
+| 3. Testnet verification + acceptance | on-chain acceptance checks **pass**; explorer source verification — see "Source verification" below |
 | 4. QIE mainnet | not started — requires explicit owner approval; `Deploy.s.sol` refuses chain 1990 without `ROSKI_MAINNET_APPROVED=true` (D-006) |
+
+## Stage 2 — QIE TESTNET (chain 1983) — 2026-11-28
+
+Network facts from QIE's official docs (fetched 2026-11-28):
+<https://docs.qie.digital/getting-started-with-qie-blockchain/4.-access-mainnet-or-testnet.md> and
+<https://docs.qie.digital/qie-wallet-integration-guide-for-websites.md> — testnet chain id **1983** (`0x7BF`), explorer
+<https://testnet.qie.digital>, RPCs `rpc1`–`rpc6testnet.qie.digital`, faucet <https://www.qie.digital/faucet>.
+Probed from this sandbox: `rpc4` and `rpc5` answered `eth_chainId = 0x7bf`; `rpc1`, `rpc2`, `rpc6` reset the TLS
+handshake and `rpc3` returned 502 (upstream, not the proxy). RPC used: `https://rpc4testnet.qie.digital`.
+
+Deployer: throwaway **testnet-only** burner `0x07DD5e0D308155D1D3c67e206113598D2f02171D` (generated in-session, key never
+printed or committed; funded by the owner with 2.0 test QIE). Gas price at deploy: 7–8 wei. Total spent ≈ 0.0000000387 QIE.
+`eth_estimateGas` for the create returned 2,930,581 before broadcasting, confirming the chain accepts shanghai (PUSH0) bytecode.
+
+| Step | Address | Tx hash | Block | Status | gasUsed |
+|---|---|---|---:|---|---:|
+| Deploy `BuildPassport` | [`0x31B71Ebf5dfA57df2bdb279Bfde78C09145a3334`](https://testnet.qie.digital/address/0x31B71Ebf5dfA57df2bdb279Bfde78C09145a3334) | [`0x4d4f48c19bf7d547548cbbc4a5dd7edaf95187b0e6efe37544f50408fece9a92`](https://testnet.qie.digital/tx/0x4d4f48c19bf7d547548cbbc4a5dd7edaf95187b0e6efe37544f50408fece9a92) | 10019043 | 0x1 | 2,930,581 |
+| DemoTarget 1 | `0xC1e84f5a46fEa3C2c16F870D95A1b1F20D2CBc0A` | [`0x03d46048100cee740505f61216c0ebe18e937d57593e38037b0f46256ee9a188`](https://testnet.qie.digital/tx/0x03d46048100cee740505f61216c0ebe18e937d57593e38037b0f46256ee9a188) | 10019059 | 0x1 | 108,366 |
+| claim `roski-demo-1` | — | [`0xa21a0d177803a749153cc0de57c80789636a43c26ebbca1da473994e1f2b88a1`](https://testnet.qie.digital/tx/0xa21a0d177803a749153cc0de57c80789636a43c26ebbca1da473994e1f2b88a1) | 10019060 | 0x1 | 270,896 |
+| DemoTarget 2 | `0x86705ead98d3FAF08F997c3FAE2cD71aa6e1D9Bc` | [`0xa4ee578159f5d14ceacf075c7b4d000fa511a5b69ba4499c50e12e9849e28e50`](https://testnet.qie.digital/tx/0xa4ee578159f5d14ceacf075c7b4d000fa511a5b69ba4499c50e12e9849e28e50) | 10019061 | 0x1 | 108,366 |
+| claim `roski-demo-2` | — | [`0x2fb10f0f06fbc1605afbab3fa1205f15905fba54781390cf2050634b5860fd57`](https://testnet.qie.digital/tx/0x2fb10f0f06fbc1605afbab3fa1205f15905fba54781390cf2050634b5860fd57) | 10019062 | 0x1 | 219,596 |
+| DemoTarget 3 | `0xA12885B053D100199503b9D1f8F82d6356728076` | [`0xdb261e84a04b5a7313b22c14d77530ae6acf3a837cafbad39bdf624e56f269c4`](https://testnet.qie.digital/tx/0xdb261e84a04b5a7313b22c14d77530ae6acf3a837cafbad39bdf624e56f269c4) | 10019063 | 0x1 | 108,366 |
+| claim `roski-demo-3` | — | [`0x7de9744cd70baa35b2a47d6ab5998528d0fff374a22d040f5638f24eff499caa`](https://testnet.qie.digital/tx/0x7de9744cd70baa35b2a47d6ab5998528d0fff374a22d040f5638f24eff499caa) | 10019064 | 0x1 | 219,584 |
+| DemoTarget 4 | `0x68DBd4d3eFE8FeA409BDA3AC8C33DcB9fbEfB352` | [`0xdec1f02698ef4ed447e20be39a043823055d4b61876b62a10574ad192045095a`](https://testnet.qie.digital/tx/0xdec1f02698ef4ed447e20be39a043823055d4b61876b62a10574ad192045095a) | 10019065 | 0x1 | 108,366 |
+| claim `roski-demo-4` | — | [`0xc64a1b92b7f26ce10fa90d5ee4a1f25a10690c35d86abe6007da0685e7da0622`](https://testnet.qie.digital/tx/0xc64a1b92b7f26ce10fa90d5ee4a1f25a10690c35d86abe6007da0685e7da0622) | 10019066 | 0x1 | 219,596 |
+| DemoTarget 5 | `0xf8826271b0279d55abB6c901Bfb8A8ea0E7Ed44F` | [`0xe2a3d2186c9f2fa963309f70a235ef673b0110c0f90a0fcd438e0f8e6a347f7a`](https://testnet.qie.digital/tx/0xe2a3d2186c9f2fa963309f70a235ef673b0110c0f90a0fcd438e0f8e6a347f7a) | 10019067 | 0x1 | 108,366 |
+| claim `roski-demo-5` | — | [`0xda947a1e28ab43e32d9573b1ef7cadd04ac55f3839d0713b73ee1999987c448a`](https://testnet.qie.digital/tx/0xda947a1e28ab43e32d9573b1ef7cadd04ac55f3839d0713b73ee1999987c448a) | 10019068 | 0x1 | 219,584 |
+| revoke target 1 | — | [`0xada9111bfecd69c515d08075f37d1cc2b6938a017ae9100447abe4079722511c`](https://testnet.qie.digital/tx/0xada9111bfecd69c515d08075f37d1cc2b6938a017ae9100447abe4079722511c) | 10019069 | 0x1 | 49,292 |
+| re-claim target 1 as `roski-demo-1b` | — | [`0x155689a115de1570398273d5fff0ce585d357b9c148dac37523df0e57169ee26`](https://testnet.qie.digital/tx/0x155689a115de1570398273d5fff0ce585d357b9c148dac37523df0e57169ee26) | 10019070 | 0x1 | 161,715 |
+
+Deployed runtime (12,662 B) equals the local build except 126 bytes, all inside the compiler's immutable references
+(EIP-712 cached chain id / address) — checked byte-by-byte against `immutableReferences`.
+
+On-chain checks (`cast call` against rpc4testnet, after the run):
+
+| §15 DoD item | Result |
+|---|---|
+| `locked(id)` | `true` |
+| `supportsInterface(0xb45a3c0e)` | `true` |
+| transfer reverts | `eth_call` of `transferFrom` reverted `0xa4420a95` = `Soulbound()` (simulated, not broadcast) |
+| revoke → re-claim: `ownerOf(id)`, `locked(id)` live again, same id | `ownerOf` = deployer, `locked` = `true`; `revocations` = `1`; `nameOf` = `"roski-demo-1b"` |
+| `resolve(target1)` | claimed `true`, owner deployer, attested `false`, ownerVerified `true`, revoked `false` |
+| `totalClaims` / `balanceOf(deployer)` | `5` / `5` |
+| `locked(12345)` (nonexistent) | reverts |
+| `tokenURI(id)` | decodes to valid JSON |
 
 ## Stage 1 — LOCAL anvil rehearsal (not a public network; these hashes exist nowhere else)
 
