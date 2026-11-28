@@ -107,3 +107,38 @@ All other ceilings unchanged (claim first ≤ 270 k, revoke ≤ 75 k, attest ≤
   Owner approved self-deployed targets for testnet (2026-11-28).
 - Testnet chain facts remain **unverified**. A web search returned only third-party pages (one lists "QIE Blockchain"
   as chain 5656, conflicting with the spec's 1990 and not stating mainnet/testnet). Nothing is configured from them.
+
+## D-007 — Testnet source verification: two failures, root cause, path forward (M3, §17 stop condition)
+
+Endpoint: `https://testnet.qie.digital/api` (Blockscout, etherscan-compatible), contract
+`0x31B71Ebf5dfA57df2bdb279Bfde78C09145a3334`, compiler `v0.8.24+commit.e11b9ed9`, optimizer 200, shanghai.
+
+| # | Submission | GUID | Result |
+|---|---|---|---|
+| 0 | flattened single-file, before the explorer knew the address | — | `The address is not a smart contract` (explorer indexing lag) |
+| 1 | `solidity-single-file`, `forge flatten` output (the spec's literal `sourceCode@src/BuildPassport.sol` cannot compile: it imports OZ) | `…6b0a67e8` | `Fail - Unable to verify` |
+| 2 | `solidity-standard-json-input` taken from forge build-info | `…6b0a67f6` | `Fail - Unable to verify` |
+| 3 | standard-json with forge-only keys removed (`version`, `allowPaths`, `basePath`, `includePaths`) | `…6b0a682a` | `Fail - Unable to verify` |
+
+Root cause, established by evidence, not guessed:
+
+- Submission 2 was defective: forge build-info adds top-level keys solc rejects (`Unknown key "allowPaths"`, then
+  `Unknown key "version"`). Fixed for #3.
+- The #3 input is **proven correct**: compiled locally with solc 0.8.24 it yields 0 errors, **creation code byte-identical
+  to the deploy tx input** (14,019 B), and runtime identical to chain code except 126 bytes inside `immutableReferences`.
+- The explorer's record has `deployed_bytecode` but `creation_bytecode: null` and `creation_transaction_hash: null`; the
+  deploy tx `0x4d4f48c1…9a92` and its block 10019043 return `Not found`. The explorer indexes blocks with gaps
+  (e.g. 10019000, 10000000 also missing while neighbours exist). Without creation input it cannot resolve the EIP-712
+  immutables, so runtime-only matching fails.
+
+Update: redeployed as `0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598` (tx `0xd4ed4298…9736`, block 10019292). After 10 min the
+explorer had not indexed that creation tx either; it had indexed only 3 of 26 deployer txs overall. Further redeploys
+were stopped as a gamble, not a fix. The owner is asked to have QIE re-index the deploy blocks.
+
+Path forward: a background job submits the proven #3 input as soon as the explorer indexes the creation tx. On-chain
+behaviour is unaffected and already passes every §15 contract check (`docs/DEPLOYMENTS.md`). If the explorer never
+backfills that block, options for the owner: redeploy and verify once the new deploy's block is confirmed indexed, or ask the
+QIE team to re-index block 10019043.
+
+Reproducing the verified input: `forge build --build-info --force --skip test --skip script`, take `input` from the single
+`out/build-info/*.json`, keep only `language`, `sources`, `settings`.

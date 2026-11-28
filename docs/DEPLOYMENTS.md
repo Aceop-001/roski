@@ -6,10 +6,38 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 |---|---|
 | 1. Local (anvil) | **done** — rehearsal below |
 | 2. QIE testnet | **done** — deployed, 5 claims, revoke → re-claim, all on chain 1983 (below) |
-| 3. Testnet verification + acceptance | on-chain acceptance checks **pass**; explorer source verification — see "Source verification" below |
+| 3. Testnet verification + acceptance | on-chain acceptance checks **pass** on both deployments; explorer source verification **pending** — the explorer has not indexed either creation tx (D-007) |
 | 4. QIE mainnet | not started — requires explicit owner approval; `Deploy.s.sol` refuses chain 1990 without `ROSKI_MAINNET_APPROVED=true` (D-006) |
 
-## Stage 2 — QIE TESTNET (chain 1983) — 2026-11-28
+## Stage 2b — QIE TESTNET redeploy (current primary) — 2026-11-28
+
+Redeployed because the explorer never indexed the first deploy's creation tx (D-007). Same bytecode, same deployer.
+
+| Step | Address | Tx hash | Block | Status | gasUsed |
+|---|---|---|---:|---|---:|
+| Deploy `BuildPassport` | [`0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598`](https://testnet.qie.digital/address/0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598) | [`0xd4ed4298cd7d947d44291dddb2c60b052838bffb6c77c253b180f3782d199736`](https://testnet.qie.digital/tx/0xd4ed4298cd7d947d44291dddb2c60b052838bffb6c77c253b180f3782d199736) | 10019292 | 0x1 | 2,930,581 |
+| DemoTarget 1 | `0x682dD8818Cd86784c0B95C23968A2d4EB9154e1c` | [`0xae59108676c4189f3acf99a8936418b489f4f8eef506eebf9e98bca3894eff4b`](https://testnet.qie.digital/tx/0xae59108676c4189f3acf99a8936418b489f4f8eef506eebf9e98bca3894eff4b) | 10019303 | 0x1 | 108,366 |
+| claim `roski-demo-1` | — | [`0x66a232bcf223c64d5af927c7144e2a5e7ca32af9d514d9c64ea7356737bd9d73`](https://testnet.qie.digital/tx/0x66a232bcf223c64d5af927c7144e2a5e7ca32af9d514d9c64ea7356737bd9d73) | 10019304 | 0x1 | 270,896 |
+| DemoTarget 2 | `0xC6FD7e6823A47a420e25F4352F7377B71FcC8A0e` | [`0xae352886739216856b97eccae2dccb22641104ca3442918902d3fcaf41972a66`](https://testnet.qie.digital/tx/0xae352886739216856b97eccae2dccb22641104ca3442918902d3fcaf41972a66) | 10019305 | 0x1 | 108,366 |
+| claim `roski-demo-2` | — | [`0x98396acd05443a5c5eb7b82f63ae4727d4c78b3de807cd225ab16b76ef6c03c1`](https://testnet.qie.digital/tx/0x98396acd05443a5c5eb7b82f63ae4727d4c78b3de807cd225ab16b76ef6c03c1) | 10019306 | 0x1 | 219,584 |
+| DemoTarget 3 | `0x249cE9cF85176E649e8812C9da77F8d5F4A324e1` | [`0x9b2e3f60846b4056a516f7ee276c0a9b9766b05ca2190711cfdcecf141acd9cc`](https://testnet.qie.digital/tx/0x9b2e3f60846b4056a516f7ee276c0a9b9766b05ca2190711cfdcecf141acd9cc) | 10019307 | 0x1 | 108,366 |
+| claim `roski-demo-3` | — | [`0x54ddda70f6b523418ff5bce99746e3d3d499c5e8aa65d89650ad3f2878840ee8`](https://testnet.qie.digital/tx/0x54ddda70f6b523418ff5bce99746e3d3d499c5e8aa65d89650ad3f2878840ee8) | 10019308 | 0x1 | 219,596 |
+| DemoTarget 4 | `0xf2A4728C2A3A17aE3540229A216Ff99e55C88299` | [`0x69eedcf6c5e0e951ac07d91b02223daf3ae40dfb3ccae66d0ebfc1596b15a435`](https://testnet.qie.digital/tx/0x69eedcf6c5e0e951ac07d91b02223daf3ae40dfb3ccae66d0ebfc1596b15a435) | 10019309 | 0x1 | 108,366 |
+| claim `roski-demo-4` | — | [`0x8cc16ace0ac994cc8684424b042583aa9bffeea1a2e9b02167ef1c051dc57dbe`](https://testnet.qie.digital/tx/0x8cc16ace0ac994cc8684424b042583aa9bffeea1a2e9b02167ef1c051dc57dbe) | 10019310 | 0x1 | 219,596 |
+| DemoTarget 5 | `0x2847EE02b95067e7c07B43DF2444e267Be776381` | [`0x321e6417b2b4e90febfdb389270bd1e1c3ca2c3a7177168f7f026dc10460b392`](https://testnet.qie.digital/tx/0x321e6417b2b4e90febfdb389270bd1e1c3ca2c3a7177168f7f026dc10460b392) | 10019311 | 0x1 | 108,366 |
+| claim `roski-demo-5` | — | [`0x355e3035c32003acc733adae5f8a7c3e3b899516bb07d7a19e40bc6700770795`](https://testnet.qie.digital/tx/0x355e3035c32003acc733adae5f8a7c3e3b899516bb07d7a19e40bc6700770795) | 10019312 | 0x1 | 219,584 |
+| revoke target 1 | — | [`0xadc3c54651be0b4d3f5213844bbc09e659fd0ca2ce70103e59b04e4019beafef`](https://testnet.qie.digital/tx/0xadc3c54651be0b4d3f5213844bbc09e659fd0ca2ce70103e59b04e4019beafef) | 10019313 | 0x1 | 49,292 |
+| re-claim target 1 as `roski-demo-1b` | — | [`0x3e4c4fdcb23bd955695e9518c19c541ae790666ca0ba06c93ab08ac0214a3d90`](https://testnet.qie.digital/tx/0x3e4c4fdcb23bd955695e9518c19c541ae790666ca0ba06c93ab08ac0214a3d90) | 10019314 | 0x1 | 161,703 |
+
+On-chain checks on this contract (`cast call`, rpc4testnet): `locked(id1)` true · `ownerOf(id1)` = deployer after
+revoke → re-claim · `supportsInterface(0xb45a3c0e)` true · `resolve` claimed/ownerVerified true, revoked false ·
+`nameOf` `"roski-demo-1b"` · `revocations` 1 · `totalClaims` 5 · `balanceOf` 5 · `transferFrom` (eth_call) reverts
+`0xa4420a95` Soulbound · `tokenURI` valid JSON.
+
+Explorer indexing observed 2026-11-28: of 26 testnet txs sent from the deployer, the explorer lists 3 (blocks 10019068,
+10019305, 10019313); neither deploy tx is indexed, so source verification cannot complete yet (D-007).
+
+## Stage 2 — QIE TESTNET first deploy (superseded, unverified) — 2026-11-28
 
 Network facts from QIE's official docs (fetched 2026-11-28):
 <https://docs.qie.digital/getting-started-with-qie-blockchain/4.-access-mainnet-or-testnet.md> and
