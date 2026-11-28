@@ -96,3 +96,14 @@ the three slots that can differ — they were not measured cold. Owner chose to 
 
 All other ceilings unchanged (claim first ≤ 270 k, revoke ≤ 75 k, attest ≤ 35 k) and enforced in
 `test/BuildPassport.gas.t.sol`.
+
+## D-006 — Mainnet guard in deploy scripts; demo-claim script (M3)
+
+- `script/Deploy.s.sol` and `script/ClaimDemo.s.sol` revert on chain id 1990 unless `ROSKI_MAINNET_APPROVED=true`.
+  Enforces the owner's "never deploy to mainnet automatically" rule in code, not only in process. Proven on a local
+  anvil with `--chain-id 1990`: reverted, nonce unchanged.
+- `script/ClaimDemo.s.sol` makes the "5 real claims" of §5 M3 reproducible: deploys 5 `DemoTarget`s (owner() = claimant,
+  so claims are owner-verified), claims each, then revokes and re-claims the first (§15 DoD revoke → re-claim item).
+  Owner approved self-deployed targets for testnet (2026-11-28).
+- Testnet chain facts remain **unverified**. A web search returned only third-party pages (one lists "QIE Blockchain"
+  as chain 5656, conflicting with the spec's 1990 and not stating mainnet/testnet). Nothing is configured from them.
