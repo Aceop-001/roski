@@ -1,0 +1,28 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { CLAIM_URL } from "./env";
+
+/** §15: axe, zero critical on all 7 pages. Serious findings are reported too (and expected to be zero). */
+test("axe: zero critical (and zero serious) on all 7 pages", async ({ page }) => {
+  await page.goto("/explore");
+  const first = (await page.locator('a[href^="/p/0x"]').first().getAttribute("href"))!.slice(3);
+  const pages = ["/", "/explore", `/p/${first}`, `/check/${first}`, `${CLAIM_URL}/claim/${first}`, "/docs", "/status"];
+  const report: Record<string, { critical: string[]; serious: string[] }> = {};
+  for (const url of pages) {
+    await page.goto(url);
+    await page.waitForLoadState("load");
+    // the home hero fades in (GSAP, ~0.8 s); audit the settled page, not a mid-animation frame
+    // audit the settled page: wait until every running animation (hero CSS stagger, transitions) has finished
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"), undefined, { timeout: 10_000 });
+    const res = await new AxeBuilder({ page: page as never }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    report[url.replace(CLAIM_URL, "[claim]").replace(first, "<addr>")] = {
+      critical: res.violations.filter((v) => v.impact === "critical").map((v) => `${v.id} ×${v.nodes.length}`),
+      serious: res.violations.filter((v) => v.impact === "serious").map((v) => `${v.id} ×${v.nodes.length}`),
+    };
+    for (const v of res.violations.filter((x) => x.impact === "serious" || x.impact === "critical"))
+      for (const n of v.nodes.slice(0, 6)) console.log(`  ${url.replace(CLAIM_URL, "[claim]")} ${v.id}: ${n.target.join(" ")} | ${(n.any[0]?.message ?? "").slice(0, 150)}`);
+  }
+  console.log(JSON.stringify(report, null, 1));
+  expect(Object.values(report).flatMap((r) => r.critical)).toEqual([]);
+  expect(Object.values(report).flatMap((r) => r.serious)).toEqual([]);
+});

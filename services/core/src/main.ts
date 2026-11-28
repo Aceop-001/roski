@@ -22,7 +22,7 @@ if (config.passportAddress && config.passportDeployBlock !== null) {
     .finally(() => { if (!stopping) setTimeout(tick, 30_000); });
   void tick();
 } else console.log("core: PASSPORT_ADDRESS / PASSPORT_DEPLOY_BLOCK not set — passport sync off");
-const app = await buildServer({ db, windowHours: config.windowHours, logger: true,
+const app = await buildServer({ db, windowHours: config.windowHours, logger: true, internalToken: config.internalToken,
   passport: config.passportAddress, rpc: config.passportAddress ? createRpc(config.rpcUrl, { timeoutMs: 5000 }) : null });
 await app.listen({ port: config.port, host: "0.0.0.0" });
 await startIndexer(db, config, { stop: () => stopping });

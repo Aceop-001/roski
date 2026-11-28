@@ -326,3 +326,24 @@ wallet estimates.
 | Metadata in `<head>` | `next.config.ts` `htmlLimitedBots: /.*/` | Next 15 streams metadata into `<body>` for browser UAs on dynamic routes; Lighthouse (and some crawlers) then report "no meta description" — observed on `/` (SEO 90) |
 | Lighthouse | `lighthouse@13.6.0` (published 2026-10-27) from the scratchpad against the pre-installed Chromium, mobile emulation (default), 3 runs per page | QA tool, not a project dependency |
 | Nav | Explore · Check · Docs · Status | `/check` is a primary job; `/docs` arrives in M13 (until then its prefetch 404s in the console → Best Practices 96) |
+
+## D-020 — Server-to-server token for the web app's API calls (M14)
+
+The web app renders on its server, so every visitor's page view reaches the API **from the web server's IP**. With
+§10's per-IP limit (60/min, burst 20) a handful of concurrent visitors makes the site rate-limit itself into its
+"registry unreachable" state; an E2E run over ~15 pages at two widths would hit it. Fix: `core` accepts header
+`X-Roski-Internal` equal to `ROSKI_INTERNAL_TOKEN` (constant-time compare) and skips the per-IP bucket for it;
+`@roski/web` sends it from `server-only` code (`lib/api.ts`). The variable is **not** `NEXT_PUBLIC_`, never reaches a
+browser bundle (build output grep: 0 files), and is empty in `.env.example`. Without a configured token the header
+grants nothing. Direct API, SDK and CLI clients stay limited. Production: ≥ 32 random characters, set on both
+Railway (core) and Vercel (web). Tests: token bypasses; wrong token is limited; no token configured → header ignored.
+
+## D-021 — Home hero stagger in CSS, not GSAP (M14)
+
+M12 animated the hero with a lazily-loaded GSAP `from({opacity: 0})`. Because GSAP loads after first paint, the
+already-painted headline **disappeared and faded back in** — measured on 15/15 loads (line 2 opacity 1.00 → 0.00 → 1.00),
+and caught by axe as a 1.9:1 contrast failure mid-fade (intermittent E2E failure). Eager GSAP would still run after
+the server-rendered paint. The 3-line stagger is now a CSS keyframe (`.hero-line`, 600 ms, 90 ms stagger) that starts
+at first paint: 0/15 loads flash, works without JS, disabled by the global `prefers-reduced-motion` rule. GSAP +
+ScrollTrigger stay on `/` for the single pinned section, which now moves the steps (`y`) instead of dimming them — the
+dimmed resting state failed WCAG contrast (2.16:1). Deviation from §13's literal "GSAP … hero stagger"; the effect is kept.

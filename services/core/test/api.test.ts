@@ -293,6 +293,20 @@ describe("security (§10, §14)", () => {
     expect((await get("/api/v1/health", { "x-forwarded-for": "198.51.100.1" })).statusCode).toBe(200); // proxied client: own bucket
   });
 
+  it("server-to-server: the web app's internal token bypasses the per-IP bucket; a wrong token does not (D-020)", async () => {
+    await app.close(); await start({ internalToken: "s3cret-token-for-tests" });
+    for (let i = 0; i < 30; i++)
+      expect((await get("/api/v1/health", { "x-roski-internal": "s3cret-token-for-tests" })).statusCode).toBe(200);
+    for (let i = 0; i < 20; i++) await get("/api/v1/health", { "x-roski-internal": "wrong-token-of-same-size" });
+    expect((await get("/api/v1/health", { "x-roski-internal": "wrong-token-of-same-size" })).statusCode).toBe(429);
+    expect((await get("/api/v1/health", { "x-roski-internal": "s3cret-token-for-tests" })).statusCode).toBe(200);
+  });
+
+  it("no internal token configured: the header grants nothing", async () => {
+    for (let i = 0; i < 20; i++) await get("/api/v1/health", { "x-roski-internal": "" });
+    expect((await get("/api/v1/health", { "x-roski-internal": "" })).statusCode).toBe(429);
+  });
+
   it("CORS allowlist incl. vercel previews, credentials off; body limit 64 KB", async () => {
     const ok = await get("/api/v1/stats", { origin: "https://roski-git-main.vercel.app" });
     expect(ok.headers["access-control-allow-origin"]).toBe("https://roski-git-main.vercel.app");

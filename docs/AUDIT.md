@@ -170,3 +170,28 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | `/docs` layout | 0 px horizontal overflow at 390 and 1440; no console or network errors |
 | README | rewritten for evaluators; test counts from a fresh run (49 + 75 + 23 + 7 + 6 = **160**); every on-chain claim linked to the testnet explorer; testnet claim count checked against the chain (`totalClaims` = 5, 2 re-claims → 7 claim txs) after correcting a draft that said 6 |
 | README quickstart from a fresh clone | `npm ci` 0 → `migrate` → `dev:core` (port 4100, empty DB): data routes answer in ~5 s with `stale: true`; `/health` **503 during the backfill** (> 500 blocks behind, as §10 specifies); without the seed `roski list` → "no contracts match" (exit 0), `roski check` works (exit 0). The draft README promised a "≈ 5 minute" populated quickstart → rewritten with measured timings and seed-before-indexer order. (A first attempt was rate-limited by my own 240-request health poll — the limiter working, not a bug.) |
+
+## QA — M14, 2026-11-28 (Playwright 1.63.0 + @axe-core/playwright 4.14.0)
+
+Run: `cd apps/web && ./e2e/run-local.sh` (needs core :4000 + web :3000; starts a local anvil claim chain, a web
+instance on :3002 pointed at it, runs the suite at 390 px and 1440 px, tears down).
+
+| Check | Result |
+|---|---|
+| Journey (both widths): explore (25 live mainnet rows, freshness, search) → profile (activity, passport, freshness) → checker (one verdict, safety note, no "unverified") → **claim with a mocked wallet** on the local chain (fresh `DemoTarget` whose `owner()` is the wallet → preview "owner-verified" → EIP-712 sign → `claim()` → "Passport claimed."; on-chain `claimed`, `ownerVerified`, `nameOf` match) → docs (8 routes) | **pass** |
+| Home + status (both widths): live figures, freshness, 7 status rows, no horizontal overflow | **pass** |
+| axe WCAG 2.1 A/AA on all 7 pages (`/`, `/explore`, `/p/<a>`, `/check/<a>`, `/claim/<a>`, `/docs`, `/status`), both widths | **0 critical, 0 serious** |
+| Stability | full suite **6/6 on three consecutive runs** after the fixes below |
+| Unit / contract suites after M14 | forge 49 · core **77** (+2 internal token) · web 23 · sdk 7 · cli 6 — all passing; typecheck 0 |
+| Lighthouse `/` after D-021 | performance 94 / 99 (two runs), a11y 100, best practices 100, SEO 100, LCP 0.8 s |
+
+Fixed because M14 found them:
+
+| Finding | Fix |
+|---|---|
+| SSR traffic shares one API rate-limit bucket (site can 429 itself) | D-020 internal token |
+| `text-muted/70` 10 px labels 3.52:1 (< 4.5) on `/p`, facts, claim | → `text-muted` (≈ 6.4:1) |
+| Scrollable code blocks not keyboard-reachable (axe `scrollable-region-focusable`, `/`, `/docs`) | `tabIndex={0}` + label on `<pre>` |
+| Pinned "how it works" steps rested at 0.4 opacity (2.16:1) | animate `y` only |
+| Hero visible → hidden → fade (lazy GSAP), intermittent axe failure | D-021 CSS stagger; 0/15 flashes |
+| Vitest would execute Playwright specs | `vitest.config.ts` scoped to `test/` |

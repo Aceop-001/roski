@@ -33,7 +33,8 @@ npm run seed                                            # ≈ 35 min, resumable:
 npm run dev:core                                        # API :4000 + mainnet indexer (read-only, no keys)
 ```
 
-Run the seed **before** `dev:core` — SQLite has one writer at a time (§7). In a second terminal:
+Run the seed **before** `dev:core` — SQLite has one writer at a time (§7). Set the same random
+`ROSKI_INTERNAL_TOKEN` for core and web (D-020) so the web server's page renders are not rate-limited as one client. In a second terminal:
 
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1 npm run dev:web     # → http://localhost:3000
@@ -59,13 +60,14 @@ What a fresh start looks like (measured from a clean clone, 2026-11-28): data ro
 | Suite | Command | Result |
 |---|---|---|
 | Contract (incl. 2 fuzz, gas budgets, D-001 ordering) | `cd packages/contracts && forge test` | **49 passed** |
-| Core: DB, seed, indexer, passport sync, API | `npm run test -w @roski/core` | **75 passed** |
+| Core: DB, seed, indexer, passport sync, API | `npm run test -w @roski/core` | **77 passed** |
 | Web: formatting, verdicts, EIP-712 typed data, OpenAPI | `npm run test -w @roski/web` | **23 passed** |
 | SDK | `npm run test -w @roski/sdk` | **7 passed** |
 | CLI | `npm run test -w @roski/cli` | **6 passed** |
+| E2E + accessibility (390 px, 1440 px) | `cd apps/web && ./e2e/run-local.sh` | **6 passed** · axe 0 critical / 0 serious on 7 pages |
 | Typecheck / lint | `npm run typecheck` · `npm run lint -w @roski/web` | exit 0 · exit 0 |
 
-**160 tests.** Also measured: contract line coverage 100 % (`forge coverage --no-match-path test/BuildPassport.gas.t.sol`),
+**162 unit/contract tests + 6 E2E.** Also measured: contract line coverage 100 % (`forge coverage --no-match-path test/BuildPassport.gas.t.sol`),
 Slither 0 high / 0 medium in our code, Lighthouse mobile performance 99 on `/` and `/explore`. Evidence, including
 mutation tests and live runs: [`docs/AUDIT.md`](docs/AUDIT.md). Gas: [`docs/GAS.md`](docs/GAS.md).
 

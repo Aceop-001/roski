@@ -36,9 +36,9 @@ export default async function Home() {
       <HomeMotion />
       <section className="pt-16 sm:pt-28" aria-labelledby="hero">
         <h1 id="hero" className="display text-[clamp(44px,7.4vw,104px)]">
-          <span className="block overflow-hidden"><span data-hero-line className="block">Every QIE contract</span></span>
-          <span className="block overflow-hidden"><span data-hero-line className="block">deserves a name</span></span>
-          <span className="block overflow-hidden"><span data-hero-line className="block text-accent">you can verify.</span></span>
+          <span className="block overflow-hidden"><span data-hero-line className="hero-line block">Every QIE contract</span></span>
+          <span className="block overflow-hidden"><span data-hero-line className="hero-line hero-line-2 block">deserves a name</span></span>
+          <span className="block overflow-hidden"><span data-hero-line className="hero-line hero-line-3 block text-accent">you can verify.</span></span>
         </h1>
         <p className="mt-8 max-w-xl text-base text-muted sm:text-lg">
           Roski is a registry for QIE mainnet: every contract we can find, what it has been doing, and an on-chain passport that says who stands behind it.

@@ -6,6 +6,12 @@ import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats } from 
 // mainnet and testnet deployments (D-016).
 export const API_URL = (process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:4000/api/v1").replace(/\/$/, "");
 
+/** D-020: server-only shared secret so visitor traffic rendered here is not rate-limited as one IP. Never NEXT_PUBLIC_. */
+const internalHeaders = (): Record<string, string> => {
+  const t = process.env["ROSKI_INTERNAL_TOKEN"];
+  return t ? { "x-roski-internal": t } : {};
+};
+
 type Meta = z.infer<ReturnType<typeof envelope>>["meta"];
 export type ApiResult<T> =
   | { ok: true; data: T; meta: Meta }
@@ -18,7 +24,7 @@ export type ApiResult<T> =
 async function get<T extends z.ZodType>(path: string, schema: T, revalidate: number): Promise<ApiResult<z.infer<T>>> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { next: { revalidate }, signal: AbortSignal.timeout(8000) });
+    res = await fetch(`${API_URL}${path}`, { next: { revalidate }, signal: AbortSignal.timeout(8000), headers: internalHeaders() });
   } catch (e) {
     return { ok: false, status: 0, code: "unreachable", message: `API unreachable (${(e as Error).message})`, meta: null };
   }
@@ -34,7 +40,7 @@ async function get<T extends z.ZodType>(path: string, schema: T, revalidate: num
 /** Raw OpenAPI document (not enveloped). */
 async function openapi(): Promise<{ ok: true; doc: unknown } | { ok: false; message: string }> {
   try {
-    const r = await fetch(`${API_URL}/openapi.json`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${API_URL}/openapi.json`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000), headers: internalHeaders() });
     if (!r.ok) return { ok: false, message: `HTTP ${r.status}` };
     return { ok: true, doc: await r.json() };
   } catch (e) { return { ok: false, message: (e as Error).message }; }

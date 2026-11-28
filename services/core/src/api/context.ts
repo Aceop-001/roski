@@ -7,6 +7,7 @@ export type ApiDeps = {
   passport: string | null;          // passport contract on the RPC's chain; null = not deployed on this chain yet
   rpc: Pick<Rpc, "batch"> | null;
   resolveTimeoutMs?: number;        // §14.6: 5 s
+  internalToken?: string | null;    // D-020: shared secret for the web app's server-side calls
 };
 
 /** Reads sync_state fresh on every call — meta must reflect indexed_through at read time (§10). */

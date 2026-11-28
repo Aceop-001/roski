@@ -2,7 +2,9 @@
 import { useEffect } from "react";
 
 /**
- * §13 motion budget, `/` only: a 3-line hero stagger + ONE pinned section (desktop), Lenis smooth scroll on desktop.
+ * §13 motion budget, `/` only: ONE pinned section (desktop) + Lenis smooth scroll on desktop. The 3-line hero stagger is
+ * CSS (globals.css `.hero-line`): a lazily loaded GSAP `from(opacity: 0)` hid already-painted text, then faded it back in
+ * (measured 15/15 loads, D-021).
  * prefers-reduced-motion returns before any timeline exists (not just CSS). GSAP/Lenis load after first paint.
  */
 export function HomeMotion() {
@@ -15,12 +17,12 @@ export function HomeMotion() {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const ctx = gsap.context(() => {
-        gsap.from("[data-hero-line]", { yPercent: 40, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.09 });
         const mq = gsap.matchMedia();
         mq.add("(min-width: 1024px)", () => {
           const steps = gsap.utils.toArray<HTMLElement>("[data-step]");
           const tl = gsap.timeline({ scrollTrigger: { trigger: "[data-pin]", start: "top top+=72", end: "+=500", pin: true, scrub: 0.4 } });
-          steps.forEach((s, i) => { if (i > 0) tl.from(s, { opacity: 0.4, y: 16, duration: 1 }); });
+          // movement only: dimming the resting steps failed WCAG contrast (axe, M14) — text stays at full contrast
+          steps.forEach((s, i) => { if (i > 0) tl.from(s, { y: 40, duration: 1, ease: "none" }); });
         });
       });
       let lenis: { raf: (t: number) => void; destroy: () => void } | null = null;

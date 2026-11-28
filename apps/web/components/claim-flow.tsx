@@ -145,7 +145,7 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
               <p id="name-help" className={`mt-1 text-xs ${nameError ? "text-danger" : "text-muted"}`}>{nameError ?? "Lowercase letters, digits and inner hyphens. Unique across Roski."}</p>
             </div>
             <div>
-              <label htmlFor="note" className="text-xs text-muted">Commitment note <span className="text-muted/70">(optional — e.g. repo URL; only its hash goes on-chain)</span></label>
+              <label htmlFor="note" className="text-xs text-muted">Commitment note <span className="text-muted">(optional — e.g. repo URL; only its hash goes on-chain)</span></label>
               <input id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} disabled={busy}
                      className="mt-1 h-11 w-full rounded-sm border border-line bg-surface-2 px-3 font-mono text-sm text-text focus:border-accent focus:outline-none" />
               <p className="mt-1 break-all font-mono text-[11px] text-muted">commitHash {commitHash}</p>

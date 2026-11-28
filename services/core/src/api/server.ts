@@ -29,7 +29,7 @@ export async function buildServer(deps: ApiDeps & { logger?: boolean }): Promise
   });
   await app.register(cors, { origin: CORS_ORIGINS, credentials: false, methods: ["GET", "HEAD", "OPTIONS"] });
   await app.register(compress);
-  app.addHook("onRequest", tokenBucket());
+  app.addHook("onRequest", tokenBucket({ internalToken: deps.internalToken ?? null }));
 
   app.setErrorHandler((err: unknown, req, reply) => {
     const sc = (err as { statusCode?: number }).statusCode;

@@ -63,7 +63,7 @@ export default async function Profile({ params }: Props) {
             <div key={k} className="border-l border-line pl-4">
               <dt className="text-xs text-muted">{k}</dt>
               <dd className="mt-1 font-mono text-xl text-text tabular">{v}</dd>
-              <dd className="mt-0.5 text-[10px] uppercase tracking-wider text-muted/70">{s}</dd>
+              <dd className="mt-0.5 text-[10px] uppercase tracking-wider text-muted">{s}</dd>
             </div>
           ))}
         </dl>
