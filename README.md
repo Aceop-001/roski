@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M0 — bootstrap only.** No contract, API or UI exists yet. Nothing is deployed.
+Status: **M1 — contract implemented and tested locally.** No API or UI yet. Nothing is deployed (no testnet, no mainnet).
 
 ## M0 acceptance
 
@@ -18,3 +18,9 @@ OpenZeppelin v5.0.2) are git submodules under `packages/contracts/lib`.
 
 Local → QIE testnet → testnet acceptance → QIE mainnet **only after explicit owner approval**.
 Testnet and mainnet configs are separate (`.env.testnet.example`, `.env.example`). See `docs/DECISIONS.md` D-003.
+
+## Contract tests (local)
+
+```bash
+cd packages/contracts && forge test
+```

@@ -21,13 +21,23 @@ _requireNotPaused();                                   // step 1 — OZ 5.0.2 Pa
 
 No other function, interface, error, event, storage layout or acceptance criterion changes.
 
-**Tests that prove both behaviours** — written failing-first in M1 (they need `BuildPassport.sol`, which
-does not exist in M0), in addition to §6.9's 34 + 2 fuzz:
+**Tests that prove both behaviours** — written failing-first in M1, in addition to §6.9's 34 + 2 fuzz:
 
 | Test | Setup | Expected |
 |---|---|---|
 | `test_order_zeroAddressCheckedBeforePause` | contract paused; `claim(address(0), "zero", …, validSig)` | reverts `ZeroAddress()` (not `EnforcedPause()`) — proves step 0 precedes step 1 |
-| `test_order_pauseCheckedForValidAddress` | contract paused; `claim(validAddr, "ok", …, validSig)` | reverts `EnforcedPause()`; `totalClaims == 0`, `nonces(holder) == 0`, `nameOwner[keccak256("ok")] == 0`, `ownerOf(id)` reverts; after `unpause` the same signature succeeds (nonce was not consumed) |
+| `test_order_pauseCheckedForValidAddress` | contract paused; `claim(validAddr, "ok", …, validSig)` | reverts `EnforcedPause()`; paused **and** expired also reverts `EnforcedPause()` (not `Expired()`), pinning step 1 before step 2; `totalClaims == 0`, `nonces(holder) == 0`, `nameOwner[keccak256("ok")] == 0`, `ownerOf(id)` reverts; after `unpause` the same signature succeeds |
+
+Mutation check (M1, run against the real contract, then restored):
+
+| Mutation | Caught by |
+|---|---|
+| `whenNotPaused` modifier instead of in-body check (pause before zero-address) | `test_order_zeroAddressCheckedBeforePause` — `EnforcedPause() != ZeroAddress()` |
+| pause check removed | `test_order_pauseCheckedForValidAddress`, `test_23_…` |
+| pause check moved after nonce consumption | `test_order_pauseCheckedForValidAddress` — `Expired() != EnforcedPause()` |
+
+Note: a revert rolls back `nonces[msg.sender]++`, so a misplaced guard is only observable through *which error wins*
+when several checks fail. That is why the precedence assertion exists; a nonce assertion alone cannot pin position.
 
 §6.9 test 23 (pause blocks claim but not `resolve`) and test 31 (zero-address leaves no trace) stay as specified.
 
@@ -55,3 +65,19 @@ testnet verification/acceptance → **mainnet only after explicit human approval
   and the testnet's own id on testnet — no code difference between environments.
 - **Unverified:** the QIE testnet RPC URL, chain id and explorer API. They are left blank and must be confirmed from an
   official QIE source (or given by the owner) before M3's testnet step.
+
+## D-004 — Details the spec leaves open (M1)
+
+| Item | Choice | Why |
+|---|---|---|
+| Constructor | no args; `DEFAULT_ADMIN_ROLE`, `ATTESTOR_ROLE`, `PAUSER_ROLE` granted to `msg.sender` (the deployer) | §14.10 "admin key is the throwaway deployer wallet" |
+| ERC-721 name / symbol | `"Roski Build Passport"` / `"ROSKI"` | not specified |
+| `pause()` / `unpause()` | external, `onlyRole(PAUSER_ROLE)` | `PAUSER_ROLE` exists and test 23 needs a pause path |
+| `revoke` while paused | allowed | §6.4/test 23 gate only `claim`; a holder can always withdraw a claim |
+| `attest` on unclaimed / `address(0)` | `NotClaimed()` (`address(0)` never has a record) | §6.4 "NotClaimed is thrown by revoke and attest" |
+| `attest` on a revoked passport | allowed | the attestation is about the contract and survives revocation (§6.6) |
+| `attestBatch` | same check per address; one unclaimed entry reverts the whole batch | atomic; no partial state |
+| `resolve().ownerVerified` | live `_control(c.owner, addr)` when `claimed`, else `false` | the `Claim` struct has no field for it (slot 0 is exactly full); the claim-time value is in the `Claimed` event |
+| Signature recovery | `ECDSA.tryRecover`; any recover error or wrong signer → `BadSignature()` | OZ 5 `recover` reverts with its own errors on malformed signatures; §6.4 step 7 wants `BadSignature` |
+| Steps 6–7 in `_checkSignature` | internal helper | `claim` hit stack-too-deep; `via_ir` rejected because it changes the compile settings M3 verifies against |
+| `tokenURI` JSON | `name`, `description`, attributes `contract`, `owner`, `attested`, `claimedAt`, `revocations`; built from two `string.concat` halves | spec says only "data:application/json;base64"; a single 15-argument `abi.encodePacked` overflowed the stack |
