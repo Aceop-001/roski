@@ -378,3 +378,25 @@ Open dependencies (owner): funding the deployer; owner wallet address for the ro
 domain (P2); a QIE validator operator to sign (P4/P5) and a **validator-set source** (without one, `/validators` would
 let any address call itself a validator); other teams' owners to claim their own contracts (DoD #5). Roski will not
 claim contracts it does not control.
+
+## D-023 — ValidatorNames (v3 P4): three measured deviations from the prompt (2026-11-28)
+
+1. **Gas ceiling for `attest` re-baselined, 90,000 → 115,000 (typical) / 132,000 (first ever).** The prompt's layout
+   writes four fresh slots plus `count` (93,400 gas floor) before any logic; measured 113,828 cold. Packing
+   `nonce`+`namedAt` was measured at 91,955 — still over, and a layout change — so the prompt's layout is kept and the
+   ceiling moved, as with D-005. Cost difference at QIE's 1 gwei: ≈ 0.00002 QIE, once per validator. `release`
+   (28,856 ≤ 40,000) and `nameOfValidator` (11,022 ≤ 12,000) meet the prompt as written. Detail: `docs/GAS.md`.
+2. **A validator that already holds a name cannot attest a second one (`AlreadyNamed`).** Rule 4 as written only
+   rejects re-attesting the *same* name; attesting a different free name would overwrite `_names` and leave the old
+   `nameOwner` entry pointing at the validator forever. "Rename requires `release()` first" (rule 4) is enforced
+   for every name. Test: `test_attest_reverts_second_name_without_release`.
+3. **Malformed signature bytes revert inside OZ ECDSA, not with `BadSignature`.** Rule 6 writes `ECDSA.recover`, which
+   reverts on malformed input (`ECDSAInvalidSignatureLength` etc.); a well-formed signature by any other key gives
+   `BadSignature`. Same behaviour as `BuildPassport._checkSignature`. An earlier draft used `tryRecover` to map both to
+   `BadSignature`; Slither flagged it (medium, unused-return) and it diverged from rule 6, so it was dropped.
+
+Existence checks use `_names[v]` length, not `namedAt[v] == 0` (Slither medium, dangerous-strict-equality on a
+timestamp-derived value). `hashClaim` returns the EIP-712 *struct* hash (it is `pure`, so it cannot include the
+chain-bound domain separator) and reverts `ZeroAddress` for `validator == address(0)` (rule 1).
+Name rules: `src/NameRules.sol` is BuildPassport's `_validateName` body as a library; BuildPassport stays frozen and keeps
+its own copy; two fuzz tests compare the two on arbitrary and near-alphabet bytes (D-022).

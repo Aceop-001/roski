@@ -7,7 +7,27 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 | 1. Local (anvil) | **done** — rehearsal below |
 | 2. QIE testnet | **done** — deployed, 5 claims, revoke → re-claim, all on chain 1983 (below) |
 | 3. Testnet verification + acceptance | on-chain acceptance checks **pass** on both deployments; explorer source verification **pending** — the explorer has not indexed either creation tx (D-007) |
+| ValidatorNames (v3 P4) | local **done** · testnet **deployed** (below) · mainnet not started |
 | 4. QIE mainnet | not started — requires explicit owner approval; `Deploy.s.sol` refuses chain 1990 without `ROSKI_MAINNET_APPROVED=true` (D-006) |
+
+## ValidatorNames (v3 P4) — QIE TESTNET — 2026-11-28
+
+Deployer: the same testnet burner `0x07DD5e0D308155D1D3c67e206113598D2f02171D` (`.env.testnet`, git-ignored). The
+contract has no roles, so the deployer keeps no authority over it. Rehearsed first on local anvil (deploy, attest,
+read back, release, mainnet guard refusing chain 1990).
+
+| Step | Address | Tx hash | Block | Status | gasUsed |
+|---|---|---|---:|---|---:|
+| Deploy `ValidatorNames` | [`0x520d57519B8743B6741e9781a25d6ec2cf889C91`](https://testnet.qie.digital/address/0x520d57519B8743B6741e9781a25d6ec2cf889C91) | [`0x8a4679d732233959fa1754a36f73371698b02768dcd18f0ed6bbba166f216937`](https://testnet.qie.digital/tx/0x8a4679d732233959fa1754a36f73371698b02768dcd18f0ed6bbba166f216937) | 10025429 | 0x1 | 1,087,561 |
+| `attest("roski-test-node")` by the burner — **not a QIE validator**; exercises the mechanics only | — | [`0xd38bd84816e109636d49ed9ee5ab0470721d743ba324ae0dbb89d826a9981dad`](https://testnet.qie.digital/tx/0xd38bd84816e109636d49ed9ee5ab0470721d743ba324ae0dbb89d826a9981dad) | 10025440 | 0x1 | 147,157 |
+
+On-chain checks (`cast call`, rpc4testnet): runtime code 4,725 B, identical to the local artifact after masking its
+7 immutable slots · `nameOfValidator(burner)` = `"roski-test-node"` · `count` 1 · `nameOwner(keccak("roski-test-node"))`
+= burner · `release()` from an unnamed address reverts `0xb424712f` = `NotNamed()`.
+
+Source verification: **not possible on testnet**, same cause as D-007 — 30 min after the deploy the explorer reports
+the address `is_contract: false` and the creation tx "Not found". Verification is part of the mainnet step.
+`VALIDATORS_ADDRESS` / `VALIDATORS_DEPLOY_BLOCK` are in `.env.testnet`; mainnet values stay blank in `.env.example`.
 
 ## Stage 2b — QIE TESTNET redeploy (current primary) — 2026-11-28
 

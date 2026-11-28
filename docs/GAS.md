@@ -32,3 +32,21 @@ Decomposition (experiments, code restored afterwards):
 
 For reference, `forge test --gas-report` (partly warm, not used for ceilings): claim max 269,981, revoke 49,292,
 attest 31,548, resolve 13,339, nameOf 3,598.
+
+# Gas — ValidatorNames (v3 P4)
+
+Same method as above (`test/ValidatorNames.gas.t.sol`, one contract per operation, preconditions in `setUp`, 11-byte
+name). Execution gas only.
+
+| Operation | Measured | Ceiling | Prompt figure | Status |
+|---|---:|---:|---:|---|
+| attest, typical (registry `count` already > 0) | 113,828 | **115,000** (D-023) | 90,000 | pass |
+| attest, first ever (`count` 0 → 1) | 130,928 | 132,000 (D-023) | — | pass |
+| release | 28,856 | 40,000 | 40,000 | pass |
+| nameOfValidator | 11,022 | 12,000 | 12,000 | pass |
+
+Why 90,000 cannot hold with the prompt's own storage layout: a typical attest writes four fresh slots (`nonces`,
+`nameOwner`, `_names` for a name ≤ 31 bytes, `namedAt`: 4 × 22,100 = 88,400) and updates `count` (5,000) — 93,400 before
+the signature check, the name loop, hashing or the event. Experiment (code restored): packing `nonce` + `namedAt` into
+one slot measured **91,955** — still over 90,000, and it changes the prompt's declared layout. Not adopted.
+Bytecode: runtime **4,725 B**, initcode **5,680 B** (`forge build --sizes`). BuildPassport unchanged at 12,662 / 14,019 B.

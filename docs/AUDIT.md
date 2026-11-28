@@ -225,3 +225,39 @@ Acceptance:
 }
 ```
 Cut or deviation: finding — for the first seconds after a restart `/stats` reports the previous process's `head_block`, so `lag_blocks` read 0 while the indexer was 806 blocks behind (live head 12,234,227); `/health` correctly returned 503 seconds later. Low severity; fix candidate: write `head_block` at boot before serving.
+
+## P4 — ValidatorNames.sol — 2026-11-28T13:08Z
+Commit: the P4 commit (parent b86b8ce); P3 work is held out of it until its live acceptance finishes
+Changed: `src/NameRules.sol` (new), `src/ValidatorNames.sol` (new), `test/ValidatorNames.t.sol` (20 tests),
+`test/ValidatorNames.gas.t.sol` (4), `script/DeployValidatorNames.s.sol`, `script/AttestDemo.s.sol`, testnet broadcast
+files, `.env.example` / `.env.testnet.example` (blank `VALIDATORS_*`), `docs/{DECISIONS (D-023), GAS, DEPLOYMENTS}.md`.
+`src/BuildPassport.sol`: `git diff --quiet` → unchanged; runtime still 12,662 B.
+Tests: forge **73/73** (49 previous + 20 ValidatorNames + 4 gas) — `Ran 10 test suites … 73 tests passed, 0 failed`.
+All 14 prompt-named tests present (as `test_*` / `testFuzz_name_roundtrip`), plus: at-deadline, second name without
+release (D-023), `--` and 64 bytes accepted (D-022), `hashClaim` typehash + zero validator, two parity fuzzes vs
+BuildPassport's `_validateName` (256 runs each).
+Mutations (each run, then the file restored; md5 identical afterwards):
+
+| Mutation | Result |
+|---|---|
+| NameRules: drop trailing-hyphen check | red — parity fuzz counterexample + `test_attest_reverts_invalid_name` |
+| drop the "already holds a name" guard | red — `test_attest_reverts_second_name_without_release` |
+| accept any signer (no `!= msg.sender` check) | red — 3 tests |
+| nonce not consumed | red — 2 tests |
+| `release` without `NotNamed` check | red — 1 test |
+
+Gas (cold, execution gas): attest typical 113,828 (prompt 90,000 → re-baselined 115,000, D-023) · attest first ever
+130,928 (≤ 132,000) · release 28,856 (≤ 40,000) · nameOfValidator 11,022 (≤ 12,000). Packed-layout experiment 91,955.
+Slither 0.11.6 (`slither .`): **0 High, 0 Medium**; ValidatorNames has one Low (`block.timestamp > deadline`, inherent).
+Two Mediums in the first draft (unused-return on `tryRecover`, strict equality on `namedAt`) were fixed (D-023).
+Acceptance:
+- Local anvil: deploy → `attest("local-node-1")` → `nameOfValidator` `"local-node-1"`, count 1, nonce 1 → `release()`
+  status 0x1 → `""`, count 0. `DeployValidatorNames` with `--chain-id 1990` → `Revert: mainnet deploy needs explicit owner approval`.
+- QIE testnet: `ValidatorNames` at `0x520d57519B8743B6741e9781a25d6ec2cf889C91`, deploy tx
+  `0x8a4679d732233959fa1754a36f73371698b02768dcd18f0ed6bbba166f216937` (block 10025429, status 0x1); attest by the testnet
+  burner (not a validator) tx `0xd38bd84816e109636d49ed9ee5ab0470721d743ba324ae0dbb89d826a9981dad` (block 10025440, 0x1);
+  `nameOfValidator` → `"roski-test-node"`; runtime code identical to the artifact after masking 7 immutable slots.
+- **Prompt acceptance NOT met yet** (blocked on owner): "contract verified on mainnet; `nameOfValidator` returns a name
+  for one real validator attestation signed by the operator's key; screenshot". Needs the funded mainnet deployer and
+  a QIE validator operator. Testnet explorer verification impossible for the D-007 reason (creation tx not indexed).
+Cut or deviation: D-023 (gas ceiling, second-name guard, malformed signature error).
