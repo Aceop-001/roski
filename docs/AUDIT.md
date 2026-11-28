@@ -54,3 +54,17 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | verified / with compiler_version / named / proxies | 227 / 222 / 230 / 9 |
 | malformed addresses (not lowercase or ≠ 42 chars) | 0 |
 | explorer's own counters (third-party, not ours) | 982 contracts, 222 verified, 158,480 addresses |
+
+## Indexer — M6 (QIE mainnet, read-only), 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/core` | **43 passed** (DB 14, seed 8, indexer 21: batch cap 5, string-form RPC errors, 429 Retry-After, pool 16→8 halve / +1 per clean 30 s to 32 / no growth at p95 ≥ 800, both §9.3 fixtures, getCode chunks ≤ 5, getCode error fails batch, getCode `0x` writes no row, commit recompute, replay changes no count, creation rows + origin `both`, parent-hash mismatch → ReorgDetected with no write, gap row + frontier passes, **out-of-order completion keeps checkpoint at batch 1**, poison block → gap after 5, resume at `indexed_through + 1`, reorg rewind + recompute, >1,000-block walk halts) |
+| Mutation: committer commits on arrival instead of in order | out-of-order and poison tests **fail** → restored |
+| Backfill | first boot head 12,228,181 → `window_start_block` 12,156,500; caught up 06:59:57 UTC; 83–106 blk/s at pool 8–16, p95 537–817 ms; 0 gaps, 0 reorgs, 0 errors logged |
+| Contiguity | 71,903 / 71,903 blocks stored for `[12156500, 12228402]`, 0 holes, **0 parent-hash breaks**, 72.22 h covered |
+| Counts | `tx_count_indexed` = fresh recompute for every contract (0 mismatches); 5,391 txs; 62 contracts active in window |
+| Creations | 38 creation txs → 38 `confirmed` rows (2 new `indexer`, 36 already seeded → `both`); **`eth_getCode` non-empty for 38/38** |
+| `lag_blocks < 12`, ten consecutive polls (live head via RPC vs `indexed_through`) | 1, 1, 1, 1, 0, 1, 1, 0, 0, 0 — **pass** |
+| DB size | 20.1 MB (§9.7 target < 40 MB) |
+| contracts_total after M6 | 292 |

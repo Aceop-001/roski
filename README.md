@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M5 — mainnet seed done (290 contracts). Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
+Status: **M6 — mainnet indexer live (72 h window, lag 0–1 blocks), 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
 
 ## M0 acceptance
 

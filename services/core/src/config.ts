@@ -8,4 +8,10 @@ loadEnv({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet:
 export const config = {
   dbPath: resolve(process.env.DB_PATH ?? "./data/roski.db"),
   explorerApi: process.env.EXPLORER_API ?? "https://mainnet.qie.digital/api/v2",
+  rpcUrl: process.env.QIE_RPC_URL ?? "https://mainnet.qie.digital/api/eth-rpc",
+  chainId: Number(process.env.QIE_CHAIN_ID ?? 1990),
+  windowHours: Number(process.env.INDEX_WINDOW_HOURS ?? 72),
+  concurrency: Number(process.env.INDEX_CONCURRENCY ?? 16),
+  maxConcurrency: Number(process.env.INDEX_MAX_CONCURRENCY ?? 32),
+  confirmations: Number(process.env.INDEX_CONFIRMATIONS ?? 12),   // applied to passport sync (§9.5), see D-012
 };

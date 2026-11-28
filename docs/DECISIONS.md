@@ -187,5 +187,24 @@ compiler, verified_at, is_proxy, tx_count_explorer) and refreshes `seed_contract
 inserted → **contracts_total 290**. `npm run seed` skips the walk when `seed_status='complete'` (`--rewalk` forces it).
 
 Not reachable: ~690 unverified zero-balance contracts (explorer counter 982 − 290). No explorer list exposes them
-(`filter=unverified` is ignored, §2.3). They enter via the M6 indexer when active in the window (`origin='indexer'`).
+(`filter=unverified` is ignored, §2.3). **Correction (M6):** they do *not* all enter via the indexer — §9.3 inserts only contracts whose creation tx is inside
+the window (`origin='indexer'`). Activity to an unknown address never creates a row. Older unverified zero-balance
+contracts stay out of the registry; that limitation is stated, not papered over.
 The explorer's 982 stays a third-party claim and is never printed as our count (§8).
+
+## D-012 — Indexer details (M6)
+
+| Item | Choice | Why |
+|---|---|---|
+| `INDEX_CONFIRMATIONS=12` vs acceptance `lag_blocks < 12` | indexer follows **head** (no confirmation delay), protected by the §9.4 parent-hash check + rewind; the 12 confirmations apply to passport sync (`toBlock = head − 12`, §9.5). `lag_blocks = head_block − indexed_through` | holding the indexer 12 behind head would make `lag_blocks ≥ 12` by construction, so §5 M6 could never pass |
+| Window | `window_start_block = head − floor(72 h × 3600 / 3.616 s) = head − 71,681` on first boot, fixed afterwards | §9.7; first boot 2026-11-28: head 12,228,181 → window_start 12,156,500 |
+| Fetch unit | one RPC batch of 5 `eth_getBlockByNumber(hex, true)`; creations' `eth_getCode` in further batches of ≤ 5 | §2.2 / §9.1 |
+| 429 handling | not counted as a batch failure; sleep `Retry-After` (else 2 s), `pool.on429()` halves, retry the same batch | §9.6 |
+| Non-429 failure | backoff 0.5, 1, 2, 4 s; 5th consecutive failure → `gaps` row, frontier passes | §9.1 |
+| Error format | gateway returns `"error": "Invalid bool"` (string); client accepts string or `{message}` | observed 2026-11-28 |
+| Contract rows from activity | none: only existing contract rows get `tx_count_indexed`/`last_seen_block` recomputed; EOAs never become rows | §9.2 step 4 + §9.3 "never insert an address you did not derive" |
+| Internal CREATE/CREATE2 | **undiscoverable** (no tracing on this gateway, §2.2); not reconstructed | §9.3 — recorded limitation |
+| `reorgs_24h` | incremented per rewind; not yet decayed after 24 h | §9.4 says "increment" |
+| A reorged-away creation | its `contracts` row is kept (only blocks/txs are deleted) | §9.4 lists blocks/txs only; QIE V3 reorgs not observed |
+| RPC endpoint | spec's `https://mainnet.qie.digital/api/eth-rpc`; QIE docs' `rpc1`–`rpc5mainnet.qie.digital` also answered on 2026-11-28 (spec §2.1 called the former "the only working endpoint") | observed |
+| Throughput | measured 83–105 blk/s at pool 8–16 on 2026-11-28 vs spec's 14.1 blk/s | observed; most QIE blocks are empty |
