@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M4 — database migrations done. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet. Nothing is deployed (no testnet, no mainnet).
+Status: **M4 — database migrations done. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
 
 ## M0 acceptance
 
