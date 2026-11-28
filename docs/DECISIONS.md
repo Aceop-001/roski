@@ -208,3 +208,17 @@ The explorer's 982 stays a third-party claim and is never printed as our count (
 | A reorged-away creation | its `contracts` row is kept (only blocks/txs are deleted) | §9.4 lists blocks/txs only; QIE V3 reorgs not observed |
 | RPC endpoint | spec's `https://mainnet.qie.digital/api/eth-rpc`; QIE docs' `rpc1`–`rpc5mainnet.qie.digital` also answered on 2026-11-28 (spec §2.1 called the former "the only working endpoint") | observed |
 | Throughput | measured 83–105 blk/s at pool 8–16 on 2026-11-28 vs spec's 14.1 blk/s | observed; most QIE blocks are empty |
+
+## D-013 — Passport sync semantics (M7)
+
+| Item | Choice | Why |
+|---|---|---|
+| Event order | logs sorted by `(blockNumber, logIndex)` before applying | §9.5 "event order within a range is not trusted" |
+| Replay safety | an event applies only if its block > the row's `last_synced_block` as it stood before the chunk; rows + `passport_cursor_block` commit in one transaction per 50k chunk | §9.5; mutation test (guard removed → full-replay test fails on doubled `revocation_count`) |
+| `Revoked` | `revoked_at` = block timestamp, `owner` kept, `name` → NULL | §9.5 keeps owner; contract's `nameOf` returns `""` while revoked (§6.6) |
+| Re-claim (`Claimed` after `Revoked`) | `revoked_at` → NULL, `revocation_count` + 1, `attested` kept, new name/owner_verified | mirrors `BuildPassport` (`revocationCount++` on re-claim, attestation survives) |
+| `claimed_at` / `revoked_at` | block timestamps via `eth_getBlockByNumber(hex, false)`, ≤ 5 per batch | events carry no timestamp; the contract's `claimedAt` is `block.timestamp` |
+| `owner_verified` | from `Claimed.ownerVerified` (claim-time) | D-009 |
+| `contracts.display_name` | not written by passport sync; the API composes name = passport name when claimed | avoids losing the explorer name on revoke |
+| Testnet vs mainnet | passport is only on testnet (chain 1983) until the owner approves mainnet, so M7 ran against a **separate** DB `data/roski-testnet.db` with testnet RPC; the mainnet DB has no passport rows yet | owner rule D-003: keep testnet and mainnet separate |
+| One-shot command | `tsx src/indexer/passports.ts` checks the chain id, syncs once, exits; `main.ts` repeats it every 30 s when `PASSPORT_ADDRESS` and `PASSPORT_DEPLOY_BLOCK` are set | — |

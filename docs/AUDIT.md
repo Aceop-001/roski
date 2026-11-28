@@ -68,3 +68,14 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | `lag_blocks < 12`, ten consecutive polls (live head via RPC vs `indexed_through`) | 1, 1, 1, 1, 0, 1, 1, 0, 0, 0 — **pass** |
 | DB size | 20.1 MB (§9.7 target < 40 MB) |
 | contracts_total after M6 | 292 |
+
+## Passport sync — M7 (QIE TESTNET passport `0xdF5C…b598`, separate DB), 2026-11-28
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/core` | **50 passed** (+7 passport: §9.5 query shape and `toBlock = head − 12`, lifecycle incl. same-block revoke + re-claim, second run inserts nothing + cursor = last toBlock, full replay idempotent, reversed log order, 50k chunking with atomic cursor on a failed chunk, nothing to do below deploy block) |
+| Mutation: remove the replay guard | full-replay test **fails** → restored |
+| Live run 1 from `passport_deploy_block` 10,019,292 | 7 events applied, **5 rows inserted**, cursor 10,020,437 |
+| Live run 2 | **0 events, 0 inserted** (M7 acceptance) |
+| Full replay with cursor reset | 0 applied, 0 inserted, rows **byte-identical** |
+| DB vs on-chain `resolve()` / `nameOf()` / `revocations()` for all 5 | **5/5 MATCH** on claimed, owner, attested, ownerVerified, revoked, claimedAt, name, revocation count |
