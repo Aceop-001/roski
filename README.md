@@ -2,7 +2,7 @@
 
 A registry that gives a deployed smart contract a verifiable name and owner (QIE, chain 1990).
 
-Status: **M8 — REST API v1 (8 routes) serving live mainnet rows; indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
+Status: **M9 — /explore registry UI (search, filters, sort, cursor pages, freshness) on live data; REST API v1 (8 routes); indexer lag 0–1; passport sync verified on testnet; 292 contracts. Contract live on QIE testnet (unverified on explorer, D-007/D-008). Mainnet untouched.** No API or UI yet.
 
 ## M0 acceptance
 
@@ -48,4 +48,12 @@ curl -s localhost:4000/api/v1/stats
 curl -s "localhost:4000/api/v1/contracts?sort=activity&limit=5"
 curl -s localhost:4000/api/v1/resolve/0x<address>   # 200 with claimed:false when unclaimed
 curl -s localhost:4000/api/v1/openapi.json
+```
+
+## Web (local)
+
+```bash
+npm run dev:core                                              # API on :4000
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1 npm run dev:web   # http://localhost:3000/explore
+npm run test -w @roski/web
 ```

@@ -250,3 +250,18 @@ gets its own; no-XFF direct client is keyed by socket.
 | 503 `indexer_unavailable` | contract routes before the first commit | §10 error list |
 | Extra error code | `400 invalid_query` for out-of-range `limit` / bad enum params | §10's list has no code for a bad query parameter |
 | OpenAPI | 3.1.0 built from `@roski/shared` Zod schemas via `z.toJSONSchema` | §10 |
+
+## D-015 — Registry UI details (M9)
+
+| Item | Choice | Why |
+|---|---|---|
+| Fonts | self-hosted from npm `@fontsource/instrument-serif`, `@fontsource-variable/inter-tight`, `@fontsource-variable/jetbrains-mono` (5.3.0) instead of `next/font/google` | Google Fonts hosts are blocked in this sandbox at build time, and a build/runtime dependency on a third-party font CDN "can fail on stage" (§11 spirit). Same three faces as §13 |
+| Client components on `/explore` | only the search box; chips, sort and pagination are server-rendered links | §11 "client components only: wallet, filters, copy buttons"; works without JS |
+| Pagination | forward keyset only: "Next page →" (API cursor) and "← First page"; no "previous" | §10 cursor is forward-only; never offset |
+| Filter change | always drops the cursor | a cursor from another filter would be `invalid_cursor` |
+| Invalid/expired cursor | designed "That page link has expired" state with a link to page 1 | §11 rule 4 |
+| Badges | identity: `passport` (accent) / `no passport` (muted) / `revoked` (danger) + `owner-verified` (accent); source: `source published` (ok) / `source not published` (muted) | §11 rule 2 (never "unverified"), §13 two greens |
+| Columns | "Txs (72 h)" = ours; "Explorer txs" = third-party lifetime count, labelled and tooltipped | §0.6 provenance |
+| Home `/` | minimal, every number from `/stats`; full §11 home is M12 | §11 rule 5 |
+| `/p/*`, `/docs`, `/status` | link targets render the designed 404 until M10/M13 | scope |
+| `@roski/web` `test` | `vitest run` (unit tests of `lib/`); Playwright E2E lands in M14 | — |

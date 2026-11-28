@@ -89,3 +89,13 @@ Running without the config adds 1 High + 9 Medium, all inside OZ v5.0.2 and all 
 | Live, mainnet DB via `curl` | 8/8 routes answer; `/stats` head 12,228,643 = indexed_through, lag 0, contracts_total 292, verified 227; top contract `SimplePushOracle` 570 txs in window (explorer lifetime 13,932, labelled separately); errors 400/404/400/404 with correct codes |
 | Live `/resolve` against testnet passport | `source: chain`, `roski-demo-1b` claimed/owner/ownerVerified from the contract; unreachable RPC → `source: cache`, `stale: true` in 2 ms; cached `name_hash` = on-chain value |
 | Finding | Fastify 5.12.8 numeric `trustProxy` fails closed → fixed with a one-hop trust function (D-014) |
+
+## Registry UI — M9, 2026-11-28 (Next.js 15.5.29 production build against the live mainnet API)
+
+| Check | Result |
+|---|---|
+| `npm run test -w @roski/web` | **7 passed** (format: shortAddr, fmtInt null → "—", relTime; identity vs source badges never say "unverified"; explore param normalisation; API query; hrefs drop the cursor on filter change) |
+| `typecheck` / `lint` / `next build` | exit 0 / clean / compiled |
+| `/explore` HTTP checks | 200 with 25 rows + Next; `q=oracle` 6 rows; `q=0x1912` 1 row; `identity=claimed` → designed empty state (mainnet has no passports yet); `verified=1&sort=name` 25 rows; `q=zzzzzz` → empty state; `cursor=garbage` → "page link has expired"; freshness line `indexed through block 12,228,757` on every response; the string "unverified" never appears |
+| Playwright (Chromium) | pagination via the UI: 4 pages, **100 rows, 100 unique**; search through the client box `bridge` → `/explore?q=bridge`, 6 rows; horizontal overflow **0 px** at 390 and 1440 |
+| Review loop (§13) | round 1: desktop "Last active" wrapped unevenly, mobile chip divider stranded → fixed; round 2: harness served stale HTML from a surviving old `next-server` (CSS 400) → killed by pid, rebuilt; round 3: clean |

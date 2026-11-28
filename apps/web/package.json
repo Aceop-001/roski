@@ -8,9 +8,13 @@
     "start": "next start -p 3000",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node -e \"console.log('@roski/web: no tests yet (Playwright E2E lands in M14)')\""
+    "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@roski/shared": "^0.0.0",
     "framer-motion": "^11.18.2",
     "gsap": "^3.15.1",
     "lenis": "^1.3.29",
@@ -18,8 +22,10 @@
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
     "viem": "^2.58.8",
-    "wagmi": "^2.19.5"
+    "wagmi": "^2.19.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

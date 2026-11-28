@@ -1,0 +1,38 @@
+import "server-only";
+import { z } from "zod";
+import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats } from "@roski/shared";
+
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1").replace(/\/$/, "");
+
+type Meta = z.infer<ReturnType<typeof envelope>>["meta"];
+export type ApiResult<T> =
+  | { ok: true; data: T; meta: Meta }
+  | { ok: false; status: number; code: string; message: string; meta: Meta | null };
+
+/**
+ * Server-side fetch of one API route, validated against the shared Zod envelope. Never throws for HTTP or network
+ * errors: pages render a designed degraded state instead (§11 rule 4).
+ */
+async function get<T extends z.ZodType>(path: string, schema: T, revalidate: number): Promise<ApiResult<z.infer<T>>> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { next: { revalidate }, signal: AbortSignal.timeout(8000) });
+  } catch (e) {
+    return { ok: false, status: 0, code: "unreachable", message: `API unreachable (${(e as Error).message})`, meta: null };
+  }
+  let body: unknown;
+  try { body = await res.json(); } catch { return { ok: false, status: res.status, code: "bad_response", message: "API returned non-JSON", meta: null }; }
+  const parsed = envelope(schema).safeParse(body);
+  if (!parsed.success) return { ok: false, status: res.status, code: "bad_response", message: "API response did not match the v1 schema", meta: null };
+  const env = parsed.data as { data: z.infer<T> | null; meta: Meta; error: { code: string; message: string } | null };
+  if (env.error || env.data === null) return { ok: false, status: res.status, code: env.error?.code ?? "empty", message: env.error?.message ?? "no data", meta: env.meta };
+  return { ok: true, data: env.data as z.infer<T>, meta: env.meta };
+}
+
+export const api = {
+  stats: () => get("/stats", Stats, 10),
+  contracts: (query: string) => get(`/contracts?${query}`, z.array(ContractListItem), 30),
+  contract: (a: string) => get(`/contracts/${a}`, ContractProfile, 30),
+  transactions: (a: string, limit = 10) => get(`/contracts/${a}/transactions?limit=${limit}`, z.array(Tx), 30),
+  resolve: (a: string) => get(`/resolve/${a}`, Resolve, 0),
+};

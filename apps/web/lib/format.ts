@@ -1,0 +1,27 @@
+export type Tone = "accent" | "ok" | "muted" | "danger" | "warn";
+
+export const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+/** Missing numbers render as an em dash — never as a fabricated 0 (§0.6). */
+export const fmtInt = (n: number | null | undefined) => (n === null || n === undefined ? "—" : n.toLocaleString("en-US"));
+
+export function relTime(unix: number | null | undefined, nowUnix = Math.floor(Date.now() / 1000)) {
+  if (unix === null || unix === undefined) return "—";
+  const s = Math.max(0, nowUnix - unix);
+  if (s < 60) return `${s} s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
+}
+
+/** Ownership axis (§11 rule 2): a contract without a passport is "no passport", never "unverified". */
+export function identityBadge(status: "claimed" | "unclaimed" | "revoked"): { label: string; tone: Tone } {
+  return status === "claimed" ? { label: "passport", tone: "accent" }
+    : status === "revoked" ? { label: "revoked", tone: "danger" }
+    : { label: "no passport", tone: "muted" };
+}
+
+/** Source axis: published source code on the explorer. Different colour from identity (§13: two greens). */
+export function sourceBadge(isVerified: boolean): { label: string; tone: Tone } {
+  return isVerified ? { label: "source published", tone: "ok" } : { label: "source not published", tone: "muted" };
+}
