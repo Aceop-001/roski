@@ -22,17 +22,18 @@ chain, an on-chain soulbound passport that says who stands behind a contract, an
 Source published (explorer) and ownership (passport) are **separate checks** with separate badges. Roski never calls
 a contract "unverified".
 
-## Try it locally (≈ 5 minutes)
+## Try it locally
 
 Prerequisites: Node 22, npm 10, git. Foundry (`forge`) only for the contract.
 
 ```bash
 git clone <repo> roski && cd roski && npm ci          # also builds shared → sdk → cli (no separate build step)
 npm run migrate                                         # creates services/core/data/roski.db (idempotent)
+npm run seed                                            # ≈ 35 min, resumable: QIE explorer contracts → registry
 npm run dev:core                                        # API :4000 + mainnet indexer (read-only, no keys)
 ```
 
-In a second terminal:
+Run the seed **before** `dev:core` — SQLite has one writer at a time (§7). In a second terminal:
 
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1 npm run dev:web     # → http://localhost:3000
@@ -45,9 +46,11 @@ npx roski check 0x19129053e9c379798c377c12c29feb006178e0ae            # a busy m
 2. Open any row → profile (activity, latest transactions, passport panel, provenance with sources).
 3. Open `/check/<address>` → one verdict + the facts behind it.
 
-Notes: the API answers `503 indexer_unavailable` until the indexer commits its first block (seconds). The first
-72 h backfill took ≈ 13 min here (83–106 blocks/s). Without `npm run seed` (≈ 35 min, resumable) the registry only
-contains contracts created inside the window; the seed adds the explorer's contracts.
+What a fresh start looks like (measured from a clean clone, 2026-11-28): data routes answer within ~5 s but carry
+`meta.stale: true`, and `/api/v1/health` returns **503 until the 72 h backfill catches up** (≈ 13 min here at
+83–106 blocks/s; §10: degraded while > 500 blocks behind). Skip the seed and the registry starts empty —
+`roski list` prints "no contracts match" until the indexer reaches contracts created inside the window — while
+`roski check` / `/check` work immediately for any address.
 
 ## Verify the claims
 
