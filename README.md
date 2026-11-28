@@ -6,7 +6,7 @@ chain, an on-chain soulbound passport that says who stands behind a contract, an
 > **Status, 2026-11-28 — read this first.**
 > - **QIE mainnet (1990):** the registry (seed + 72 h indexer + API + web) runs against real mainnet data, read-only.
 >   The **passport contract is not deployed on mainnet yet**; that step waits for explicit owner approval (D-003).
-> - **QIE testnet (1983):** passport contract deployed; 5 contracts claimed (7 successful claim txs: 5 first claims +
+> - **QIE testnet (1983):** `BuildPassport`, `ValidatorNames` and `RoskiGate` deployed (v3; [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md)); passport: 5 contracts claimed (7 successful claim txs: 5 first claims +
 >   2 re-claims after revoke, one of them made **through the browser UI**) — explorer links below. Source **not verified** on the testnet explorer (D-007/D-008).
 > - **No public URL yet.** Hosting (§16: Railway + Vercel, `roski.xyz`) is not set up; everything below runs locally.
 > - **No payments.** Roski moves no money; there is no settlement to claim.
@@ -17,7 +17,7 @@ chain, an on-chain soulbound passport that says who stands behind a contract, an
 |---|---|
 | **Identity** | `BuildPassport.sol` — EIP-712 claim, soulbound ERC-721 + ERC-5192, token id = the contract address, on-chain `resolve()` / `nameOf()`. At claim time it calls the contract's own `owner()`: a match is **owner-verified**, anything else is **self-declared**. |
 | **Registry** | Contracts seeded from the QIE explorer (290) + new deployments seen by our indexer; 72 h of mainnet blocks indexed with an in-order checkpoint; search, filters, profiles, a checker with one verdict (found / revoked / none). |
-| **Developer surface** | REST API v1 (7 routes + OpenAPI), `@roski/sdk`, `npx roski` CLI, SVG badge, `/docs`. |
+| **Developer surface** | REST API v1 (8 routes + OpenAPI), `@roski/sdk`, `npx roski` CLI, SVG badge, `/docs`, on-chain `RoskiGate` (testnet). |
 
 Source published (explorer) and ownership (passport) are **separate checks** with separate badges. Roski never calls
 a contract "unverified".
@@ -45,7 +45,7 @@ npx roski check 0x19129053e9c379798c377c12c29feb006178e0ae            # a busy m
 
 1. Open `http://localhost:3000/explore` — contracts ranked by our indexed activity, with "indexed through block N".
 2. Open any row → profile (activity, latest transactions, passport panel, provenance with sources).
-3. Open `/check/<address>` → one verdict + the facts behind it.
+3. Open `/check/<address>` → one verdict + the facts behind it, and amber warnings when another live name looks alike.
 
 What a fresh start looks like (measured from a clean clone, 2026-11-28): data routes answer within ~5 s but carry
 `meta.stale: true`, and `/api/v1/health` returns **503 until the 72 h backfill catches up** (≈ 13 min here at
@@ -59,15 +59,15 @@ What a fresh start looks like (measured from a clean clone, 2026-11-28): data ro
 
 | Suite | Command | Result |
 |---|---|---|
-| Contract (incl. 2 fuzz, gas budgets, D-001 ordering) | `cd packages/contracts && forge test` | **49 passed** |
-| Core: DB, seed, indexer, passport sync, API | `npm run test -w @roski/core` | **77 passed** |
-| Web: formatting, verdicts, EIP-712 typed data, OpenAPI | `npm run test -w @roski/web` | **23 passed** |
+| Contracts: BuildPassport, ValidatorNames, RoskiGate (fuzz, gas budgets, mutation-checked) | `cd packages/contracts && forge test` | **91 passed** |
+| Core: DB, seed, indexer + rolling window, passport sync, API, name similarity | `npm run test -w @roski/core` | **116 passed** |
+| Web: formatting, verdicts, warnings copy, EIP-712 typed data, OpenAPI | `npm run test -w @roski/web` | **25 passed** |
 | SDK | `npm run test -w @roski/sdk` | **7 passed** |
 | CLI | `npm run test -w @roski/cli` | **6 passed** |
 | E2E + accessibility (390 px, 1440 px) | `cd apps/web && ./e2e/run-local.sh` | **6 passed** · axe 0 critical / 0 serious on 7 pages |
 | Typecheck / lint | `npm run typecheck` · `npm run lint -w @roski/web` | exit 0 · exit 0 |
 
-**162 unit/contract tests + 6 E2E.** Also measured: contract line coverage 100 % (`forge coverage --no-match-path test/BuildPassport.gas.t.sol`),
+**245 unit/contract tests + 6 E2E.** Also measured: contract line coverage 100 % (`forge coverage --no-match-path test/BuildPassport.gas.t.sol`),
 Slither 0 high / 0 medium in our code, Lighthouse mobile performance 99 on `/` and `/explore`. Evidence, including
 mutation tests and live runs: [`docs/AUDIT.md`](docs/AUDIT.md). Gas: [`docs/GAS.md`](docs/GAS.md).
 
@@ -102,7 +102,7 @@ input reproduces the deploy bytecode byte-for-byte (D-007). Mainnet verification
 | `@roski/sdk`, `@roski/cli` | fetch + zod; commander |
 
 ```
-packages/contracts   BuildPassport.sol, tests, deploy + demo-claim scripts
+packages/contracts   BuildPassport, ValidatorNames, RoskiGate, NameRules; tests; deploy + demo scripts
 packages/shared      Zod schemas (API v1 contract)
 packages/sdk         resolve · getContract · listContracts · badgeUrl
 packages/cli         roski resolve | check | list
