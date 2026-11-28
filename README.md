@@ -36,3 +36,5 @@ Evidence: `docs/AUDIT.md`, gas: `docs/GAS.md`.
 npm run migrate          # idempotent — second run prints "up to date"
 npm run backup           # better-sqlite3 db.backup() → services/core/backups/roski-YYYY-MM-DD.db
 npm run test -w @roski/core
+npm run seed             # mainnet explorer seed, ~35 min, resumable (in a proxied sandbox prefix NODE_USE_ENV_PROXY=1)
+```
