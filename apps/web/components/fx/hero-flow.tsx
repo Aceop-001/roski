@@ -123,8 +123,8 @@ export function HeroFlow({ nodes, edges, caption, title }: { nodes: HeroNode[]; 
             const lit = shown && (shown.id === e.from || shown.id === e.to);
             return (
               <g key={i}>
-                <path d={d} fill="none" strokeWidth="1.5" style={{ stroke: lit ? "var(--accent)" : "var(--glass-line)", transition: "stroke 180ms" }} />
-                <path d={d} fill="none" className="beam-run stroke-accent" strokeWidth="2.2" strokeLinecap="round" pathLength={100} strokeDasharray="7 93" style={{ animationDelay: `${i * 0.3}s` }} />
+                {/* static edges: a moving beam here forced the glass's backdrop blur to rerun every frame (measured -17 fps) */}
+                <path d={d} fill="none" strokeWidth={lit ? 2 : 1.5} style={{ stroke: lit ? "var(--accent)" : "rgb(var(--ink-rgb) / .22)", transition: "stroke 180ms" }} />
                 {e.label && <text x={(a.x + b.x) / 2 + (kind === "tall" ? 18 : 0)} y={(a.y + b.y) / 2 - 8} textAnchor="middle" fontSize="11" fontFamily="JetBrains Mono Variable, monospace" style={{ fill: "var(--text-2)" }}>{e.label}</text>}
               </g>
             );
