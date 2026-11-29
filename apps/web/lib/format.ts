@@ -22,7 +22,7 @@ export function identityBadge(status: "claimed" | "unclaimed" | "revoked"): { la
     : { label: "no passport", tone: "muted" };
 }
 
-/** Source axis: published source code on the explorer. Different colour from identity (§13: two greens). */
+/** Source axis: published source code on the explorer. Styled neutral, apart from the red identity seal (§13). */
 export function sourceBadge(isVerified: boolean): { label: string; tone: Tone } {
   return isVerified ? { label: "source published", tone: "ok" } : { label: "source not published", tone: "muted" };
 }

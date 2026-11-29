@@ -2,7 +2,7 @@ import type { Tone } from "@/lib/format";
 
 const TONE: Record<Tone, string> = {
   accent: "border-accent/40 text-accent",
-  ok: "border-ok/40 text-ok",
+  ok: "border-line-strong text-text",   /* source axis: neutral, so it never reads like the red identity seal (§13) */
   muted: "border-line text-muted",
   danger: "border-danger/50 text-danger",
   warn: "border-warn/50 text-warn",
