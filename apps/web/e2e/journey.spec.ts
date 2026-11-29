@@ -66,7 +66,7 @@ test("explore → profile → check → claim (mocked wallet) → docs", async (
   // 5. Docs: every API route listed from the live OpenAPI document
   await page.goto("/docs");
   await expect(page.getByRole("heading", { name: "Build on Roski." })).toBeVisible();
-  await expect(page.locator("main").getByText(/^GET$/)).toHaveCount(8);
+  await expect(page.locator("main").getByText(/^GET$/)).toHaveCount(9);   // 9 routes incl. /check (v3 P7)
   await noOverflow(page);
 });
 
@@ -78,6 +78,6 @@ test("home and status: live figures, freshness, no overflow", async ({ page }) =
   await noOverflow(page);
   await page.goto("/status");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(All systems normal\.|Running, with warnings\.|Degraded\.)$/);
-  await expect(page.locator("main li")).toHaveCount(7);
+  await expect(page.locator("main li")).toHaveCount(8);   // + Network row (mainnet push P3)
   await noOverflow(page);
 });

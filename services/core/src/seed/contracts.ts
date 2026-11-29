@@ -15,7 +15,12 @@ export type SmartContractRow = {
 export async function enrichVerified(db: Database.Database, fetchPage: PageFetcher<SmartContractRow>, o: SeedOpts = {}) {
   const now = o.now ?? (() => Math.floor(Date.now() / 1000)), log = o.log ?? console.log;
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms))), maxFailures = o.maxFailures ?? 3;
+  // Listed by /smart-contracts = source published: set is_verified even on rows the indexer found first (site fix
+  // T7), and take the explorer's name only where none exists (a passport or earlier explorer name is never replaced).
   const upd = db.prepare(`UPDATE contracts SET
+      is_verified      = 1,
+      name_source      = CASE WHEN display_name IS NULL AND @name IS NOT NULL THEN 'explorer' ELSE name_source END,
+      display_name     = COALESCE(display_name, @name),
       compiler_version = COALESCE(compiler_version, @cv),
       verified_at      = COALESCE(verified_at, @va),
       is_proxy         = COALESCE(is_proxy, @px),
@@ -35,9 +40,9 @@ export async function enrichVerified(db: Database.Database, fetchPage: PageFetch
           const va = r.verified_at ? Math.floor(Date.parse(r.verified_at) / 1000) : null;
           const txc = r.transaction_count == null ? null : Number(r.transaction_count);
           const p = { address: r.address.hash.toLowerCase(), cv: r.compiler_version ?? null,
-            va: Number.isFinite(va) ? va : null, px: r.address.proxy_type ? 1 : 0, now: now() };
+            va: Number.isFinite(va) ? va : null, px: r.address.proxy_type ? 1 : 0, now: now(), name: r.address.name ?? null };
           if (upd.run(p).changes) updated++;
-          else { ins.run({ ...p, name: r.address.name ?? null, txc: Number.isFinite(txc) ? txc : null }); inserted++; }
+          else { ins.run({ ...p, txc: Number.isFinite(txc) ? txc : null }); inserted++; }
         }
       })();
       failures = 0; pages++;

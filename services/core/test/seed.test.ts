@@ -130,6 +130,22 @@ describe("enrichVerified (§8 second pass)", () => {
       .toEqual({ compiler_version: "keep-me", verified_at: 1767225600, is_proxy: 0 });
   });
 
+  it("marks indexer-found contracts verified and names them; a passport name is never replaced (site fix T7)", async () => {
+    const BP = "0x3c70e3ae2fc985bd41d47249a4668c8bc612b8c7", MINE = "0x" + "7".padStart(40, "0");
+    const add = db.prepare("INSERT INTO contracts(address, origin, name_source, is_verified, display_name, updated_at) VALUES (?, 'indexer', ?, 0, ?, 0)");
+    add.run(BP, "none", null);
+    add.run(MINE, "passport", "mine");
+    const sc = { start: { items: [
+      { address: { hash: BP, proxy_type: null, name: "BuildPassport" }, compiler_version: "v0.8.24+commit.e11b9ed9", verified_at: "2026-11-29T03:04:00Z" },
+      { address: { hash: MINE, proxy_type: null, name: "SomethingElse" }, compiler_version: "v0.8.24", verified_at: "2026-11-29T03:04:00Z" },
+    ], next_page_params: null } };
+    const r = await enrichVerified(db, fetcherFrom(sc as any), opts);
+    expect(r).toMatchObject({ updated: 2, inserted: 0 });
+    const q = db.prepare("SELECT is_verified, display_name, name_source, origin FROM contracts WHERE address=?");
+    expect(q.get(BP)).toEqual({ is_verified: 1, display_name: "BuildPassport", name_source: "explorer", origin: "indexer" });
+    expect(q.get(MINE)).toEqual({ is_verified: 1, display_name: "mine", name_source: "passport", origin: "indexer" });
+  });
+
   it("inserts verified contracts the /addresses walk cannot see (zero balance) and refreshes seed_contract_count (D-011)", async () => {
     await seedAddresses(db, fetcherFrom(), opts);
     const Z = "0x" + "9".padStart(40, "0");
