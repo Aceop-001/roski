@@ -57,7 +57,7 @@ export default async function Check({ params }: Props) {
         </section>
       )}
 
-      <section aria-live="polite" aria-label="Verdict" className={`relative mt-6 grid gap-8 overflow-hidden rounded-[22px] border bg-surface p-6 sm:p-10 md:grid-cols-[1fr_auto] md:items-center ${TONE_BORDER[v.tone]}`}>
+      <section aria-live="polite" aria-label="Verdict" className={`relative mt-6 grid gap-8 overflow-hidden rounded-card border bg-surface p-6 sm:p-10 md:grid-cols-[1fr_auto] md:items-center ${TONE_BORDER[v.tone]}`}>
         <div aria-hidden="true" className="laser laser-once" />
         <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">

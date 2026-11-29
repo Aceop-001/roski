@@ -42,7 +42,7 @@ export function DocSection({ id, title, lede, children }: { id: string; title: s
 
 export function Figure({ caption, children }: { caption: React.ReactNode; children: React.ReactNode }) {
   return (
-    <figure className="overflow-hidden rounded-[18px] border border-line bg-surface">
+    <figure className="overflow-hidden rounded-card border border-line bg-surface-a">
       <div className="p-4 sm:p-6">{children}</div>
       <figcaption className="border-t border-line px-4 py-3 text-[12.5px] leading-5 text-muted sm:px-6">{caption}</figcaption>
     </figure>

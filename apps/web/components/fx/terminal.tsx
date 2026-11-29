@@ -24,13 +24,13 @@ export function Terminal({ command, output }: { command: string; output: string[
     return () => { io.disconnect(); timers.forEach(clearTimeout); timers = []; };
   }, [ok, command, output]);
   return (
-    <div ref={ref} className="overflow-hidden rounded-[14px] border border-[#1d1d20] bg-[#0b0b0c] font-mono text-[13px] leading-6 text-[#e9e7e1] shadow-[0_20px_40px_-24px_rgba(11,11,12,.6)]">
+    <div ref={ref} className="overflow-hidden rounded-panel border border-white/10 bg-[var(--term-bg)] font-mono text-[13px] leading-6 text-[var(--term-fg)]">
       <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5" aria-hidden="true">
         {[0, 1, 2].map((d) => <span key={d} className="h-2.5 w-2.5 rounded-full bg-white/15" />)}
         <span className="ml-3 text-xs text-white/50">zsh — roski</span>
       </div>
       <pre tabIndex={0} aria-label={`Terminal: ${command}`} className="overflow-x-auto p-4 whitespace-pre-wrap break-words">
-        <span className="text-[#f0b9b5]">$ </span>{command.slice(0, typed)}{typed < command.length && <span className="animate-pulse">▍</span>}
+        <span className="text-[var(--term-prompt)]">$ </span>{command.slice(0, typed)}{typed < command.length && <span className="animate-pulse">▍</span>}
         {"\n"}{output.slice(0, lines).join("\n")}
       </pre>
     </div>

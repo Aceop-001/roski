@@ -124,7 +124,7 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
         <Step n={4} label="Done" state={done ? "done" : "todo"} />
       </ol>
 
-      <div className="mt-6 rounded-[18px] border border-line bg-surface p-5 sm:p-6"><ParticleReveal active={isConnected && !wrongChain}>
+      <div className="mt-6 rounded-card border border-line bg-surface-a p-5 sm:p-6"><ParticleReveal active={isConnected && !wrongChain}>
         {!isConnected ? (
           <div>
             {walletChain !== null && walletChain !== network.chainId && (

@@ -9,7 +9,7 @@ function P({ children }: { children: React.ReactNode }) { return <p className="m
 function Items({ items }: { items: readonly (readonly [string, string])[] }) {
   return (
     <dl className="grid gap-3 md:grid-cols-2">
-      {items.map(([k, v]) => <div key={k} className="rounded-[14px] border border-line bg-surface p-5"><dt className="font-semibold">{k}</dt><dd className="mt-2 text-[14px] leading-6 text-muted">{v}</dd></div>)}
+      {items.map(([k, v]) => <div key={k} className="rounded-panel border border-line bg-surface-a p-5"><dt className="font-semibold">{k}</dt><dd className="mt-2 text-[14px] leading-6 text-muted">{v}</dd></div>)}
     </dl>
   );
 }
