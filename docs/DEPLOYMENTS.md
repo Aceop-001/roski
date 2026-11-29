@@ -50,6 +50,22 @@ Read-back (`hasRole`, rpc1mainnet): DEFAULT_ADMIN / ATTESTOR / PAUSER — owner 
 **false/false/false**; every role's admin is `DEFAULT_ADMIN_ROLE`. The throwaway deployer now holds no authority over
 any Roski contract. It keeps 0.2953 QIE for the first claims (P4).
 
+### Owner claims of Roski's own contracts — 2026-11-29 (through the live `/claim` UI, owner wallet)
+
+Claimed by the owner wallet `0x0FdEe24dbc6EDCa4316312C7461658F4A26e6007` in MetaMask on https://roski.vercel.app/claim/…
+— the first real end-to-end claims through the hosted site. **Self-declared** by design: none of the three contracts has
+an `owner()` to match.
+
+| Contract | Name | Claim tx | Block | Status | gasUsed |
+|---|---|---|---:|---|---:|
+| BuildPassport `0x3C70…b8c7` | `buildpassport` | [`0x393aff1702f3d5df0619caec8a6412cb3690d072d9dcfa578c97500856511eba`](https://mainnet.qie.digital/tx/0x393aff1702f3d5df0619caec8a6412cb3690d072d9dcfa578c97500856511eba) | 12250015 | 0x1 | 249,156 |
+| ValidatorNames `0x2035…1CA6` | `validatornames` | [`0x98002c98c518887bb3cfc4a307dc41beb57df13e1a7f57ccd4cc1125f67146ef`](https://mainnet.qie.digital/tx/0x98002c98c518887bb3cfc4a307dc41beb57df13e1a7f57ccd4cc1125f67146ef) | 12250118 | 0x1 | 217,669 |
+| RoskiGate `0xb302…F650` | `roskigate` | [`0x29b7c60d848b49e360abbd530c332c7860c6e01b6d8fe4071f3ba4f25fda8e71`](https://mainnet.qie.digital/tx/0x29b7c60d848b49e360abbd530c332c7860c6e01b6d8fe4071f3ba4f25fda8e71) | 12250144 | 0x1 | 216,391 |
+
+On chain: `nameOf` = buildpassport / validatornames / roskigate · holder (resolve) = owner wallet · `locked` = true for
+all three · `totalClaims` = 4 (with `roski-demo`). Live: `/check/<each>` → "Passport found", self-declared, "source
+published", no look-alike warnings; `/explore?identity=claimed` lists all four.
+
 ### Hosting — 2026-11-29
 
 | Piece | Host | URL |

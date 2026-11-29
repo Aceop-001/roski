@@ -464,3 +464,14 @@ paper-and-ink tokens, which do not exist in this dark theme ("do not redesign");
 would be invalid nested anchors); no `/api/v1` proxy on Vercel (one-hop proxy trust would collapse every visitor into
 Vercel's IP for rate limiting) — the docs point at the API's real host instead; T6 ships as a tested helper + UI, but
 was not exercised against a real browser wallet in this sandbox.
+
+## Owner claims through the hosted UI — 2026-11-29T04:50Z
+```
+0x393aff1702f3d5df0619caec8a6412cb3690d072d9dcfa578c97500856511eba block 12250015 target BuildPassport `0x3C70…b8c7` name buildpassport holder 0x0fdee24d…6007 gasUsed 249156
+0x98002c98c518887bb3cfc4a307dc41beb57df13e1a7f57ccd4cc1125f67146ef block 12250118 target ValidatorNames `0x2035…1CA6` name validatornames holder 0x0fdee24d…6007 gasUsed 217669
+0x29b7c60d848b49e360abbd530c332c7860c6e01b6d8fe4071f3ba4f25fda8e71 block 12250144 target RoskiGate `0xb302…F650` name roskigate holder 0x0fdee24d…6007 gasUsed 216391
+nameOf: buildpassport · validatornames · roskigate — locked=true ×3 — totalClaims=4
+api /check: claimed, self-declared, warnings [] ×3 · /stats contracts_with_passport 4
+site /check/<each>: Passport found | <name> | self-declared | source published
+/explore?identity=claimed: buildpassport roski-demo roskigate validatornames
+```
