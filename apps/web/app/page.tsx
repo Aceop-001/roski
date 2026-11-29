@@ -15,7 +15,7 @@ import { ScrollMarquee } from "@/components/fx/marquee";
 import { Tabs } from "@/components/fx/tabs";
 import { Terminal } from "@/components/fx/terminal";
 import { Decrypt } from "@/components/fx/decrypt";
-import { SecurityScan } from "@/components/fx/security-scan";
+import { SigningDesk } from "@/components/fx/signing-desk";
 import { buildGuards } from "@/lib/guards";
 import { AtlasMap } from "@/components/atlas/atlas-map";
 import { GlideList } from "@/components/fx/glide-list";
@@ -153,37 +153,35 @@ export default async function Home() {
 
       {/* Signing security, read live from the passport contract */}
       <section aria-labelledby="sec" className="border-t border-line py-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr]">
-          <div className="min-w-0">
-            <h2 id="sec" className="display text-[clamp(34px,4.2vw,56px)]">One signature, one claim</h2>
-            <p className="mt-4 max-w-[46ch] text-[15px] leading-7 text-muted">
-              Claiming a name takes one signed message and one transaction from the same wallet. This is the exact message a wallet shows for the next claim from the latest claimant, with real values from QIE mainnet.
-            </p>
-            {sec.ok ? (
-              <div className="mt-6 overflow-hidden rounded-[18px] border border-line bg-surface font-mono text-[12.5px] leading-6">
-                <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-sans text-[13px]"><span className="font-medium text-text">Signature request</span><span className="text-muted">EIP-712</span></div>
-                <pre tabIndex={0} aria-label="EIP-712 typed data the wallet displays" className="overflow-x-auto px-4 py-3 text-text">{[
-                  `domain   name             "${sec.domain.name}"`,
-                  `         version          "${sec.domain.version}"`,
-                  `         chainId          ${sec.domain.chainId}`,
-                  `         verifyingContract ${shortAddr(sec.domain.verifyingContract)}`,
-                  ...(latest ? [
-                  `message  contractAddr     ${shortAddr(latest.address)}   (${latest.name})`,
-                  `         claimant         ${shortAddr(latest.owner)}`,
-                  `         name             "<the name you type>"`,
-                  `         commitHash       <optional build commit>`,
-                  `         nonce            ${sec.nonce}`,
-                  `         deadline         now + 1800 s`] : []),
-                ].join("\n")}</pre>
-                <div className="border-t border-line px-4 py-3 text-[12px]">
-                  <span className="font-sans text-muted">Domain separator, recomputed here and checked against the contract: </span>
-                  <span className="break-all text-text"><Decrypt text={sec.separator} duration={1400} /></span>
-                </div>
-              </div>
-            ) : <p className="mt-6 text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
-          </div>
-          {sec.ok && <SecurityScan guards={guards} block={`#${Number(sec.block).toLocaleString("en-US")}`} />}
+        <div className="mb-8 max-w-[62ch]">
+          <h2 id="sec" className="display text-[clamp(34px,4.2vw,56px)]">One signature, one claim</h2>
+          <p className="mt-4 text-[15px] leading-7 text-muted">
+            Claiming a name takes one signed message and one transaction from the same wallet. This is the message a wallet shows
+            for the next claim, filled with real values from QIE mainnet. Pick any protection to see which part of the message it guards.
+          </p>
         </div>
+        {sec.ok ? (
+          <SigningDesk block={`#${Number(sec.block).toLocaleString("en-US")}`} separator={sec.separator}
+            domain={[
+              { key: "d.name", label: "name", value: `"${sec.domain.name}"` },
+              { key: "d.version", label: "version", value: `"${sec.domain.version}"` },
+              { key: "d.chainId", label: "chainId", value: String(sec.domain.chainId), note: "QIE mainnet" },
+              { key: "d.contract", label: "verifyingContract", value: shortAddr(sec.domain.verifyingContract), note: "BuildPassport" },
+            ]}
+            message={[
+              { key: "m.contract", label: "contractAddr", value: latest ? shortAddr(latest.address) : "0x…", note: latest ? `(${latest.name})` : undefined },
+              { key: "m.claimant", label: "claimant", value: latest ? shortAddr(latest.owner) : "your wallet" },
+              { key: "m.name", label: "name", value: '"the name you type"' },
+              { key: "m.commit", label: "commitHash", value: "optional build commit" },
+              { key: "m.nonce", label: "nonce", value: sec.nonce === null ? "—" : String(sec.nonce) },
+              { key: "m.deadline", label: "deadline", value: "now + 30 minutes" },
+            ]}
+            guards={guards.map((g, i) => ({ ...g, fields: [
+              ["d.name", "d.version", "d.chainId", "d.contract"],
+              ["d.name", "d.version", "d.chainId", "d.contract", "m.contract", "m.claimant", "m.name", "m.commit", "m.nonce", "m.deadline"],
+              ["m.nonce"], ["m.deadline"], ["m.claimant"], ["m.contract", "m.claimant"], ["m.contract"], ["d.contract"],
+            ][i] ?? [] }))} />
+        ) : <p className="text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
       </section>
 
       <ScrollMarquee words={["Claim", "Verify", "Resolve"]} className="-mx-4 border-y border-line py-6 text-[clamp(64px,11vw,160px)] text-text sm:-mx-6" />

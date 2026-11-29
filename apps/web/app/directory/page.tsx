@@ -3,6 +3,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { directoryName, fmtInt, relTime, shortAddr } from "@/lib/format";
 import { TierChip } from "@/components/tier-chip";
+import { Segmented } from "@/components/segmented";
 import { GlideList } from "@/components/fx/glide-list";
 import { MotionNumber } from "@/components/fx/motion-number";
 import { Freshness } from "@/components/freshness";
@@ -40,12 +41,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
         )}
       </header>
 
-      <nav aria-label="Filter" className="mt-8 flex flex-wrap gap-2">
-        {FILTERS.map(([f, label]) => (
-          <Link key={f} href={href(f)} aria-current={filter === f ? "true" : undefined}
-                className={`rounded-full border px-3 py-1 text-xs ${filter === f ? "border-accent text-accent" : "border-line text-muted hover:border-muted hover:text-text"}`}>{label}</Link>
-        ))}
-      </nav>
+      <div className="mt-8"><Segmented label="Filter" items={FILTERS.map(([f, label]) => ({ href: href(f), label, active: filter === f }))} /></div>
 
       <section aria-label="Contracts" className="mt-6">
         {!list.ok ? (

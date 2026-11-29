@@ -579,3 +579,18 @@ Owner references: ui-layouts Mac-Genie (dock), cursify Canvas Cursor, aurabulk l
   for screen readers and tests.
 - aurabulk.xyz and cursify.ui-layouts.com do not resolve from the build sandbox; the leaderboard motion follows the
   owner's description, not a viewed page.
+
+## D-036 — Signing desk, vital signs, explorable diagrams, segmented filters (2026-11-29)
+Owner request, built with the frontend-design guidance (one orchestrated moment, motion that answers the reader).
+- Home "One signature, one claim" is now the signing desk: the live EIP-712 message beside the eight protections;
+  selecting one lights the exact fields it guards. A single guided tour runs the first time the desk is seen; any
+  click hands control to the reader and the tour never restarts on its own (a first build restarted it after a click
+  that scrolled the desk into view — caught on screenshot, fixed).
+- /status leads with a heartbeat that beats on each block the indexer commits (polled every 4 s), lag against the 12 and
+  500 thresholds, and RPC latency samples labelled as taken while the page is open; the eight checks stay, each with a
+  light and a plain note.
+- Architecture and security diagrams are explorable (hover, tap or tab a box: its links light, a note explains it);
+  the claim sequence steps, plays and pauses; the frontier can pause and hold one batch to show the checkpoint waiting.
+- Explore and Directory filters use the Atlas's segmented control (links, so filters stay shareable).
+- axe caught unselected desk rows at 45 % opacity (contrast) and diagram aria-labels that differed from visible text;
+  both fixed (dimming removed; visible text is the accessible name).
