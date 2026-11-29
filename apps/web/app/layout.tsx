@@ -6,7 +6,7 @@ import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Cursor } from "@/components/fx/cursor";
 import { Nav } from "@/components/nav";
-import { FiberField } from "@/components/fx/fiber-field";
+import { ScrollStream } from "@/components/fx/scroll-stream";
 import { Interactions } from "@/components/fx/interactions";
 import { SITE_URL } from "@/lib/site";
 
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">
           Skip to content
         </a>
-        <FiberField />
+        <ScrollStream />
         <Nav />
         <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">{children}</main>
         <Footer />
