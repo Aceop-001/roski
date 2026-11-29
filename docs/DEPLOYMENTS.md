@@ -50,6 +50,16 @@ Read-back (`hasRole`, rpc1mainnet): DEFAULT_ADMIN / ATTESTOR / PAUSER — owner 
 **false/false/false**; every role's admin is `DEFAULT_ADMIN_ROLE`. The throwaway deployer now holds no authority over
 any Roski contract. It keeps 0.2953 QIE for the first claims (P4).
 
+### Hosting — 2026-11-29
+
+| Piece | Host | URL |
+|---|---|---|
+| Web (`apps/web`) | Vercel project `roski` (Node 22, install `cd ../.. && npm ci`) | https://roski.vercel.app |
+| API + indexer (`services/core`) | Railway project `roski`, service `roski-core`, volume `/data`, 1 replica, restart on failure | https://roski-core-production.up.railway.app/api/v1 |
+
+Both deploy from `github.com/Aceop-001/roski` `main`. Railway redeploys only on `services/core/**`, `packages/shared/**`,
+`package.json`, `package-lock.json`. Evidence: `docs/AUDIT.md` "Hosting + site fix pass".
+
 ### First mainnet claim — Roski **demo** contract (owner-verified) — 2026-11-29
 
 A one-line `DemoTarget` contract (`owner()` returns the claimant) deployed and claimed by the Roski deployer with

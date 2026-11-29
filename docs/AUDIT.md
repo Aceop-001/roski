@@ -416,3 +416,51 @@ ownerOf = 0x656dCd8563Eea4AdD1A60939f666D5e3725B9178 · locked = true · totalCl
 transferFrom (eth_call from holder) → 0xa4420a95 · Soulbound() selector = 0xa4420a95
 ```
 These close the P1 post-deploy assertions that needed a minted id (locked, Soulbound transfer, nameOf/resolve).
+
+## Hosting + site fix pass (T1–T8) — 2026-11-29T04:36Z
+Live: web https://roski.vercel.app (Vercel, project `roski`, root `apps/web`, install `cd ../.. && npm ci`, Node 22) ·
+API https://roski-core-production.up.railway.app/api/v1 (Railway, service `roski-core`, volume `/data`, watch paths
+`services/core/**`, `packages/shared/**`, root manifest + lockfile). Commits 10d8777 → ce1abfe.
+
+**T1 — root causes, quoted from the Railway log (deployment f2d6787a):**
+```
+03:48:12 seed: page failed (1/3) … (3/3) at cursor {…"items_count":51250}: explorer 502 /api/v2/addresses
+03:48:12 seed: failed — 26 pages this run, contracts_total=75, 0.9 min
+03:48:12 RpcError: rpc http 502
+    at batch (file:///app/services/core/dist/rpc/client.js:33:19)
+    at async Object.call (file:///app/services/core/dist/rpc/client.js:49:44)
+    at async startIndexer (file:///app/services/core/dist/indexer/run.js:34:28)
+```
+The frontier was never frozen: the window starts at 12,177,397, before the deploy blocks; the process crashed on
+unretried 502s and restarted. The prompt's "seed from block" override was not built — the seed is an explorer address
+walk with no block range. Fix (46f37cd): bounded retry on boot + head-poll RPC calls (10 attempts, 1 s…30 s);
+watchdog `FATAL indexer_stalled` + exit(1) when > 500 behind with **no progress** for 10 min (a lag-only rule would kill a
+healthy 13-min backfill); seed 6 attempts (1+2+4+8+16 s). Then (ce1abfe) the enrich pass sets `is_verified=1` and the
+explorer name on indexer-found rows (it never did; all three Roski contracts showed "source not published"/"Unnamed").
+Tests: core **127/127** (+8), web **30/30** (+5), forge **91/91**, E2E + axe **6/6** against the live API (two count
+assertions updated for the deliberate `/check` route and Network row). Mutations: RETRIES=1 → 2 red; enrich without
+`is_verified = 1` → 1 red; `/status` chain_id line removed → 1 red.
+
+Live acceptance (04:27–04:36 UTC):
+```
+/stats {'chain_id': 1990, 'indexed_through': 12249850, 'lag_blocks': 0, 'contracts_total': 331, 'contracts_verified': 247, 'contracts_with_passport': 1, 'seed_status': 'complete'}
+/health {"status":"ok","lag_blocks":0}
+7 pages on roski.vercel.app → 200 · 11 API calls → 200 (badge image/svg+xml)
+/status → "Network ok QIE mainnet · 1990" · "Indexer lag ok 1 block"
+/explore?sort=created → BuildPassport, ValidatorNames, RoskiGate, roski-demo
+/check/<each Roski contract> → "source published ↗" linking mainnet.qie.digital/address/<addr>
+/check/0x9646…feae0 (API) → verdict claimed, name roski-demo, attestation owner-verified, warnings []
+/check/0x1912…e0ae (API) → verdict none, warnings [], HTTP 200
+/ → no "seed" / "failed" / "lag" / "degraded"; pill "Live on QIE mainnet · chain 1990"; 3 /check links → 200
+/ head → og:title, og:description, og:type, og:url, twitter:card, twitter:title, twitter:description (7/7)
+/opengraph-image 200 image/png · /robots.txt 200 · /sitemap.xml 200 (7 URLs)
+/docs → 9 public-route curl examples + quickstart + badge, every URL 200; no "not deployed yet" / testnet gate / roski.xyz
+rate limit: 60 plain → 60×200 (requests spread over this sandbox's egress-IP pool), then 30 with forged
+  X-Forwarded-For → 21×200, 9×429, x-ratelimit-remaining 2 — a forged header does not open a new bucket
+```
+Deviations: pill and badges use the site's existing tokens (`--ok`, `--text`, `--line`) instead of the prompt's
+paper-and-ink tokens, which do not exist in this dark theme ("do not redesign"); badge label stays "source published"
+(R7: source and ownership are separate facts) and is a plain label inside `/explore` rows (a link inside the row link
+would be invalid nested anchors); no `/api/v1` proxy on Vercel (one-hop proxy trust would collapse every visitor into
+Vercel's IP for rate limiting) — the docs point at the API's real host instead; T6 ships as a tested helper + UI, but
+was not exercised against a real browser wallet in this sandbox.
