@@ -46,3 +46,32 @@ Shell prelude for every step: `set -a; . ./.env; set +a; R=https://rpc1mainnet.q
 
 BuildPassport 2,930,581 + ValidatorNames 1,087,561 + RoskiGate 435,164 = 4,453,306 gas ≈ **0.0043 QIE**. Three first
 claims ≈ 0.7 M gas ≈ 0.0007 QIE. Balance 0.3 QIE.
+
+## P3 — Hosting settings (owner clicks; Railway and Vercel APIs are blocked from the build session)
+
+Tested here from a clean checkout on Node 22: `npm ci` → 0 (root `prepare` builds shared → sdk → cli) ·
+`npm run build -w @roski/core` → 0 · `npm run build -w @roski/web` → 0 · `migrate` + `node dist/main.js` on an empty DB →
+serves, indexer backfills, `/health` 503 until caught up (by design).
+
+### Core → Railway (one service, one volume)
+- New Project → Deploy from GitHub repo → `Aceop-001/roski` (root directory: repo root).
+- Build command: `npm run build -w @roski/core`
+- Start command: `npm run migrate -w @roski/core && (npm run seed -w @roski/core || true) && npm run start -w @roski/core`
+  (first boot: seed ≈ 35 min before the API listens; later boots skip the walk; `|| true` keeps the API starting if the explorer is down)
+- Volume mounted at `/data`. Replicas: 1. Restart policy: on failure.
+- Variables:
+  `DB_PATH=/data/roski.db` · `QIE_RPC_URL=https://mainnet.qie.digital/api/eth-rpc` · `QIE_CHAIN_ID=1990` ·
+  `EXPLORER_API=https://mainnet.qie.digital/api/v2` · `PASSPORT_ADDRESS=0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7` ·
+  `PASSPORT_DEPLOY_BLOCK=12248320` · `INDEX_WINDOW_HOURS=72` · `INDEX_CONCURRENCY=16` · `INDEX_MAX_CONCURRENCY=32` ·
+  `INDEX_CONFIRMATIONS=12` · `ROSKI_INTERNAL_TOKEN=<long random string, owner-generated>`
+- Networking → Generate Domain → `https://<core>.up.railway.app`
+
+### Web → Vercel
+- Add New → Project → Import `Aceop-001/roski` → Root Directory `apps/web` (framework Next.js).
+- Environment variables:
+  `NEXT_PUBLIC_API_URL=https://<core>.up.railway.app/api/v1` · `ROSKI_INTERNAL_TOKEN=<same string as Railway>` ·
+  `NEXT_PUBLIC_CHAIN_ID=1990` · `NEXT_PUBLIC_PASSPORT_ADDRESS=0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7` ·
+  `NEXT_PUBLIC_RPC_URL=https://rpc1mainnet.qie.digital` · `NEXT_PUBLIC_EXPLORER_URL=https://mainnet.qie.digital`
+- Deploy → `https://<web>.vercel.app` (optionally a custom domain). All API reads are server-side, so CORS does not apply.
+
+Rollback: Railway/Vercel "redeploy previous deployment"; the SQLite file on the volume survives redeploys.
