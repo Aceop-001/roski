@@ -86,12 +86,12 @@ export default async function Home() {
               <span className="block overflow-hidden pb-[0.12em]"><span className="hero-line hero-line-2 block">deserves a name you</span></span>
               <span className="block overflow-hidden pb-[0.12em]"><span className="hero-line hero-line-3 block">can <I>verify.</I></span></span>
             </h1>
-            <p className="lede mt-7 max-w-[48ch]">
+            <p className="lede on-field mt-7 max-w-[48ch]">
               Roski gives a deployed contract an on-chain passport: a unique name, who claimed it, and whether the contract&apos;s own <span className="font-mono text-[15px] text-text">owner()</span> agreed.
             </p>
             {/* The contract check sits where the reference puts its call to action: the first thing to do here */}
             <div className="mt-8 max-w-xl"><ScanBox names={names} /></div>
-            <p className="mono-label mt-5">no wallet needed to check / free API / MIT licensed / <Link href="/atlas" className="text-muted underline underline-offset-4 hover:text-text">open the atlas</Link></p>
+            <p className="mono-label on-field mt-5 !text-muted">no wallet needed to check / free API / MIT licensed / <Link href="/atlas" className="text-muted underline underline-offset-4 hover:text-text">open the atlas</Link></p>
           </div>
           <div className="min-w-0">
             <HeroFlow title="How Roski reads QIE" nodes={flowNodes} edges={FLOW_EDGES}
