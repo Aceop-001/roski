@@ -168,7 +168,7 @@ export default async function Home() {
           <SectionHead id="atlas" eyebrow="roski atlas"
             title={<>Every wallet and contract on QIE, <I>mapped.</I></>}
             lede={<>{atlas.data.totals.contracts.toLocaleString("en-US")} contracts, {atlas.data.totals.wallets.toLocaleString("en-US")} wallets and every call and deployment between them. Contracts are living cells, wallets are rectangles. Drag them, zoom in, follow a deployer to everything it shipped.</>}
-            action={<Link href="/atlas" className="btn-line">Open the full map →</Link>} />
+            action={<Link href="/atlas" className="btn-line"><span className="roll" data-label="Open the full map →"><span>Open the full map →</span></span></Link>} />
           <div className="card reveal mt-10 overflow-hidden p-2 sm:p-3"><AtlasMap data={atlas.data} compact /></div>
         </section>
       )}
@@ -217,7 +217,7 @@ export default async function Home() {
         <SectionHead id="active" eyebrow="last 72 hours"
           title={<>Most <I>active</I> right now.</>}
           lede="Ranked by transactions in the indexed window. A name here is a claim, not an endorsement."
-          action={<Link href="/explore" className="btn-line">Open the registry</Link>} />
+          action={<Link href="/explore" className="btn-line"><span className="roll" data-label="Open the registry"><span>Open the registry</span></span></Link>} />
         {top.ok && top.data.length ? (
           <GlideList className="card mt-10 overflow-hidden p-1" label="Most active contracts">
             {top.data.map((c, i) => (
@@ -243,7 +243,7 @@ export default async function Home() {
         <SectionHead id="dev" eyebrow="for developers"
           title={<>One call from <I>your</I> code.</>}
           lede={<>A REST API, a TypeScript SDK, a CLI and an SVG badge. Unclaimed contracts answer <span className="font-mono text-[15px] text-text">claimed: false</span> with HTTP 200, so you can ask about any address.</>}
-          action={<Link href="/docs" className="btn-line">Read the docs</Link>} />
+          action={<Link href="/docs" className="btn-line"><span className="roll" data-label="Read the docs"><span>Read the docs</span></span></Link>} />
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
           <p className="reveal max-w-[40ch] text-[15px] leading-7 text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />. The CLI runs from a clone of the repo; it is not on npm yet.</p>
           <div className="reveal reveal-2 min-w-0">

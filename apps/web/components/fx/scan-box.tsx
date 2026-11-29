@@ -45,7 +45,7 @@ export function ScanBox({ names }: { names: string[] }) {
           <input id="scan" value={v} onChange={(e) => { setV(e.target.value); setErr(null); }} placeholder={ph} autoComplete="off" spellCheck={false}
                  aria-invalid={!!err} aria-describedby={err ? "scan-err" : undefined}
                  className="h-12 w-full min-w-0 rounded-full sm:flex-1 border border-line bg-bg/90 px-5 font-mono text-[13px] text-text placeholder:text-muted/80 focus:border-text focus:outline-none" />
-          <button type="submit" className="btn-ink h-12 justify-center">Scan</button>
+          <button type="submit" className="btn-ink h-12 justify-center"><span className="roll" data-label="Scan"><span>Scan</span></span></button>
         </div>
         {err && <p id="scan-err" role="alert" className="mt-2 text-[13px] text-danger">{err}</p>}
         <p role="status" className="mt-2 min-h-[1.25rem] font-mono text-[12.5px] text-accent">
