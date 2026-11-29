@@ -89,4 +89,51 @@ Taken: the dark ribbon field, the grotesk + italic serif accent word + lowercase
 
 Not taken: the logo, the copy, the vendor names, the 3D bar chart, the testimonial row (Roski has no customer quotes, so we will not invent any), the pricing section (Roski is free), and the fake stats (Roski shows only live API figures or nothing).
 
-Deviation by rule: the reveal **does not animate `filter: blur`**. The brief limits motion to `transform` and `opacity`, so the blur-in is approximated by opacity plus an 8 px rise.
+## 8. Measured motion data (second pass)
+
+These figures come from `scratchpad/tools/measure.py`. It uses phase correlation for scroll and Farneback optical flow for the strands, measured inside the page viewport (crop x 292–986, y 175–603 of the 1280-wide frames). Pixels are converted to CSS px at 1440 / 694 = 2.075 px per frame px. Frame numbers are at 60 fps (÷ 60 = seconds).
+
+**Scroll**
+- f1–4 are still. Speed ramps from 0 to about 12 CSS px/frame by f120 (2.0 s).
+- It holds at 11–12 px/frame (about 700 px/s) for f120–288 and again for f340–690.
+- f286 is the peak, at 31.7 px/frame: the jump into the accent panel.
+- f300–324 are a full stop of 0 px/frame. This is the panel hold (20 frames, 0.33 s).
+- It decelerates over f690–756 (about 6.6 → 0.4 px/frame).
+
+**Background lines (the priority)**
+- The strands barely move. Optical flow over f1→f4 gives a median of 0.33–0.55 CSS px/frame.
+- The light on them moves fast. The 90th percentile is 2.5–2.8 CSS px/frame (about 160 px/s), heading −67° to −77°: out of the knot, up and to the right.
+- During the f306→f318 hold the strands are at 0.01 px/frame (median), with the p90 at 0.77. They are effectively still, and only the glints travel.
+- The knot sits at about 39 % across and 69 % down the viewport (f1).
+- The glow is steady. In the knot crops f1–23 the bright core holds its brightness, and individual glints shimmer in and out over roughly 10–20 frames. I could not resolve a cleaner onset/decay number at this resolution, so this one is an estimate.
+
+**Counters (f514–566)** read off tracked crops:
+
+| frame | volume | hours | percent |
+|---|---|---|---|
+| f532 | 49,907 | 8 | 50 % |
+| f536 | 54,857 | 9 | 66 % |
+| f540 | 58,230 | 10 | 77 % |
+| f544 | 60,328 | 10 | 86 % |
+| f548 | 61,454 | 11 | 92 % |
+| f552 | 61,910 | 11 | 96 % |
+| f556 | 62,000 | 11 | 98 % |
+| f560 | 62,000 | 11 | 99 % |
+
+- Fitting `1 − (1 − t)³` gives a cubic ease-out of about 43 frames (0.72 s).
+- The volume column runs f514 → f557. The percent column runs the same curve about 9 frames (150 ms) later.
+- No colour pop was visible at landing in the capture. The red pop on Roski's counters is the brief's addition, not the reference's.
+
+**Flow card and glass (f1–23)**
+- The strands behind the card are visibly blurred and darkened, not hidden. I estimate a backdrop blur of about 20–24 px, with a dark tint near 75 %.
+- The card shows a slight perspective lean in early frames. The capture has a cursor, but no hover or drag on the card, so the drag and the node-hover behaviour on Roski are the brief's, built in the reference's style.
+
+**Reveals**
+- Headings clear about 8 px of blur over about 36 frames (0.6 s), and the right-hand lede lags about 6 frames.
+- The brief asks for blur-to-sharp with a slide down, so Roski animates `filter: blur` on text blocks only. This is the one property outside transform/opacity, and it was kept because it was asked for.
+
+## 9. Where the build departs from the capture, and why
+
+- **Glints run out of the knot while time passes, and travel back down the strands toward it as you scroll.** The capture measures up-right travel; the brief asked for lines that travel down the path. The two run as separate sets, one time-driven and one scroll-driven.
+- **The strands drift slowly** (a 28–36 s transform loop), where the capture's are effectively still. The drift sits under the measured 0.5 px/frame, and it keeps the field alive on pages without much scroll.
+- **No 3D bar chart, testimonial row or pricing section.** Roski has no data for any of them.
