@@ -108,7 +108,7 @@ export default async function Profile({ params }: Props) {
 
         <section aria-labelledby="passport">
           <h2 id="passport" className="text-[13px] font-medium text-muted">Passport</h2>
-          <div className={`mt-4 rounded-[18px] border bg-surface p-5 ${idn.status === "claimed" ? "border-accent/40" : idn.status === "revoked" ? "border-danger/40" : "border-line"}`}>
+          <div className={`mt-4 rounded-card border bg-surface p-5 ${idn.status === "claimed" ? "border-accent/40" : idn.status === "revoked" ? "border-danger/40" : "border-line"}`}>
             {idn.status === "claimed" ? (<>
               <div className="flex items-start justify-between gap-4"><p className="display text-3xl text-accent">{idn.name}</p><Seal name={idn.name ?? ""} verified={idn.ownership_verified} size={92} /></div>
               <p className="mt-2 text-sm text-muted">Held by <span className="font-mono text-text">{idn.owner ? shortAddr(idn.owner) : "—"}</span>{idn.ownership_verified ? " · owner() matched at claim" : " · self-declared"}</p>

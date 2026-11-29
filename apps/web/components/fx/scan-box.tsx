@@ -34,7 +34,7 @@ export function ScanBox({ names }: { names: string[] }) {
     router.push(`/check/${a.toLowerCase()}`);
   };
   return (
-    <Magnify className="overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_30px_60px_-40px_rgba(11,11,12,.45)]" label="scan">
+    <Magnify className="overflow-hidden rounded-card border border-line bg-surface-a" label="scan">
       <BlockGrid className="absolute inset-0 h-full w-full" />
       <form onSubmit={go} className="relative p-5 sm:p-7">
         <label htmlFor="scan" className="text-sm font-medium text-text">Check any QIE contract</label>

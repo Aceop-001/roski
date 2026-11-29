@@ -17,7 +17,7 @@ export function SearchBox({ initial, hrefFor }: { initial: string; hrefFor: Reco
       <label htmlFor="q" className="sr-only">Search by name or address prefix</label>
       <input id="q" value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} autoComplete="off" spellCheck={false}
              placeholder="Name or 0x address prefix"
-             className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-3 font-mono text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none" />
+             className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface-a px-3 font-mono text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none" />
       <button type="submit" className="btn-ink h-11 justify-center">Search</button>
     </form>
   );
