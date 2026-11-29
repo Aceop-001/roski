@@ -3,7 +3,8 @@ import { fmtInt } from "@/lib/format";
 type Meta = { indexed_block: number | null; indexed_at: string | null; stale: boolean; partial: boolean };
 
 /** §11 rule 1: every page with an activity number prints "indexed through block N". */
-export function Freshness({ meta, windowHours }: { meta: Meta | null; windowHours?: number | null }) {
+/** `quiet` (home page only): keep the block + time, leave the operational flags to /status. */
+export function Freshness({ meta, windowHours, quiet = false }: { meta: Meta | null; windowHours?: number | null; quiet?: boolean }) {
   if (!meta) return null;
   const at = meta.indexed_at ? new Date(meta.indexed_at) : null;
   return (
@@ -11,8 +12,8 @@ export function Freshness({ meta, windowHours }: { meta: Meta | null; windowHour
       <span>indexed through block <span className="text-text">{fmtInt(meta.indexed_block)}</span></span>
       {at && <time dateTime={meta.indexed_at!}>{at.toISOString().replace("T", " ").slice(0, 19)} UTC</time>}
       {windowHours ? <span>activity window {windowHours} h</span> : null}
-      {meta.partial && <span className="text-warn">partial seed / gaps recorded</span>}
-      {meta.stale && <span className="text-warn">stale</span>}
+      {!quiet && meta.partial && <span className="text-warn">partial seed / gaps recorded</span>}
+      {!quiet && meta.stale && <span className="text-warn">stale</span>}
     </p>
   );
 }

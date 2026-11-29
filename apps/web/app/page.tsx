@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { fmtBlocks, fmtInt, identityBadge, relTime, shortAddr, sourceBadge } from "@/lib/format";
+import { fmtInt, identityBadge, relTime, shortAddr, sourceBadge } from "@/lib/format";
 import { Badge } from "@/components/badge";
 import { Code } from "@/components/code";
-import { Freshness, StaleBanner } from "@/components/freshness";
+import { Freshness } from "@/components/freshness";
+import { ROSKI_CONTRACTS } from "@/lib/contracts";
 import { HomeMotion } from "@/components/home-motion";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export default async function Home() {
     <div>
       <HomeMotion />
       <section className="pt-16 sm:pt-28" aria-labelledby="hero">
+        <Link href="/status" className="mb-8 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm text-text hover:border-muted">
+          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ok" />Live on QIE mainnet · chain 1990
+        </Link>
         <h1 id="hero" className="display text-[clamp(44px,7.4vw,104px)]">
           <span className="block overflow-hidden"><span data-hero-line className="hero-line block">Every QIE contract</span></span>
           <span className="block overflow-hidden"><span data-hero-line className="hero-line hero-line-2 block">deserves a name</span></span>
@@ -43,22 +47,26 @@ export default async function Home() {
         <p className="mt-8 max-w-xl text-base text-muted sm:text-lg">
           Roski is a registry for QIE mainnet: every contract we can find, what it has been doing, and an on-chain passport that says who stands behind it.
         </p>
+        <ul aria-label="Roski contracts on QIE mainnet" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
+          {ROSKI_CONTRACTS.map((c) => (
+            <li key={c.address}><Link href={`/check/${c.address}`} className="text-muted hover:text-text">
+              <span className="text-text">{c.name}</span> {shortAddr(c.address)}</Link></li>
+          ))}
+        </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/explore" className="rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-bg hover:bg-accent/90">Explore the registry</Link>
           <Link href="/check" className="rounded-sm border border-line px-5 py-2.5 text-sm text-text hover:border-muted">Check a contract</Link>
         </div>
       </section>
 
-      <StaleBanner meta={meta} />
       <section aria-label="Live registry figures" className="mt-16 border-y border-line py-8 sm:mt-24">
         {s.ok ? (
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-            {stat("Contracts in registry", fmtInt(s.data.contracts_total), s.data.seed_status === "complete" ? "seeded from the explorer + our indexer" : `seed ${s.data.seed_status}`)}
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3">
+            {stat("Contracts in registry", fmtInt(s.data.contracts_total), "from the QIE explorer + our indexer")}
             {stat("Source published", fmtInt(s.data.contracts_verified), "per the QIE explorer")}
             {stat("With a passport", fmtInt(s.data.contracts_with_passport), "live passports on this network")}
-            {stat("Indexer lag", fmtBlocks(s.data.lag_blocks), `${s.data.window_hours} h window, head #${fmtInt(s.data.head_block)}`)}
           </dl>
-        ) : <p className="font-mono text-xs text-danger">Live figures unavailable ({s.code}). Nothing is shown in their place.</p>}
+        ) : <p className="font-mono text-xs text-muted">Live figures are unavailable right now; nothing is shown in their place. <Link href="/status" className="underline underline-offset-4">Status →</Link></p>}
       </section>
 
       <section aria-labelledby="why" className="mt-20 grid gap-10 sm:mt-28 lg:grid-cols-2">
@@ -125,7 +133,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <Freshness meta={meta} windowHours={s.ok ? s.data.window_hours : null} />
+      <Freshness meta={meta} windowHours={s.ok ? s.data.window_hours : null} quiet />
     </div>
   );
 }
