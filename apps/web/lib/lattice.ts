@@ -65,7 +65,7 @@ export function layoutLattice(input: LatticeContract[]) {
 }
 
 export const TIER_STYLE: Record<LatticeTier, { color: string; fillOpacity: number; strokeWidth: number; label: string }> = {
-  owner_verified: { color: "#1F7A4D", fillOpacity: 0.2, strokeWidth: 1.5, label: "Owner-verified" },
-  self_declared: { color: "#94590A", fillOpacity: 0.2, strokeWidth: 1.5, label: "Self-declared" },
-  unnamed: { color: "#6B6B6B", fillOpacity: 0.12, strokeWidth: 1.25, label: "Unnamed" },
+  owner_verified: { color: "var(--ok)", fillOpacity: 0.2, strokeWidth: 1.5, label: "Owner-verified" },
+  self_declared: { color: "var(--warn)", fillOpacity: 0.2, strokeWidth: 1.5, label: "Self-declared" },
+  unnamed: { color: "var(--muted)", fillOpacity: 0.12, strokeWidth: 1.25, label: "Unnamed" },
 };

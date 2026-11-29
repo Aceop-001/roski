@@ -46,7 +46,7 @@ function BuilderSkeleton({ address }: { address: string }) {
     <div aria-busy="true">
       <h1 className="display mt-2 font-mono text-[clamp(34px,5vw,60px)]" title={address}>{shortAddr(address)}</h1>
       <div className="shimmer mt-5 h-7 w-96 max-w-full" />
-      <div className="mx-auto mt-10 aspect-[640/700] w-full max-w-[640px] rounded-[14px] border border-line" />
+      <div className="mx-auto mt-10 aspect-[640/700] w-full max-w-[640px] rounded-panel border border-line" />
     </div>
   );
 }
@@ -74,7 +74,7 @@ async function BuilderBody({ address }: { address: string }) {
       </header>
 
       {!d ? (
-        <section className="mt-10 rounded-[14px] border border-line p-6">
+        <section className="mt-10 rounded-panel border border-line p-6">
           <p className="text-text">This builder could not be loaded right now.</p>
           <Link href={`/builder/${address}`} className="mt-3 inline-block text-sm text-accent underline underline-offset-4">Try again</Link>
         </section>
@@ -82,7 +82,7 @@ async function BuilderBody({ address }: { address: string }) {
         <section aria-labelledby="lattice-h" className="mt-10">
           <h2 id="lattice-h" className="sr-only">Lattice</h2>
           {d.contracts_deployed === 0 ? (
-            <div className="rounded-[14px] border border-line p-4">
+            <div className="rounded-panel border border-line p-4">
               <RoskiLattice address={address} contracts={[]} builderTier={d.builder_tier} />
               <p className="text-center text-sm text-muted">No contracts deployed by this address that Roski has seen.</p>
             </div>
@@ -93,11 +93,11 @@ async function BuilderBody({ address }: { address: string }) {
           <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-muted" aria-label="Legend">
             {TIERS.map((t) => (
               <li key={t} className="flex items-center gap-2">
-                <span aria-hidden className="inline-block h-3 w-5 rounded-[2px] border" style={{ borderColor: TIER_STYLE[t].color, backgroundColor: `${TIER_STYLE[t].color}33` }} />
+                <span aria-hidden className="inline-block h-3 w-5 rounded-xs border" style={{ borderColor: TIER_STYLE[t].color, backgroundColor: `color-mix(in srgb, ${TIER_STYLE[t].color} 20%, transparent)` }} />
                 {TIER_STYLE[t].label}
               </li>
             ))}
-            <li className="flex items-center gap-2"><span aria-hidden className="inline-block h-3 w-5 rounded-[2px] border border-dashed border-muted" />Source not published</li>
+            <li className="flex items-center gap-2"><span aria-hidden className="inline-block h-3 w-5 rounded-xs border border-dashed border-muted" />Source not published</li>
             <li>Plate width = transactions</li>
           </ul>
         </section>
@@ -105,7 +105,7 @@ async function BuilderBody({ address }: { address: string }) {
         {d.contracts.length > 0 && (
           <section aria-labelledby="contracts-h" className="mt-12">
             <h2 id="contracts-h" className="text-[13px] font-medium text-muted">Contracts{d.truncated ? ` — the ${d.contracts.length} most active of ${fmtInt(d.contracts_deployed)}` : ""}</h2>
-            <div tabIndex={0} role="region" aria-label="Contracts table" className="mt-3 overflow-x-auto rounded-[14px] border border-line">
+            <div tabIndex={0} role="region" aria-label="Contracts table" className="mt-3 overflow-x-auto rounded-panel border border-line">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="bg-surface-2 text-[12px] text-muted"><tr>
                   <th className="px-4 py-2.5 font-medium">Address</th><th className="px-4 py-2.5 font-medium">Name</th><th className="px-4 py-2.5 font-medium">Tier</th>
