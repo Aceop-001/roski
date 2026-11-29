@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats, Check, Summary, DirectoryItem, Builder } from "@roski/shared";
+import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats, Check, Summary, DirectoryItem, Builder, Atlas } from "@roski/shared";
 
 // Bracket access: read at request time on the server instead of being inlined at build, so one build can serve
 // mainnet and testnet deployments (D-016).
@@ -55,6 +55,7 @@ export const api = {
   resolve: (a: string) => get(`/resolve/${a}`, Resolve, 0),
   check: (a: string) => get(`/check/${a}`, Check, 0),
   summary: () => get("/summary", Summary, 10),
+  atlas: () => get("/atlas", Atlas, 60),
   builder: (a: string) => get(`/builder/${a.toLowerCase()}`, Builder, 60),
   directory: (query: string) => get(`/directory?${query}`, z.array(DirectoryItem), 30),
 };

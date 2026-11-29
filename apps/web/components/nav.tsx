@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
-const LINKS = [["/explore", "Explore"], ["/directory", "Directory"], ["/check", "Check"], ["/docs", "Docs"], ["/status", "Status"]] as const;
+const LINKS = [["/atlas", "Atlas"], ["/explore", "Explore"], ["/directory", "Directory"], ["/check", "Check"], ["/docs", "Docs"], ["/status", "Status"]] as const;
 
 /** Roski mark: a small seal — two nested rounded squares — in stamp red. */
 function Mark() {
@@ -20,7 +20,7 @@ export function Nav() {
         <Link href="/" className="flex items-center gap-2 text-[19px] font-bold tracking-[-0.03em] text-text"><Mark />Roski</Link>
         <ul className="flex items-center gap-1 text-sm text-muted sm:gap-2">
           {LINKS.map(([href, label]) => (
-            <li key={href} className={href === "/check" || href === "/status" || href === "/directory" ? "hidden sm:block" : undefined}>
+            <li key={href} className={href === "/check" || href === "/status" || href === "/directory" || href === "/docs" ? "hidden sm:block" : undefined}>
               <Link href={href} className="rounded-full px-2 py-1.5 hover:bg-surface-2 hover:text-text sm:px-3">{label}</Link>
             </li>
           ))}

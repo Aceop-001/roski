@@ -531,3 +531,19 @@ Owner brief "Builder Profiles", after recon and four owner decisions:
   contract sits on the top spoke as the brief requires; plates rotate by θ + 90° so the long edge is tangential; outer
   struts start at the inner plate's outer edge so no strut crosses a plate; the empty slots are drawn as a faint frame.
 - Invalid addresses are rejected before any streaming boundary, so the status is a real 404.
+
+## D-032 — Roski Atlas: the live wallet ↔ contract map (2026-11-29)
+Owner request: an interactive, zoomable relationship map of QIE ("like a bubble map"), with a home-page title.
+- **Data** (`GET /api/v1/atlas`): every contract in the registry; every wallet that called a contract inside the
+  indexed 72 h window or deployed one our indexer saw; one call link per wallet/contract pair with a count, one deploy
+  link per known creator. A creator that is itself a contract stays a contract node. Cached 60 s per indexed block.
+- **Layout**: hand-written deterministic force simulation (`lib/atlas-sim.ts`, no dependency, no randomness): repulsion,
+  springs, collision, and one anchor per connected cluster so clusters settle as islands. Runs on animation frames only
+  until it cools, then stops.
+- **Encoding**: size = activity (log scale); fill colour = cluster (structure, not a judgement; hues chosen away from the
+  tier green/amber); a green or amber ring = the Roski tier; dashed outline = source not published. Copy says it shows
+  connection, not trustworthiness.
+- **Interaction**: drag bubbles, drag to pan, wheel/pinch/buttons to zoom, hover to light neighbours, click for a panel
+  of relationships, search, toggles for wallets / calls / deploys / unlinked contracts, keyboard pan and zoom. The home
+  preview needs Ctrl/⌘ + scroll to zoom and lets a one-finger swipe scroll the page, so it never traps scrolling.
+- This page draws circles; the "no circles" rule belongs to the Builder Lattice only.

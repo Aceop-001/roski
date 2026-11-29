@@ -530,3 +530,13 @@ forge **141/141** (23 new: endorse/revoke paths, event payloads, double/self rev
 re-endorse, two endorsers, one endorser on two targets, a fresh zero-balance address, non-payable, constant gas, 3
 fuzz). Mutations each red, restored: no self guard · no double guard · no revoke guard · revoke keeps flag · count not
 accumulated. Slither: 0 findings. Size 955 B runtime (limit 24,576). Mainnet: see DEPLOYMENTS.md.
+
+## Roski Atlas (D-032) — 2026-11-29
+Core **153/153** (6 new atlas tests; window filter and contract dedupe mutations each red, restored). Web **52/52** (10
+new force-layout tests: determinism, no NaN on coincident nodes, linked nodes pulled together, no overlap at rest, cools
+to rest, pinned node holds, cluster detection, separate islands, radius scale, fit). One test first failed on timing
+(60 ticks after a 250 px jump) — the layout was right, the test now lets it come to rest.
+E2E **24/24** (atlas: render, search, relationships panel, wallet toggle shrinks the graph, zoom/fit, no errors, no
+overflow; home section links to /atlas). axe 0 critical / 0 serious on 14 pages, light and dark.
+Measured against a mainnet DB copy: 465 nodes / 292 links (345 contracts, 120 wallets, 201 call links, 91 deploy
+links); 61 fps while the layout moves; payload 113 kB uncompressed. No new dependency.

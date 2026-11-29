@@ -261,13 +261,13 @@ describe("GET /api/v1/stats, /health, /openapi.json", () => {
     expect(r.statusCode).toBe(503); expect(body(r).error).toMatchObject({ code: "indexer_unavailable", retryable: true });
   });
 
-  it("openapi.json lists all 12 routes, generated from the Zod schemas", async () => {
+  it("openapi.json lists all 13 routes, generated from the Zod schemas", async () => {
     const r = await get("/api/v1/openapi.json");
     expect(r.statusCode).toBe(200);
     const doc = body(r);
     expect(doc.openapi).toMatch(/^3\./);
     expect(Object.keys(doc.paths).sort()).toEqual([
-      "/api/v1/badge/{address}.svg", "/api/v1/builder/{address}", "/api/v1/check/{address}", "/api/v1/contracts", "/api/v1/contracts/{address}", "/api/v1/contracts/{address}/transactions",
+      "/api/v1/atlas", "/api/v1/badge/{address}.svg", "/api/v1/builder/{address}", "/api/v1/check/{address}", "/api/v1/contracts", "/api/v1/contracts/{address}", "/api/v1/contracts/{address}/transactions",
       "/api/v1/directory", "/api/v1/health", "/api/v1/openapi.json", "/api/v1/resolve/{address}", "/api/v1/stats", "/api/v1/summary"]);
     expect(doc.components.schemas.Resolve.properties.claimed.type).toBe("boolean");
     expect(r.headers["cache-control"]).toBe("public, max-age=3600");

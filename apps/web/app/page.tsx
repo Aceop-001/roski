@@ -17,6 +17,7 @@ import { Terminal } from "@/components/fx/terminal";
 import { Decrypt } from "@/components/fx/decrypt";
 import { SecurityScan } from "@/components/fx/security-scan";
 import { buildGuards } from "@/lib/guards";
+import { AtlasMap } from "@/components/atlas/atlas-map";
 import { readSecurity } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
@@ -29,9 +30,9 @@ const SAFETY = "Verified source code means the source was published. It does not
 
 export default async function Home() {
   const passport = ROSKI_CONTRACTS[0].address;
-  const [s, top, claimed, demo, sum] = await Promise.all([
+  const [s, top, claimed, demo, sum, atlas] = await Promise.all([
     api.stats(), api.contracts("sort=activity&limit=6"), api.contracts("identity=claimed&sort=recent&limit=12"), api.resolve(passport),
-    api.summary(),
+    api.summary(), api.atlas(),
   ]);
   const latestItem = claimed.ok ? claimed.data[0] : undefined;
   const [seedTx, latestRes] = await Promise.all([
@@ -116,6 +117,24 @@ export default async function Home() {
           <p className="text-sm text-muted sm:col-span-4">Live figures are unavailable right now; nothing is shown in their place. <Link href="/status" className="underline underline-offset-4">See status</Link></p>
         )}
       </section>
+
+      {/* Roski Atlas — the live relationship map */}
+      {atlas.ok && (
+        <section aria-labelledby="atlas" className="border-t border-line py-16">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Roski Atlas</p>
+              <h2 id="atlas" className="display mt-2 text-[clamp(34px,4.2vw,56px)]">Every wallet and contract on QIE, mapped.</h2>
+              <p className="mt-3 max-w-[62ch] text-[15px] leading-7 text-muted">
+                {atlas.data.totals.contracts.toLocaleString("en-US")} contracts, {atlas.data.totals.wallets.toLocaleString("en-US")} wallets
+                and every call and deployment between them. Drag the bubbles, zoom in, follow a deployer to everything it shipped.
+              </p>
+            </div>
+            <Link href="/atlas" className="btn-ink">Open the full map →</Link>
+          </div>
+          <AtlasMap data={atlas.data} compact />
+        </section>
+      )}
 
       {/* How a check works */}
       <section aria-labelledby="how" className="border-t border-line py-16">

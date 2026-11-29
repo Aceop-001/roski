@@ -196,6 +196,29 @@ export const Builder = z.object({
 });
 export type Builder = z.infer<typeof Builder>;
 
+/** Roski Atlas: the observable wallet <-> contract graph. Sizes are activity, never a rating. */
+export const AtlasNode = z.object({
+  id: Address,
+  kind: z.enum(["contract", "wallet"]),
+  name: z.string().nullable(),
+  tier: Tier,
+  tier_source: TierSource,
+  verified: z.boolean(),                        // contracts: source published on the explorer
+  tx: z.number().int(),                         // contracts: txs received in the window; wallets: calls sent to contracts
+  deployed: z.number().int(),                   // contracts deployed by this address that our indexer saw
+});
+export const AtlasLink = z.object({ source: Address, target: Address, kind: z.enum(["call", "deploy"]), count: z.number().int() });
+export const Atlas = z.object({
+  nodes: z.array(AtlasNode),
+  links: z.array(AtlasLink),
+  window: z.object({ start_block: z.number().int(), end_block: z.number().int(), hours: z.number() }),
+  totals: z.object({ contracts: z.number().int(), wallets: z.number().int(), call_links: z.number().int(),
+    deploy_links: z.number().int(), calls: z.number().int() }),
+});
+export type Atlas = z.infer<typeof Atlas>;
+export type AtlasNode = z.infer<typeof AtlasNode>;
+export type AtlasLink = z.infer<typeof AtlasLink>;
+
 export const DirectoryQuery = z.object({
   filter: z.enum(["all", "named", "verified"]).default("named"),
   limit: z.coerce.number().int().min(1).max(100).default(50),
