@@ -3,20 +3,21 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Atlas, AtlasNode } from "@roski/shared";
 import { components, createSim, fitTransform, islandAnchors, radiusFor, type SimNode } from "@/lib/atlas-sim";
+import { breathe, cellKind, cellPhase, membrane, type CellKind } from "@/lib/atlas-cell";
 
 type View = { k: number; x: number; y: number };
 type Options = { wallets: boolean; calls: boolean; deploys: boolean; isolated: boolean };
 type Graph = { group: Map<string, number>; sizes: number[]; nodes: AtlasNode[]; links: Atlas["links"]; neighbours: Map<string, { id: string; kind: "call" | "deploy"; count: number; dir: "out" | "in" }[]> };
 type Colors = Record<"text" | "muted" | "ok" | "warn" | "accent" | "bg" | "line", string>;
 
-/** Contracts are pentagons, wallets are rounded rectangles: the Atlas's own vocabulary. */
-function shapePath(ctx: CanvasRenderingContext2D, kind: "contract" | "wallet", x: number, y: number, r: number) {
+/** Contracts are living circles (a rippling membrane), wallets are rounded rectangles. */
+function shapePath(ctx: CanvasRenderingContext2D, kind: "contract" | "wallet", x: number, y: number, r: number, t = 0, phase = 0, alive = false) {
   ctx.beginPath();
   if (kind === "contract") {
-    const R = r * 1.14;   // same area as a circle of radius r
-    for (let i = 0; i < 5; i++) {
-      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-      if (i === 0) ctx.moveTo(x + R * Math.cos(a), y + R * Math.sin(a)); else ctx.lineTo(x + R * Math.cos(a), y + R * Math.sin(a));
+    const N = 30;
+    for (let i = 0; i <= N; i++) {
+      const th = (i / N) * Math.PI * 2, m = membrane(r, th, t, phase, alive);
+      if (i === 0) ctx.moveTo(x + m * Math.cos(th), y + m * Math.sin(th)); else ctx.lineTo(x + m * Math.cos(th), y + m * Math.sin(th));
     }
     ctx.closePath();
   } else {
@@ -59,7 +60,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const st = useRef({ view: { k: 1, x: 0, y: 0 } as View, raf: 0, dirty: true, reduced: false, colors: null as Colors | null,
-    size: { w: 0, h: 0, dpr: 1 }, userMoved: false, fitted: false, sim: null as ReturnType<typeof createSim> | null, selected: null as string | null, hover: null as string | null,
+    size: { w: 0, h: 0, dpr: 1 }, t: 0, visible: true, userMoved: false, fitted: false, sim: null as ReturnType<typeof createSim> | null, selected: null as string | null, hover: null as string | null,
     graph: null as unknown as Graph, byId: new Map<string, AtlasNode>() });
 
   const byId = useMemo(() => new Map(data.nodes.map((n) => [n.id, n])), [data]);
@@ -120,19 +121,17 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
     ctx.setLineDash([]); ctx.globalAlpha = 1;
     for (const p of sim.nodes) {
       const n = s.byId.get(p.id)!, a = dim(p.id), c0 = hue(p.id);
-      shapePath(ctx, n.kind, p.x, p.y, p.r);
+      const alive = !s.reduced, ph = cellPhase(p.id), R = p.r * breathe(s.t, ph, alive);
+      shapePath(ctx, n.kind, p.x, p.y, n.kind === "wallet" ? p.r : R, s.t, ph, alive);
       if (n.kind === "wallet") {
         ctx.globalAlpha = a; ctx.fillStyle = col.bg; ctx.fill();
         ctx.strokeStyle = c0; ctx.lineWidth = 1.6 / Math.sqrt(k); ctx.stroke();
         const d = Math.max(1.4, p.r * 0.26); ctx.fillStyle = c0; ctx.fillRect(p.x - d * 1.4, p.y - d / 2, d * 2.8, d);   // a slot: a wallet
       } else {
-        ctx.globalAlpha = 0.5 * a; ctx.fillStyle = c0; ctx.fill(); ctx.globalAlpha = a;
-        const ring = n.tier === 2 || n.tier === 3 ? col.ok : n.tier === 1 ? col.warn : null;
-        if (!n.verified) ctx.setLineDash([3 / k, 2.5 / k]);
-        ctx.strokeStyle = ring ?? c0; ctx.lineWidth = (ring ? 2.6 : 1.2) / Math.sqrt(k); ctx.stroke(); ctx.setLineDash([]);
+        drawCell(ctx, cellKind(n.tier), p.x, p.y, R, s.t, ph, alive, { a, c0, ok: col.ok, warn: col.warn, k, dotted: !n.verified });
       }
       ctx.globalAlpha = 1;
-      if (p.id === s.selected) { shapePath(ctx, n.kind, p.x, p.y, p.r + 4 / k); ctx.strokeStyle = col.accent; ctx.lineWidth = 2 / k; ctx.stroke(); }
+      if (p.id === s.selected) { shapePath(ctx, n.kind, p.x, p.y, (n.kind === "wallet" ? p.r : R) + 4 / k, s.t, ph, alive); ctx.strokeStyle = col.accent; ctx.lineWidth = 2 / k; ctx.stroke(); }
     }
     // labels in screen space so text stays crisp at any zoom
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -160,10 +159,12 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
     const sim = s.sim;
     if (!sim) return;
     const moving = !s.reduced && !sim.settled();
+    const alive = !s.reduced && s.visible && !document.hidden;   // cells breathe in place; paused off-screen or in a hidden tab
+    s.t = performance.now() / 1000;
     if (moving) { sim.tick(); sim.tick(); }
     if (!moving && !s.fitted) { s.fitted = true; if (!s.userMoved) s.view = fitTransform(sim.nodes, s.size.w, s.size.h, 28); s.dirty = true; }
-    if (moving || s.dirty) { draw(); s.dirty = false; }
-    if (moving) s.raf = requestAnimationFrame(frame);
+    if (moving || alive || s.dirty) { draw(); s.dirty = false; }
+    if (moving || alive) s.raf = requestAnimationFrame(frame);
   }
 
   // ---------------------------------------------------------------- simulation lifecycle
@@ -197,9 +198,13 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
     resize();
     const ro = new ResizeObserver(resize); ro.observe(el);
     const mo = new MutationObserver(() => { st.current.colors = null; kick(); });
+    const io = new IntersectionObserver(([e]) => { st.current.visible = !!e?.isIntersecting; kick(); });
+    io.observe(el);
+    const vis = () => kick();
+    document.addEventListener("visibilitychange", vis);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const s = st.current;
-    return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(s.raf); s.raf = 0; };
+    return () => { ro.disconnect(); mo.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", vis); cancelAnimationFrame(s.raf); s.raf = 0; };
   }, [kick]);
 
   useEffect(() => { st.current.selected = selected; kick(); }, [selected, kick]);
@@ -331,7 +336,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
                 {matches.map((m) => (
                   <li key={m.id}><button type="button" onClick={() => { centreOn(m.id); setQuery(""); }}
                     className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-150 hover:bg-surface-2">
-                    <span className="flex min-w-0 items-center gap-2"><Glyph kind={m.kind === "contract" ? "pentagon" : "rect"} /><span className="truncate text-text">{labelOf(m)}</span></span>
+                    <span className="flex min-w-0 items-center gap-2"><Glyph kind={m.kind === "contract" ? "cell" : "rect"} cell={cellKind(m.tier)} /><span className="truncate text-text">{labelOf(m)}</span></span>
                     <span className="font-mono text-[11px] text-muted">{short(m.id)}</span>
                   </button></li>
                 ))}
@@ -339,7 +344,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
             )}
           </div>
           <div role="group" aria-label="Show on the map" className="flex shrink-0 flex-wrap gap-0.5 rounded-full bg-text p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
-            {([["wallets", "Wallets", "rect"], ["calls", "Calls", "line"], ["deploys", "Deploys", "dash"], ["isolated", `Unlinked ${isolatedCount}`, "pentagon"]] as const).map(([k, l, g]) => (
+            {([["wallets", "Wallets", "rect"], ["calls", "Calls", "line"], ["deploys", "Deploys", "dash"], ["isolated", `Unlinked ${isolatedCount}`, "cell"]] as const).map(([k, l, g]) => (
               <button key={k} type="button" aria-pressed={opts[k]} onClick={() => toggle(k)}
                       className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform,box-shadow] duration-200 ease-out active:scale-[0.96] ${opts[k]
                         ? "bg-bg text-text shadow-[0_1px_2px_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.6)]"
@@ -355,10 +360,11 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
                   role="img" aria-label={`Roski Atlas: ${graph.nodes.length} nodes and ${graph.links.length} links. Drag to pan, scroll or pinch to zoom, arrow keys and + / − on the keyboard, Escape to clear.`} />
 
           <ul className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-md border border-line bg-surface/90 px-2.5 py-1.5 text-[11px] text-muted" aria-label="Legend">
-            <li className="flex items-center gap-1.5"><Glyph kind="pentagon" />contract</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="cell" cell="nucleus" />owner-verified</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="cell" cell="double" />self-declared</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="cell" cell="flagella" />proposed</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="cell" cell="jelly" />contract</li>
             <li className="flex items-center gap-1.5"><Glyph kind="rect" />wallet</li>
-            <li className="flex items-center gap-1.5"><Glyph kind="pentagon" tone="ok" />owner-verified</li>
-            <li className="flex items-center gap-1.5"><Glyph kind="pentagon" tone="warn" />self-declared</li>
             <li className="flex items-center gap-1.5"><Glyph kind="dash" />deployed</li>
             <li className="flex items-center gap-1.5"><Glyph kind="line" />called</li>
             <li>colour = cluster</li>
@@ -388,7 +394,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
         <aside aria-label="Selected node" className="rounded-[14px] border border-line bg-surface p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
           {!sel ? (
             <div className="text-sm text-muted">
-              <p className="font-medium text-text">Click any pentagon or wallet</p>
+              <p className="font-medium text-text">Click any cell or wallet</p>
               <p className="mt-2">to see who deployed it, which wallets called it and what else those wallets touched. Use the search to jump to a name or address.</p>
             </div>
           ) : (
@@ -429,12 +435,51 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
   );
 }
 
+/** Draws one living contract cell. Every kind is a circle; what lives inside it tells the category. */
+function drawCell(ctx: CanvasRenderingContext2D, kind: CellKind, x: number, y: number, r: number, t: number, ph: number, alive: boolean,
+                  o: { a: number; c0: string; ok: string; warn: string; k: number; dotted: boolean }) {
+  const lw = (w: number) => w / Math.sqrt(o.k);
+  const rim = kind === "nucleus" ? o.ok : kind === "double" ? o.warn : o.c0;
+  // the membrane path is already on ctx (shapePath)
+  ctx.globalAlpha = (kind === "jelly" ? 0.32 : 0.42) * o.a; ctx.fillStyle = o.c0; ctx.fill();
+  ctx.globalAlpha = o.a;
+  if (o.dotted) ctx.setLineDash([2.5 / o.k, 2.5 / o.k]);
+  ctx.strokeStyle = rim; ctx.lineWidth = lw(kind === "nucleus" || kind === "double" ? 2.4 : 1.3); ctx.stroke(); ctx.setLineDash([]);
+  if (kind === "nucleus") {   // a nucleus drifting gently inside the cell
+    const nx = x + Math.cos(t * 0.6 + ph) * r * 0.14, ny = y + Math.sin(t * 0.5 + ph * 1.3) * r * 0.14;
+    shapePath(ctx, "contract", nx, ny, r * 0.36, t * 1.4, ph + 2, alive);
+    ctx.globalAlpha = 0.85 * o.a; ctx.fillStyle = o.ok; ctx.fill();
+  } else if (kind === "double") {   // an inner membrane breathing out of step
+    shapePath(ctx, "contract", x, y, r * (0.68 + (alive ? 0.03 * Math.sin(t * 1.3 + ph + Math.PI) : 0)), t, ph + Math.PI, alive);
+    ctx.globalAlpha = 0.75 * o.a; ctx.strokeStyle = o.warn; ctx.lineWidth = lw(1.2); ctx.stroke();
+  } else if (kind === "flagella") {   // short hairs rippling around the rim
+    ctx.globalAlpha = 0.7 * o.a; ctx.strokeStyle = o.c0; ctx.lineWidth = lw(1);
+    for (let i = 0; i < 9; i++) {
+      const th = (i / 9) * Math.PI * 2 + ph, len = r * (0.22 + (alive ? 0.1 * Math.sin(t * 2.2 + i * 1.7 + ph) : 0));
+      const bx = x + r * Math.cos(th), by = y + r * Math.sin(th), sw = alive ? Math.sin(t * 2.6 + i) * 0.35 : 0;
+      ctx.beginPath(); ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + Math.cos(th + sw) * len * 0.6, by + Math.sin(th + sw) * len * 0.6, bx + Math.cos(th - sw) * len, by + Math.sin(th - sw) * len);
+      ctx.stroke();
+    }
+  } else {   // jelly: a soft inner bell
+    shapePath(ctx, "contract", x, y - r * 0.08, r * 0.62, t * 0.8, ph + 1, alive);
+    ctx.globalAlpha = 0.28 * o.a; ctx.strokeStyle = o.c0; ctx.lineWidth = lw(1); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
 /** Tiny legend / control glyphs matching the map's shapes. */
-function Glyph({ kind, tone }: { kind: "pentagon" | "rect" | "line" | "dash"; tone?: "ok" | "warn" }) {
-  const stroke = tone === "ok" ? "var(--ok)" : tone === "warn" ? "var(--warn)" : "currentColor";
+function Glyph({ kind, cell = "jelly" }: { kind: "cell" | "rect" | "line" | "dash"; cell?: CellKind }) {
+  const rim = cell === "nucleus" ? "var(--ok)" : cell === "double" ? "var(--warn)" : "currentColor";
   return (
     <svg aria-hidden viewBox="0 0 14 14" className="h-3.5 w-3.5 shrink-0">
-      {kind === "pentagon" && <path d="M7 1.4 12.6 5.4 10.5 12H3.5L1.4 5.4Z" fill={tone ? "none" : "currentColor"} fillOpacity={0.35} stroke={stroke} strokeWidth={tone ? 1.8 : 1.2} strokeLinejoin="round" />}
+      {kind === "cell" && <>
+        <circle cx="7" cy="7" r="5.3" fill="currentColor" fillOpacity={0.3} stroke={rim} strokeWidth={cell === "nucleus" || cell === "double" ? 1.7 : 1.1} />
+        {cell === "nucleus" && <circle cx="7.6" cy="6.4" r="2" fill="var(--ok)" />}
+        {cell === "double" && <circle cx="7" cy="7" r="3.3" fill="none" stroke="var(--warn)" strokeWidth="1" />}
+        {cell === "flagella" && <path d="M7 .4v1.3M12.8 4.6l-1.1.5M12 11.6l-1-.9M2 11.6l1-.9M1.2 4.6l1.1.5" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />}
+        {cell === "jelly" && <path d="M4 7.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" strokeOpacity={0.6} strokeWidth="0.9" />}
+      </>}
       {kind === "rect" && <><rect x="1.5" y="3.5" width="11" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" /><rect x="4.5" y="6.4" width="5" height="1.4" fill="currentColor" /></>}
       {kind === "line" && <path d="M1 7h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}
       {kind === "dash" && <path d="M1 7h12" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.5 2" />}

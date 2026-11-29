@@ -127,7 +127,7 @@ export default async function Home() {
               <h2 id="atlas" className="display mt-2 text-[clamp(34px,4.2vw,56px)]">Every wallet and contract on QIE, mapped.</h2>
               <p className="mt-3 max-w-[62ch] text-[15px] leading-7 text-muted">
                 {atlas.data.totals.contracts.toLocaleString("en-US")} contracts, {atlas.data.totals.wallets.toLocaleString("en-US")} wallets
-                and every call and deployment between them. Contracts are pentagons, wallets are rectangles. Drag them, zoom in, follow a deployer to everything it shipped.
+                and every call and deployment between them. Contracts are living cells, wallets are rectangles. Drag them, zoom in, follow a deployer to everything it shipped.
               </p>
             </div>
             <Link href="/atlas" className="btn-ink">Open the full map →</Link>

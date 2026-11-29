@@ -554,3 +554,12 @@ rounded rectangles with a slot mark; the on-map zoom/fit/release buttons are rem
 and the keyboard remain; the map still fits itself when the layout settles). Controls follow the owner's reference
 sites: a rounded search field with an icon and a "/" shortcut, and a dark segmented multi-toggle whose active options
 are raised pills with a shape glyph. All copy now says nodes and shapes, not bubbles.
+
+## D-034 — Atlas: contracts as living cells (2026-11-29)
+Owner request: keep the wallet rectangles; draw contracts as circles that feel alive (jellyfish, blood cells) and stay
+in place, with a different kind of circle per category. `lib/atlas-cell.ts` (tested): the membrane ripples with two
+slow travelling waves (3 and 5 lobes) bounded to ±9% of the radius, the whole cell breathes ±3%, and each address has its
+own phase. Positions never change from the animation. Owner-verified = cell with a drifting nucleus (green membrane),
+self-declared = double membrane (amber), proposed = flagella, no Roski name = jelly with an inner bell; source not
+published = dotted membrane. The loop pauses when the map is off-screen or the tab is hidden, and draws once, still,
+under prefers-reduced-motion.
