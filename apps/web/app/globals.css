@@ -32,9 +32,10 @@
   --grain-blend: screen; --grain-opacity: .04;
   --ribbon-opacity: 1;
   --card-hi: inset 0 1px 0 rgb(255 255 255 / .05);
-  /* Hero card: near-opaque obsidian, no backdrop blur. The fibre canvas animates every frame, so a blur behind the
-     card would rerun every frame; at .94 the brightest strand behind it still leaves text above AA. */
-  --glass-bg: rgb(17 19 18 / .94);        /* #111312 */
+  /* Glass: the scroll-scrubbed stream behind only changes while scrolling, so a backdrop blur is affordable again.
+     Worst case (brightest coral of the stream, unblurred, behind it): text 10.64:1, --text-2 7.17:1, --accent-glass 4.6:1 (computed). */
+  --glass-bg: rgb(17 19 18 / .80);        /* #111312 */
+  --accent-glass: #ff6b72;                /* coral: red text on glass (scarlet cannot reach AA over a red-tinted backdrop) */
   --glass-line: #232725;
   --text-2: #c9c1bd;                      /* secondary text on glass */
   color-scheme: dark;
@@ -83,7 +84,22 @@
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --dur-fast: 140ms; --dur-base: 240ms; --dur-reveal: 600ms; --dur-slow: 1000ms;
   --stagger: 65ms;
+  /* shared motion system: every component draws its physics from these */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);    /* graceful deceleration: slides, panels, state shifts */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1); /* lively settle: buttons, pills, toggles */
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);       /* even glide: progress, sliders, colour shifts */
+  --t-fast: 180ms; --t-med: 340ms; --t-slide: 460ms;
 }
+
+/* Every control eases its colour, border, glow and transform: nothing flips instantly. Named properties only. */
+a, button, summary, [role="tab"], input, select, textarea {
+  transition: color var(--t-fast) var(--ease-glide), background-color var(--t-fast) var(--ease-glide), border-color var(--t-fast) var(--ease-glide),
+    box-shadow var(--t-med) var(--ease-smooth), opacity var(--t-fast) var(--ease-glide), transform var(--t-fast) var(--ease-spring),
+    translate var(--t-med) var(--ease-smooth), scale var(--t-fast) var(--ease-spring), filter var(--t-med) var(--ease-smooth);
+}
+/* Swapped content (detail readouts, tab panels, feed rows): cross-fade in with a short slide and a touch of motion blur. */
+@keyframes swap-in { from { opacity: 0; translate: 0 6px; filter: blur(4px); } }
+@media (prefers-reduced-motion: no-preference) { .swap-in { animation: swap-in var(--t-med) var(--ease-smooth) both; } }
 
 @theme inline {
   --color-bg: var(--bg);
@@ -128,7 +144,6 @@ body { background: transparent; color: var(--text); font-family: var(--font-sans
 /* Small text that a bright strand can cross (hero lede and caption): a tight halo in the page colour keeps a dark
    edge round every glyph, so contrast holds wherever the comet's tail passes behind it. */
 .on-field { text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 14px var(--bg); }
-a, button { transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast), opacity var(--dur-fast); }
 
 /* Grain: one fixed noise sheet, never intercepting input. */
 body::after {
@@ -157,7 +172,8 @@ body::after {
 /* Hero card: the reference's canvas card, on an obsidian surface (no backdrop blur, see --glass-bg). */
 .glass {
   background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: var(--r-card);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 30px 80px -40px rgb(0 0 0 / .8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 0 0 1px rgb(255 255 255 / .02), 0 30px 80px -40px rgb(0 0 0 / .8);
 }
 .rule { height: 1px; background: var(--line); border: 0; }
 
@@ -175,7 +191,17 @@ body::after {
 }
 .btn-ink:hover::before { transform: translateX(110%); }
 /* magnet (interactions.tsx sets `translate`, up to 4px) and a crisp press; independent properties, so they compose */
-.btn-ink { transition: translate 220ms var(--ease-out), scale 140ms var(--ease-out), background-color var(--dur-fast); }
+.btn-ink { transition: translate var(--t-med) var(--ease-smooth), scale var(--t-fast) var(--ease-spring), background-color var(--t-fast) var(--ease-glide), box-shadow var(--t-med) var(--ease-smooth); }
+.btn-ink:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 0 0 4px rgb(var(--stamp-rgb) / .14), 0 18px 50px -14px rgb(var(--stamp-rgb) / .7); }
+/* Label roll: the label slides up and an identical copy rolls in from below, with a little motion blur (.roll + data-label). */
+.roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
+.roll > span { display: inline-block; transition: translate var(--t-med) var(--ease-smooth), filter var(--t-med) var(--ease-smooth); }
+.roll::after { content: attr(data-label); content: attr(data-label) / ""; position: absolute; left: 0; top: 0; translate: 0 110%; filter: blur(3px);
+  transition: translate var(--t-med) var(--ease-smooth), filter var(--t-med) var(--ease-smooth); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):hover .roll > span { translate: 0 -110%; filter: blur(3px); }
+  :is(a, button):hover .roll::after { translate: 0 0; filter: blur(0); }
+}
 .btn-ink:not(:disabled):active { scale: .97; }
 
 /* Cursor spotlight on surfaces: a red glow follows the pointer (--mx/--my from interactions.tsx), the border warms. */
@@ -211,6 +237,20 @@ html[data-cursor-down] .cursor-ring > span, html[data-cursor-down] .cursor-dot >
 html[data-cursor-down][data-cursor-state="link"] .cursor-ring > span { scale: 1.2; }
 html:not([data-cursor-down]) .cursor-ring > span { transition-timing-function: cubic-bezier(.34, 1.56, .64, 1), var(--ease-out), ease, ease, ease, ease; }
 
+/* ---------- Footer (components/footer.tsx) ---------- */
+/* Links: an underline draws in from the left on hover and retracts to the right on leave. */
+.foot-link { background: linear-gradient(currentColor, currentColor) no-repeat right bottom / 0 1px; padding-bottom: 2px;
+  transition: background-size var(--t-med) var(--ease-smooth), color var(--t-fast) var(--ease-glide); }
+.foot-link:hover, .foot-link:focus-visible { background-position: left bottom; background-size: 100% 1px; color: var(--text); }
+/* The ghosted wordmark: huge, outlined in the accent, fading toward the bottom edge it bleeds off. */
+.foot-word {
+  margin: -0.12em 0 -0.32em; text-align: center; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.06em; line-height: 1;
+  font-size: clamp(96px, 24vw, 340px); color: transparent; -webkit-text-stroke: 1px rgb(var(--stamp-rgb) / .35);
+  background: linear-gradient(180deg, rgb(var(--stamp-rgb) / .16), transparent 75%); -webkit-background-clip: text; background-clip: text;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 92%); mask-image: linear-gradient(180deg, #000 30%, transparent 92%);
+  user-select: none; pointer-events: none;
+}
+
 @keyframes confirm-in { from { opacity: 0; translate: 0 4px; } }
 @media (prefers-reduced-motion: no-preference) { .confirm-in { animation: confirm-in 220ms var(--ease-out); } }
 
@@ -222,26 +262,20 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(var
   display: inline-flex; align-items: center; gap: .5rem; border-radius: var(--r-chip); border: 1px solid var(--line-strong); background: var(--surface-a);
   padding: .7rem 1.25rem; font-size: .9rem; font-weight: 600; color: var(--text);
 }
-.btn-line:hover { border-color: var(--text); }
+.btn-line:hover { border-color: rgb(var(--stamp-rgb) / .6); box-shadow: 0 0 0 4px rgb(var(--stamp-rgb) / .1); }
 .btn-line:active { transform: translateY(1px) scale(.985); }
 
-/* ---------- Fibre field (components/fx/fiber-field.tsx) ---------- */
-/* Behind everything (z -1 under a transparent body, so content never needs its own stacking), never interactive. */
-.fiber { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-/* --fiber is set from scroll: 0.85 at the ends of the page, 0.25 mid-page. Composited opacity, never a redraw. */
-.fiber-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: calc(var(--fiber, .85) * var(--ribbon-opacity)); }
-/* On narrow screens the knot lands behind the H1: dim the field so body text keeps AA contrast. */
-@media (max-width: 767px) { .fiber-canvas { opacity: calc(var(--fiber, .85) * var(--ribbon-opacity) * .55); } }
-/* Aurora: three soft ruby blobs drifting slowly behind the strands; brightens mid-page as the strands dim. */
-.aurora { position: absolute; inset: 0; opacity: var(--aurora, .55); }
-.aurora-blob { position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; will-change: transform;
-  background: radial-gradient(circle, rgb(153 27 27 / .18) 0%, rgb(69 10 10 / .13) 38%, transparent 68%); }
-.aurora-a { left: -20vmax; top: 30vh; animation: aurora-a 46s var(--ease-in-out) infinite alternate; }
-.aurora-b { right: -25vmax; top: -30vmax; animation: aurora-b 58s var(--ease-in-out) infinite alternate; }
-.aurora-c { left: 25vw; top: 60vh; width: 60vmax; height: 60vmax; animation: aurora-c 52s var(--ease-in-out) infinite alternate; }
-@keyframes aurora-a { to { transform: translate3d(18vw, -14vh, 0) scale(1.12); } }
-@keyframes aurora-b { to { transform: translate3d(-16vw, 22vh, 0) scale(.92); } }
-@keyframes aurora-c { to { transform: translate3d(-12vw, -26vh, 0) scale(1.08); } }
+/* ---------- Scroll-scrubbed stream (components/fx/scroll-stream.tsx) ---------- */
+/* Fixed to the viewport, behind everything (z -1 under a transparent body, so content never needs its own stacking),
+   never interactive, never affects layout. The video's timeline follows scroll; the still is frame 0. */
+.stream { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: var(--ribbon-opacity); }
+.stream-still, .stream-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
+.stream-video { opacity: 0; transition: opacity var(--t-slide) var(--ease-smooth); }
+.stream-video[data-ready] { opacity: 1; }
+/* On narrow screens the stream crosses the H1: dim it so body text keeps AA contrast. */
+@media (max-width: 767px) { .stream { opacity: calc(var(--ribbon-opacity) * .6); } }
+/* Light theme: invert lightness but keep the hue (black -> white, red stays red), then multiply onto the paper. */
+:root[data-theme="light"] .stream { filter: invert(1) hue-rotate(180deg); mix-blend-mode: multiply; }
 
 /* ---------- Entrances (components/fx/interactions.tsx) ---------- */
 /* IntersectionObserver (threshold .12, once): fade + rise 16px over 550ms, siblings 60ms apart (--d set by script).
