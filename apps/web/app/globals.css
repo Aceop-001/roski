@@ -9,33 +9,33 @@
 
 /* ---------- Dark (default) ---------- */
 :root, :root[data-theme="dark"] {
-  --bg: #070606;
-  --surface: #110d0d;
-  --surface-2: #1b1514;
-  --surface-a: rgb(17 13 13 / .82);      /* translucent card over the ribbon field */
+  --bg: #050505;                          /* obsidian */
+  --surface: #0d0f0e;
+  --surface-2: #151817;
+  --surface-a: rgb(13 15 14 / .82);      /* translucent card over the fibre field */
   --line: rgb(255 255 255 / .08);
   --line-strong: rgb(255 255 255 / .16);
   --text: #efeae7;                        /* 16.9:1 on --bg */
   --muted: #a79f9b;                       /* 7.6:1 */
   --faint: #8a807c;                       /* 5.1:1, mono captions only */
-  --accent: #ff4a3d;                      /* vermilion seal, 5.9:1 on --bg */
-  --accent-2: #ff8a5c;                    /* light end of accent gradients */
-  --accent-ink: #120807;                  /* text on accent fills, 6.6:1 */
+  --accent: #ff2e36;                      /* scarlet seal, 5.5:1 on --bg */
+  --accent-2: #e11d48;                    /* rose: second stop of accent gradients */
+  --accent-ink: #120807;                  /* text on accent fills, 5.3:1 */
   --ok: var(--accent);                    /* verified = the seal */
   --warn: #f2b14c;
   --danger: #ff6b9a;                      /* rose, always paired with a word */
-  --glow-1: 255 74 61;                    /* ember strands */
-  --glow-2: 122 162 196;                  /* steel strands: the cold streak that makes the warm one read */
+  --glow-1: 255 46 54;                    /* scarlet glow */
+  --glow-2: 122 162 196;                  /* steel: the one cold tone, kept for the atlas clusters */
   --ink-rgb: 239 234 231;
-  --stamp-rgb: 255 74 61;
+  --stamp-rgb: 255 46 54;
   --sheen: rgb(255 255 255 / .28);
   --grain-blend: screen; --grain-opacity: .04;
   --ribbon-opacity: 1;
   --card-hi: inset 0 1px 0 rgb(255 255 255 / .05);
-  --glint: #ffd9cf;                       /* hot core of a travelling glint */
-  --glass-bg: rgb(16 9 9 / .78);          /* worst case, glint core #ffd9cf behind it: text 9.55:1, --text-2 6.43:1 (computed) */
-  --glass-line: rgb(255 255 255 / .10);
-  --glass-blur: 22px;
+  /* Hero card: near-opaque obsidian, no backdrop blur. The fibre canvas animates every frame, so a blur behind the
+     card would rerun every frame; at .94 the brightest strand behind it still leaves text above AA. */
+  --glass-bg: rgb(17 19 18 / .94);        /* #111312 */
+  --glass-line: #232725;
   --text-2: #c9c1bd;                      /* secondary text on glass */
   color-scheme: dark;
 }
@@ -65,10 +65,8 @@
   --grain-blend: multiply; --grain-opacity: .035;
   --ribbon-opacity: .45;
   --card-hi: 0 1px 2px rgb(20 10 8 / .04);
-  --glint: #ffffff;
-  --glass-bg: rgb(255 255 255 / .80);
+  --glass-bg: rgb(255 255 255 / .92);
   --glass-line: rgb(20 10 8 / .12);
-  --glass-blur: 22px;
   --text-2: #4f4643;
   color-scheme: light;
 }
@@ -151,15 +149,15 @@ body::after {
   background: var(--surface-a); padding: .3rem .8rem; font-size: var(--step--1); color: var(--text);
 }
 /* The dot marks a real state only (the API answered), never decoration. */
-.eyebrow[data-live]::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+.eyebrow[data-live]::before, .live-dot { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); flex: none; }
+/* Live dots breathe: a ring expands and fades every 2.4 s. Only on dots that mark a real live state. */
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(var(--stamp-rgb) / .55); } 70%, 100% { box-shadow: 0 0 0 6px rgb(var(--stamp-rgb) / 0); } }
+@media (prefers-reduced-motion: no-preference) { .eyebrow[data-live]::before, .live-dot { animation: ping 2.4s var(--ease-out) infinite; } }
 
-/* Glass: one surface only, the hero system map (the reference's frosted canvas card). Measured on
-   frames f1-23: the strands behind the card are blurred and tinted, not hidden. The tint is dense
-   enough that body text stays above AA over the brightest strand (docs/design/reference-analysis.md). */
+/* Hero card: the reference's canvas card, on an obsidian surface (no backdrop blur, see --glass-bg). */
 .glass {
   background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: var(--r-card);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 30px 80px -40px rgb(0 0 0 / .8);
 }
 .rule { height: 1px; background: var(--line); border: 0; }
 
@@ -176,7 +174,48 @@ body::after {
   transition: transform 520ms var(--ease-out);
 }
 .btn-ink:hover::before { transform: translateX(110%); }
-.btn-ink:active { transform: translateY(1px) scale(.985); }
+/* magnet (interactions.tsx sets `translate`, up to 4px) and a crisp press; independent properties, so they compose */
+.btn-ink { transition: translate 220ms var(--ease-out), scale 140ms var(--ease-out), background-color var(--dur-fast); }
+.btn-ink:not(:disabled):active { scale: .97; }
+
+/* Cursor spotlight on surfaces: a red glow follows the pointer (--mx/--my from interactions.tsx), the border warms. */
+@media (hover: hover) and (pointer: fine) {
+  .card, .glass, [data-spot] { transition: border-color 220ms var(--ease-out); }
+  .card:hover, .glass:hover, [data-spot]:hover {
+    background-image: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgb(var(--stamp-rgb) / .09), transparent 62%);
+    border-color: rgb(var(--stamp-rgb) / .45);
+  }
+}
+/* ---------- Custom cursor (components/fx/cursor.tsx) ---------- */
+/* Only where cursor.tsx has switched it on (fine pointer, hover, motion allowed); everywhere else the system cursor stays. */
+.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; opacity: 0; display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-cursor], html[data-cursor] * { cursor: none !important; }
+  html[data-cursor] .cursor-dot, html[data-cursor] .cursor-ring { display: block; transition: opacity 200ms ease; }
+  html[data-cursor][data-cursor-shown] .cursor-dot, html[data-cursor][data-cursor-shown] .cursor-ring { opacity: 1; }
+}
+.cursor-dot > span, .cursor-ring > span { position: absolute; left: 0; top: 0; border-radius: 999px; translate: -50% -50%;
+  transition: scale 180ms var(--ease-out), opacity 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-radius 180ms var(--ease-out); }
+.cursor-dot > span { width: 7px; height: 7px; background: var(--accent); box-shadow: 0 0 8px rgb(var(--stamp-rgb) / .8); }
+.cursor-ring > span { width: 30px; height: 30px; border: 1px solid rgb(var(--stamp-rgb) / .45); background: radial-gradient(circle, rgb(var(--stamp-rgb) / .06), transparent 70%); }
+/* links and buttons: ring to 44px with a stronger glow, dot softens */
+html[data-cursor-state="link"] .cursor-ring > span { scale: 1.47; border-color: rgb(var(--stamp-rgb) / .7); box-shadow: 0 0 14px rgb(var(--stamp-rgb) / .35); }
+html[data-cursor-state="link"] .cursor-dot > span { scale: .7; opacity: .7; }
+/* cards and map nodes: soft red glass tint */
+html[data-cursor-state="surface"] .cursor-ring > span { scale: 1.2; background: rgb(var(--stamp-rgb) / .12); }
+/* text fields: the dot becomes a 2x20 I-beam, the ring steps back */
+html[data-cursor-state="text"] .cursor-dot > span { scale: .286 2.857; border-radius: 2px; box-shadow: none; }
+html[data-cursor-state="text"] .cursor-ring > span { opacity: 0; scale: .6; }
+/* press: compress, then a quick spring back on release */
+html[data-cursor-down] .cursor-ring > span, html[data-cursor-down] .cursor-dot > span { scale: .82; transition-duration: 90ms; }
+html[data-cursor-down][data-cursor-state="link"] .cursor-ring > span { scale: 1.2; }
+html:not([data-cursor-down]) .cursor-ring > span { transition-timing-function: cubic-bezier(.34, 1.56, .64, 1), var(--ease-out), ease, ease, ease, ease; }
+
+@keyframes confirm-in { from { opacity: 0; translate: 0 4px; } }
+@media (prefers-reduced-motion: no-preference) { .confirm-in { animation: confirm-in 220ms var(--ease-out); } }
+
+/* Text fields: a soft red focus glow on top of the focus ring. */
+input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(var(--stamp-rgb) / .22); transition: box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out); }
 /* On an accent surface the primary inverts to ink. */
 .on-accent .btn-ink { background: var(--accent-ink); color: var(--accent); box-shadow: none; }
 .btn-line {
@@ -186,59 +225,30 @@ body::after {
 .btn-line:hover { border-color: var(--text); }
 .btn-line:active { transform: translateY(1px) scale(.985); }
 
-/* ---------- Ribbon field (components/fx/ribbons.tsx) ---------- */
-.ribbons { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--ribbon-opacity); overflow: hidden; }
+/* ---------- Fibre field (components/fx/fiber-field.tsx) ---------- */
+/* Behind everything (z -1 under a transparent body, so content never needs its own stacking), never interactive. */
+.fiber { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* --fiber is set from scroll: 0.85 at the ends of the page, 0.25 mid-page. Composited opacity, never a redraw. */
+.fiber-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: calc(var(--fiber, .85) * var(--ribbon-opacity)); }
 /* On narrow screens the knot lands behind the H1: dim the field so body text keeps AA contrast. */
-@media (max-width: 767px) { .ribbons { opacity: calc(var(--ribbon-opacity) * .5); } }
-.ribbons svg { position: absolute; width: 140vw; height: 140vh; left: -20vw; top: -20vh; will-change: transform; }
-@keyframes drift-a { from { transform: translate3d(-2%, 0, 0) rotate(-1deg); } to { transform: translate3d(2%, -2%, 0) rotate(1.5deg); } }
-@keyframes drift-b { from { transform: translate3d(1%, 1%, 0) rotate(1deg); } to { transform: translate3d(-2%, -1%, 0) rotate(-1deg); } }
-.drift-a { animation: drift-a 28s var(--ease-in-out) infinite alternate; }
-.drift-b { animation: drift-b 36s var(--ease-in-out) infinite alternate; }
-@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
-.twinkle { animation: twinkle 4.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.7s); }
+@media (max-width: 767px) { .fiber-canvas { opacity: calc(var(--fiber, .85) * var(--ribbon-opacity) * .55); } }
+/* Aurora: three soft ruby blobs drifting slowly behind the strands; brightens mid-page as the strands dim. */
+.aurora { position: absolute; inset: 0; opacity: var(--aurora, .55); }
+.aurora-blob { position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; will-change: transform;
+  background: radial-gradient(circle, rgb(153 27 27 / .18) 0%, rgb(69 10 10 / .13) 38%, transparent 68%); }
+.aurora-a { left: -20vmax; top: 30vh; animation: aurora-a 46s var(--ease-in-out) infinite alternate; }
+.aurora-b { right: -25vmax; top: -30vmax; animation: aurora-b 58s var(--ease-in-out) infinite alternate; }
+.aurora-c { left: 25vw; top: 60vh; width: 60vmax; height: 60vmax; animation: aurora-c 52s var(--ease-in-out) infinite alternate; }
+@keyframes aurora-a { to { transform: translate3d(18vw, -14vh, 0) scale(1.12); } }
+@keyframes aurora-b { to { transform: translate3d(-16vw, 22vh, 0) scale(.92); } }
+@keyframes aurora-c { to { transform: translate3d(-12vw, -26vh, 0) scale(1.08); } }
 
-/* Glints: short bright dashes travelling along the strands. Measured on f1-4: strands drift
-   0.3-0.5 css px/frame, glints run 2.5-2.8 css px/frame (~160 px/s) out of the knot, up and right.
-   A ~2,000 px strand at that speed is a 11-15 s traverse; each glint fades in over the first 12 %
-   and out over the last 12 % of its run. */
-/* Each glint is a tiny element on its own layer riding its strand (offset-path); frames composite, never repaint. */
-.glint-host { position: absolute; width: 140vw; height: 140vh; left: -20vw; top: -20vh; }
-.glint-box { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; }
-.glint-box[data-ready] { visibility: visible; }
-.glint {
-  position: absolute; left: 0; top: 0; height: 2.5px; border-radius: 999px; offset-rotate: auto; offset-anchor: center; offset-distance: 0%;
-  background: linear-gradient(90deg, transparent, var(--glint) 65%, transparent);
-  box-shadow: 0 0 10px 2px rgb(var(--glow-1) / .55); opacity: 0; will-change: transform, opacity;
-  animation: glint-run var(--d, 13s) linear infinite, glint-fade var(--d, 13s) linear infinite; animation-delay: var(--o, 0s);
-}
-@keyframes glint-run { to { offset-distance: 100%; } }
-@keyframes glint-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
-.bokeh { position: absolute; border-radius: 999px; will-change: opacity; }
-/* Scroll pulls a second set of glints back down the strands toward the knot. Static (hidden) without scroll timelines. */
-.glint-scroll { animation: none; opacity: 0; }
-.ribbons-par { position: absolute; inset: 0; }
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes glint-down { 0% { offset-distance: 100%; opacity: 0; } 15%, 85% { opacity: .85; } 100% { offset-distance: 0%; opacity: 0; } }
-    .glint-scroll { animation: glint-down linear var(--n, 3) both; animation-timeline: scroll(root); }
-    /* Strands move with the page at a fraction of scroll speed, so sections slide over a field that also moves. */
-    @keyframes ribbons-par { to { transform: translate3d(0, -12vh, 0); } }
-    .ribbons-par { animation: ribbons-par linear both; animation-timeline: scroll(root); will-change: transform; }
-  }
-}
-
-/* ---------- Reveal on scroll: blur to sharp, sliding down into place ---------- */
-/* Reference: headings clear blur 8px -> 0 and settle over ~36 frames (0.6 s); the right-hand lede
-   lags ~6 frames. Pure CSS, scroll-driven where supported; elsewhere content is simply visible.
-   Never hides text without CSS support. filter: blur is kept small (8px) and only on text blocks. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes reveal { from { opacity: 0; transform: translate3d(0, -12px, 0); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
-    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
-    .reveal-2 { animation-range: entry 8% entry 63%; }
-    .reveal-3 { animation-range: entry 16% entry 71%; }
-  }
+/* ---------- Entrances (components/fx/interactions.tsx) ---------- */
+/* IntersectionObserver (threshold .12, once): fade + rise 16px over 550ms, siblings 60ms apart (--d set by script).
+   Only hidden once the script has marked <html data-io>, so without JS (or before hydration) nothing is hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-io] .reveal:not([data-in]) { opacity: 0; translate: 0 16px; }
+  html[data-io] .reveal { transition: opacity 550ms var(--ease-out), translate 550ms var(--ease-out); transition-delay: var(--d, 0ms); }
 }
 
 /* ---------- Counters (components/fx/count-up.tsx) ---------- */
@@ -250,29 +260,71 @@ body::after {
 
 /* ---------- Hero system map (components/fx/hero-flow.tsx) ---------- */
 .flow-wrap { container-type: inline-size; }
-.flow-stage { position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; aspect-ratio: 760 / 300; }
+/* The reference card leans in 3D and follows the pointer (hero-flow.tsx sets --ry/--rx; desktop fine pointers only). */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .hero-card[data-tilt] { transform: perspective(1600px) rotateY(var(--ry, -7deg)) rotateX(var(--rx, 3deg)); transform-origin: 30% 50%; will-change: transform; }
+}
+/* Dot-grid canvas. overflow-clip-margin lets the first node poke past the card's left edge, as in the reference. */
+.flow-stage {
+  position: relative; overflow: clip; overflow-clip-margin: 44px; touch-action: pan-y; cursor: grab; aspect-ratio: 760 / 300;
+  background-image: radial-gradient(rgb(255 255 255 / .07) 1px, transparent 1.2px); background-size: 18px 18px;
+}
+.flow-stage[data-tool="zoom"], .flow-stage[data-tool="branch"] { cursor: default; }
 .plane-tall { display: none; }
 /* Under 520px the wide plan's nodes would be ~23px tall; switch to the tall plan of the same graph. */
 @container (max-width: 519px) {
-  .flow-stage { aspect-ratio: 340 / 520; }
+  .flow-stage { aspect-ratio: 340 / 580; }
   .plane-wide { display: none; }
   .plane-tall { display: block; }
   .plane-tall .flow-label { font-size: clamp(11px, 3.6cqw, 13px); }
   .plane-tall .flow-sub { font-size: clamp(9.5px, 3cqw, 11px); }
+  .flow-wrap .flow-tools { flex-direction: row; }
+}
+@container (max-width: 419px) {
+  .flow-meta { display: none; }
 }
 .flow-stage[data-dragging] { cursor: grabbing; }
 /* Laid out in % of a 760x300 plan and sized in container units, so the map fits on first paint with no script. */
-.flow-plane { position: absolute; inset: 0; will-change: transform; }
-.flow-label { font-size: clamp(9.5px, 1.71cqw, 14px); }
-.flow-sub { font-size: clamp(8px, 1.45cqw, 12px); }
+.flow-plane { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; transition: transform 320ms var(--ease-out); }
+.flow-stage[data-dragging] .flow-plane { transition: none; }
+.flow-label { font-size: clamp(9.5px, 1.9cqw, 14px); }
+.flow-sub { font-size: clamp(8px, 1.5cqw, 12px); letter-spacing: -.02em; }
+/* Nodes: dark cards, text left-aligned, a port dot on each side (reference "Refund created / stripe"). */
 .flow-node {
-  position: absolute; display: grid; place-content: center; gap: .15em; padding: 0 4px; border-radius: 12px; overflow: hidden;
-  border: 1px solid var(--glass-line); background: rgb(var(--ink-rgb) / .05); color: var(--text); text-align: center;
-  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+  position: absolute; display: grid; align-content: center; gap: .2em; padding: 0 .6em; border-radius: 12px; text-align: start;
+  border: 1px solid var(--glass-line); background: var(--surface-2); color: var(--text);
+  box-shadow: 0 8px 20px -12px rgb(0 0 0 / .8);
+  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
-.flow-node[data-tone="accent"] { border-color: var(--accent); }
-.flow-node:hover, .flow-node:focus-visible, .flow-node[aria-pressed="true"] { transform: scale(1.06); border-color: var(--accent); background: rgb(var(--stamp-rgb) / .12); }
+.flow-node .flow-label, .flow-node .flow-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow-node[data-tone="accent"] { border-color: rgb(var(--stamp-rgb) / .7); }
+.flow-node:hover, .flow-node:focus-visible, .flow-node[aria-pressed="true"] {
+  transform: scale(1.06); border-color: var(--accent); background: color-mix(in srgb, var(--surface-2) 82%, var(--accent));
+  box-shadow: 0 0 0 4px rgb(var(--stamp-rgb) / .12), 0 10px 24px -12px rgb(0 0 0 / .9);
+}
 .flow-node:active { transform: scale(1.03); }
+.flow-port { position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--surface); border: 1.5px solid rgb(255 255 255 / .35); }
+.flow-port-l { left: -4px; } .flow-port-r { right: -4px; }
+.flow-node:hover .flow-port, .flow-node[aria-pressed="true"] .flow-port { border-color: var(--accent); }
+.flow-pill-bg { fill: var(--surface); stroke: var(--glass-line); }
+.flow-pulse { fill: var(--accent); opacity: 0; filter: drop-shadow(0 0 4px rgb(var(--stamp-rgb) / .9)); }
+.flow-status {
+  position: absolute; display: inline-flex; align-items: center; gap: .45em; padding: .2em .6em; border-radius: 8px; white-space: nowrap;
+  border: 1px solid var(--glass-line); background: var(--surface); font-family: var(--font-mono); font-size: clamp(10px, 1.6cqw, 12px); color: var(--text-2);
+}
+/* Floating toolbar pill (left) and zoom badge (top right), as in the reference canvas. */
+.flow-tools { position: absolute; left: 12px; top: 12px; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: 10px;
+  border: 1px solid var(--glass-line); background: var(--surface); }
+.flow-tool { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; color: var(--muted);
+  transition: color var(--dur-fast), background-color var(--dur-fast), transform var(--dur-fast); }
+.flow-tool:hover { color: var(--text); background: var(--surface-2); }
+.flow-tool:active { transform: scale(.94); }
+.flow-tool[aria-pressed="true"] { color: var(--accent); background: rgb(var(--stamp-rgb) / .12); }
+.flow-zoom { position: absolute; right: 12px; top: 12px; z-index: 2; padding: .15em .55em; border-radius: 7px; border: 1px solid var(--glass-line);
+  background: var(--surface); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+/* Activity feed rows: the picked row lights, its dot pings. */
+.flow-run { display: flex; align-items: center; gap: .75rem; padding: 0 .5rem; margin: 0 -.5rem; border-radius: 8px; transition: background-color var(--dur-fast); }
+.flow-run:hover, .flow-run[data-active] { background: rgb(var(--stamp-rgb) / .08); }
 
 /* Accent interlude: a tile that grows into a full-width accent panel, then gives the page back. */
 .interlude { position: relative; }
