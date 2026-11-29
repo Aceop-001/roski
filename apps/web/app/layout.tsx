@@ -4,10 +4,16 @@ import "@fontsource-variable/inter-tight/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
 import { Nav } from "@/components/nav";
+import { SITE_URL } from "@/lib/site";
+
+const DESCRIPTION = "A registry that gives a deployed QIE smart contract a verifiable name and owner.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Roski — verifiable names for QIE contracts", template: "%s · Roski" },
-  description: "A registry that gives a deployed QIE smart contract a verifiable name and owner.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", url: "/", siteName: "Roski", title: "Roski — verifiable names for QIE contracts", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Roski — verifiable names for QIE contracts", description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
