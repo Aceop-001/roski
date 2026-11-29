@@ -489,3 +489,12 @@ approved all 19 picks (from all 112 components, screenshotted in action) and a l
   rate-limit buckets, contracts MIT, no repository licence file yet, no third-party audit. No company or contact invented.
 - Writing the docs from source caught two wrong first drafts: claims are open to any wallet (owner() decides
   owner-verified vs self-declared; it does not gate the claim), and soulbound blocks transfers, not approvals.
+
+## D-029 — Corrections from the outside review of the build report (2026-11-29)
+- **CLI/SDK default URL** was `https://api.roski.xyz/api/v1`, a domain Roski never had, so `npx roski` failed even from
+  a clone without `ROSKI_API_URL`. Default is now the live API. SDK test updated first (3 red) → fix → 7/7 green.
+- **npm:** `@roski/sdk` and `@roski/cli` are `private` and unpublished. Every doc now says the CLI runs from a clone.
+  Publishing needs the owner's npm account and is the owner's call.
+- **`roski-demo` signer:** the report said all four claims came from the owner wallet; the demo claim was sent by
+  the deployer (after it renounced its roles). The report now says so, with the block numbers.
+- **LICENSE:** MIT added at the repository root, matching the contracts' SPDX headers; the legal page updated.

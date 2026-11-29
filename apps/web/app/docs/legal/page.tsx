@@ -63,9 +63,8 @@ export default function Legal() {
 
       <DocSection id="licences" title="Licences">
         <Items items={[
-          ["Smart contracts", "MIT (SPDX header in each source file)."],
+          ["Roski", "MIT — the LICENSE file in the repository covers the contracts, website, API, SDK and CLI."],
           ["Dependencies", "OpenZeppelin Contracts v5.0.2 (MIT); website and API packages under their own licences."],
-          ["Website, API, SDK, CLI", "No licence file has been published for the repository yet, so no licence is granted for that code beyond viewing it."],
           ["Fonts", "Inter Tight and JetBrains Mono, both under the SIL Open Font License."],
         ]} />
       </DocSection>

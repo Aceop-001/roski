@@ -47,7 +47,7 @@ export default async function Architecture() {
               { id: "core", x: 300, y: 150, w: 150, label: "Indexer + API", sub: `#${live(st?.indexed_through)}` },
               { id: "db", x: 300, y: 260, label: "SQLite (WAL)", sub: "Railway volume" },
               { id: "web", x: 530, y: 60, label: "Website", sub: "Next.js · Vercel" },
-              { id: "sdk", x: 530, y: 150, label: "SDK + CLI", sub: "npx roski" },
+              { id: "sdk", x: 530, y: 150, label: "SDK + CLI", sub: "from a clone" },
               { id: "badge", x: 530, y: 240, label: "Badge + REST", sub: "/api/v1" },
               { id: "you", x: 690, y: 150, w: 100, label: "You", sub: "read-only" },
             ]}

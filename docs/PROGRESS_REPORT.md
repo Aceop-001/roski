@@ -49,10 +49,19 @@ chain today: deployer admin = **false**, owner admin = **true**.
 | `validatornames` | ValidatorNames | self-declared | [`0x98002c98…46ef`](https://mainnet.qie.digital/tx/0x98002c98c518887bb3cfc4a307dc41beb57df13e1a7f57ccd4cc1125f67146ef) |
 | `roskigate` | RoskiGate | self-declared | [`0x29b7c60d…8e71`](https://mainnet.qie.digital/tx/0x29b7c60d848b49e360abbd530c332c7860c6e01b6d8fe4071f3ba4f25fda8e71) |
 
-All four are Roski's own contracts, claimed by the owner's wallet. `roski-demo` is a demo contract deployed for the
-purpose and labelled as such. The three Roski contracts are self-declared because they use role-based access and have
-no `owner()` to match — the label is correct, not a failure. Three were claimed **through the live website** with
-the owner's browser wallet.
+All four are Roski's own contracts. **Who signed each claim (sender of the claim tx):**
+
+| Name | Claim signed by |
+|---|---|
+| `buildpassport`, `validatornames`, `roskigate` | owner wallet `0x0FdE…6007`, **through the live website** |
+| `roski-demo` | the throwaway **deployer** `0x656d…9178`, from `script/ClaimOwnedDemo.s.sol` (block 12,248,954) |
+
+`roski-demo` is a one-line demo contract whose `owner()` is the deployer, so the deployer's claim is correctly
+**owner-verified**, and the passport is held by the deployer (soulbound). This claim came ~500 blocks **after** the
+deployer renounced its three roles (block 12,248,429). Renouncing removes Roski authority, not the ability to send
+transactions: the deployer holds **no role** on any Roski contract (read live: admin = false), and claiming needs none.
+The three Roski contracts are self-declared because they use role-based access and have no `owner()` to match — the
+label is correct, not a failure.
 
 ### 3.3 Live indexer and registry (read 07:45 UTC)
 
@@ -69,7 +78,7 @@ the owner's browser wallet.
 
 ```
 QIE mainnet ──blocks──▶ Indexer + API (Fastify 5, SQLite WAL, Railway, persistent volume) ──▶ Website (Next.js 15, Vercel)
-QIE explorer ──seed──▶          │                                                         ──▶ SDK + CLI (npx roski)
+QIE explorer ──seed──▶          │                                                         ──▶ SDK + CLI (from a clone)
                                 └──▶ REST /api/v1 (8 routes, OpenAPI 3.1) + SVG badge      ──▶ Badge
 Wallet ──EIP-712 sign + claim tx──▶ BuildPassport (soulbound ERC-721 + ERC-5192) ──staticcall owner()──▶ target contract
 Other protocols ──isEligible(who, tier)──▶ RoskiGate ──▶ BuildPassport / ValidatorNames / QUSDC / QIE ID
@@ -102,7 +111,7 @@ Each concept is drawn as a live animated diagram at <https://roski.vercel.app/do
 | Docs: API & SDK, Architecture, Security, Legal | <https://roski.vercel.app/docs> |
 | Status | <https://roski.vercel.app/status> |
 | API | `curl https://roski-core-production.up.railway.app/api/v1/check/0x96466aff3fd5602cea0563bec105e049a56feae0` |
-| CLI | `npx roski check 0x96466aff3fd5602cea0563bec105e049a56feae0` (exit 0/1/2 so CI can gate a deploy) |
+| CLI (**from a clone — not published to npm**) | `git clone https://github.com/Aceop-001/roski && cd roski && npm ci && npx roski check 0x96466aff3fd5602cea0563bec105e049a56feae0` (exit 0/1/2 so CI can gate a deploy) |
 | On-chain gate | `RoskiGate.isEligible(address, 2)` from any contract |
 
 Light and dark themes; works at 390 px with no horizontal overflow on any top-level page.
@@ -164,7 +173,7 @@ P10 ownership-drift detection, P11 RPC failover, P12 `/metrics` + scheduled back
 | On-chain proof | ✅ explorer links in section 3 |
 | Money / settlement | Not applicable — Roski moves no money |
 | Branch protection on `main` | ❌ owner to set in GitHub settings |
-| Licence | Contracts MIT (SPDX); no repository LICENSE file yet |
+| Licence | ✅ MIT `LICENSE` at the repository root (added 2026-11-29) |
 
 ## 10. Risks
 

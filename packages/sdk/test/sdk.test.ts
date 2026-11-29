@@ -19,13 +19,13 @@ function fakeFetch(handler: (url: string) => { status: number; body: unknown } |
 afterEach(() => { delete process.env.ROSKI_API_URL; });
 
 describe("@roski/sdk (§12)", () => {
-  it("defaults to https://api.roski.xyz/api/v1 and honours ROSKI_API_URL at call time", async () => {
-    expect(DEFAULT_API_URL).toBe("https://api.roski.xyz/api/v1");
+  it("defaults to the live Roski API and honours ROSKI_API_URL at call time", async () => {
+    expect(DEFAULT_API_URL).toBe("https://roski-core-production.up.railway.app/api/v1");
     const f = fakeFetch(() => ({ status: 200, body: { data: resolveData, meta, error: null } }));
     await resolve(A, { fetch: f });
     process.env.ROSKI_API_URL = "http://localhost:4000/api/v1/";
     await resolve(A.toUpperCase().replace("0X", "0x"), { fetch: f });
-    expect(f.urls).toEqual([`https://api.roski.xyz/api/v1/resolve/${A}`, `http://localhost:4000/api/v1/resolve/${A}`]);
+    expect(f.urls).toEqual([`https://roski-core-production.up.railway.app/api/v1/resolve/${A}`, `http://localhost:4000/api/v1/resolve/${A}`]);
   });
 
   it("resolve returns the validated passport answer", async () => {
@@ -59,11 +59,11 @@ describe("@roski/sdk (§12)", () => {
     const f = fakeFetch(() => ({ status: 200, body: { data: [item], meta: { ...meta, cursor: "c2" }, error: null } }));
     const r = await listContracts({ verified: true, limit: 10, sort: "name", q: "al" }, { fetch: f });
     expect(r).toEqual({ items: [item], cursor: "c2" });
-    expect(f.urls[0]).toBe("https://api.roski.xyz/api/v1/contracts?q=al&verified=1&sort=name&limit=10");
+    expect(f.urls[0]).toBe("https://roski-core-production.up.railway.app/api/v1/contracts?q=al&verified=1&sort=name&limit=10");
   });
 
   it("badgeUrl is a pure URL builder", () => {
-    expect(badgeUrl(A)).toBe(`https://api.roski.xyz/api/v1/badge/${A}.svg`);
+    expect(badgeUrl(A)).toBe(`https://roski-core-production.up.railway.app/api/v1/badge/${A}.svg`);
     expect(() => badgeUrl("nope")).toThrow(RoskiError);
   });
 });

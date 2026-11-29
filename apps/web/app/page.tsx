@@ -196,7 +196,7 @@ export default async function Home() {
           <p className="mt-4 max-w-[44ch] text-[15px] leading-7 text-muted">
             A REST API, a TypeScript SDK, a CLI and an SVG badge. Unclaimed contracts answer <span className="font-mono text-[13px]">claimed: false</span> with HTTP 200, so you can ask about any address.
           </p>
-          <p className="mt-5 text-[13px] text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />.</p>
+          <p className="mt-5 text-[13px] text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />. The CLI runs from a clone of the repo; it is not on npm yet.</p>
           <Link href="/docs" className="btn-line mt-6">Read the docs</Link>
         </div>
         <div className="min-w-0">

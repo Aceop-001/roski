@@ -3,13 +3,24 @@
 **A registry that gives every deployed QIE smart contract a verifiable name and owner** — live activity from the
 chain, an on-chain soulbound passport that says who stands behind a contract, and an API / SDK / CLI to read it.
 
-> **Status, 2026-11-28 — read this first.**
-> - **QIE mainnet (1990):** the registry (seed + 72 h indexer + API + web) runs against real mainnet data, read-only.
->   The **passport contract is not deployed on mainnet yet**; that step waits for explicit owner approval (D-003).
-> - **QIE testnet (1983):** `BuildPassport`, `ValidatorNames` and `RoskiGate` deployed (v3; [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md)); passport: 5 contracts claimed (7 successful claim txs: 5 first claims +
->   2 re-claims after revoke, one of them made **through the browser UI**) — explorer links below. Source **not verified** on the testnet explorer (D-007/D-008).
-> - **No public URL yet.** Hosting (§16: Railway + Vercel, `roski.xyz`) is not set up; everything below runs locally.
+> **Status, 2026-11-29 — read this first.**
+> - **Live:** website <https://roski.vercel.app> · API <https://roski-core-production.up.railway.app/api/v1> (`/health` 200).
+> - **QIE mainnet (1990):** `BuildPassport`, `ValidatorNames` and `RoskiGate` deployed and **source-verified** on the QIE
+>   explorer; 4 passports, all on Roski's own contracts. Addresses and every tx: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
+>   Full report: [`docs/PROGRESS_REPORT.md`](docs/PROGRESS_REPORT.md).
+> - **CLI and SDK are not published to npm.** `npx roski` works inside a clone of this repo (below), not from a bare shell.
 > - **No payments.** Roski moves no money; there is no settlement to claim.
+
+## Try it in two minutes (live mainnet, nothing to configure)
+
+```bash
+curl -s https://roski-core-production.up.railway.app/api/v1/check/0x96466aff3fd5602cea0563bec105e049a56feae0
+git clone https://github.com/Aceop-001/roski && cd roski && npm ci     # npm ci also builds the SDK and CLI
+npx roski check 0x96466aff3fd5602cea0563bec105e049a56feae0               # → Passport found — "roski-demo"
+npx roski list --limit 5
+```
+
+Or open <https://roski.vercel.app/check/0x96466aff3fd5602cea0563bec105e049a56feae0>.
 
 ## What it does
 
@@ -17,12 +28,12 @@ chain, an on-chain soulbound passport that says who stands behind a contract, an
 |---|---|
 | **Identity** | `BuildPassport.sol` — EIP-712 claim, soulbound ERC-721 + ERC-5192, token id = the contract address, on-chain `resolve()` / `nameOf()`. At claim time it calls the contract's own `owner()`: a match is **owner-verified**, anything else is **self-declared**. |
 | **Registry** | Contracts seeded from the QIE explorer (290) + new deployments seen by our indexer; 72 h of mainnet blocks indexed with an in-order checkpoint; search, filters, profiles, a checker with one verdict (found / revoked / none). |
-| **Developer surface** | REST API v1 (8 routes + OpenAPI), `@roski/sdk`, `npx roski` CLI, SVG badge, `/docs`, on-chain `RoskiGate` (testnet). |
+| **Developer surface** | REST API v1 (8 routes + OpenAPI), `@roski/sdk` and the `roski` CLI (run from a clone; not on npm), SVG badge, `/docs`, on-chain `RoskiGate` (mainnet). |
 
 Source published (explorer) and ownership (passport) are **separate checks** with separate badges. Roski never calls
 a contract "unverified".
 
-## Try it locally
+## Run the whole stack locally
 
 Prerequisites: Node 22, npm 10, git. Foundry (`forge`) only for the contract.
 
@@ -117,7 +128,7 @@ API reference with every route generated from the live OpenAPI document: **`/doc
 
 ```bash
 curl -s localhost:4000/api/v1/resolve/0x<address>       # 200 with claimed:false when unclaimed — never 404
-npx roski resolve 0x<address>                            # exit 0 live passport · 1 none · 2 transport/usage
+npx roski resolve 0x<address>                            # inside a clone · exit 0 live passport · 1 none · 2 transport/usage
 ```
 
 ```ts
@@ -145,7 +156,7 @@ separate env files (`.env.testnet.example`, `.env.example`) and separate databas
 - **Transaction status is not shown** — this gateway has no `eth_getBlockReceipts`, so receipts are not fetched.
 - **`owner_verified` is a claim-time fact** from the contract's `owner()`; the API's `/resolve` re-reads it live.
 - **QIE `eth_fillTransaction` under-estimates gas**; Roski's own scripts pass `eth_estimateGas` results instead (D-017).
-- **Default SDK/CLI URL `https://api.roski.xyz/api/v1` is not live** until hosting exists; set `ROSKI_API_URL`.
+- **SDK and CLI default to the live API** (`https://roski-core-production.up.railway.app/api/v1`); set `ROSKI_API_URL` to use a local core.
 
 ## Out of scope
 

@@ -19,7 +19,7 @@ export async function run(argv: string[], deps: Deps = {}): Promise<number> {
 
   const program = new Command()
     .name("roski")
-    .description("Verifiable names and owners for QIE contracts. API: $ROSKI_API_URL (default https://api.roski.xyz/api/v1)")
+    .description("Verifiable names and owners for QIE contracts. API: $ROSKI_API_URL (default https://roski-core-production.up.railway.app/api/v1)")
     .exitOverride()
     .configureOutput({ writeOut: (s) => out(s.trimEnd()), writeErr: (s) => err(s.trimEnd()) });
 

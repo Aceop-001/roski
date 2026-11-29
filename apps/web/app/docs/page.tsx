@@ -151,8 +151,8 @@ badgeUrl("0x…");                                 // → …/badge/0x….svg`} 
 
         <section aria-labelledby="cli" className="space-y-5">
           <H2 id="cli">CLI</H2>
-          <Code label="shell" code={`export ROSKI_API_URL=${API_URL}
-npx roski resolve 0x…              # name, owner, attested
+          <p className="max-w-[68ch] text-[15px] leading-7 text-muted">The CLI and SDK are not on npm yet. Run them from a clone: <code className="font-mono text-text">git clone https://github.com/Aceop-001/roski &amp;&amp; cd roski &amp;&amp; npm ci</code>. They talk to the live API by default.</p>
+          <Code label="shell" code={`npx roski resolve 0x…              # name, owner, attested
 npx roski check 0x…                # one verdict: found / revoked / none
 npx roski list --verified --limit 10`} />
           <dl className="divide-y divide-line border-y border-line text-sm">

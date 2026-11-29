@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { envelope, ContractListItem, ContractProfile, Resolve, type ListQuery } from "@roski/shared";
 
-export const DEFAULT_API_URL = "https://api.roski.xyz/api/v1";
+export const DEFAULT_API_URL = "https://roski-core-production.up.railway.app/api/v1";
 export type { ContractListItem, ContractProfile, Resolve } from "@roski/shared";
 
 /** code: an API error code (§10) such as `not_found`, or `transport` / `invalid_address` raised by the SDK itself. */
