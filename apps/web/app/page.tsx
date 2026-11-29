@@ -225,8 +225,8 @@ export default async function Home() {
       </section>
 
       {/* Closing: brand card beside the accent call to action */}
-      <section aria-labelledby="close" className="grid gap-4 pt-[var(--space-section)] lg:grid-cols-[5fr_7fr]">
-        <div className="card relative flex min-h-[300px] flex-col justify-between overflow-hidden p-7">
+      <section aria-labelledby="close" className="grid grid-cols-1 gap-4 pt-[var(--space-section)] lg:grid-cols-[5fr_7fr]">
+        <div className="card relative flex min-h-[300px] min-w-0 flex-col justify-between overflow-hidden p-7">
           <svg aria-hidden="true" viewBox="0 0 26 26" className="pointer-events-none absolute -right-10 -top-8 h-64 w-64 text-text opacity-[.07]">
             <rect x="1" y="1" width="24" height="24" rx="7" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="7.5" y="7.5" width="11" height="11" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
           </svg>
@@ -236,7 +236,7 @@ export default async function Home() {
             <p className="mono-label mt-6 border-t border-line pt-4">{ROSKI_CONTRACTS.length} roski contracts on mainnet, source published</p>
           </div>
         </div>
-        <div className="interlude-panel on-accent flex flex-col justify-between p-7 sm:p-10">
+        <div className="interlude-panel on-accent flex min-w-0 flex-col justify-between p-7 sm:p-10">
           <p className="font-mono text-[13px] opacity-75">before you send funds</p>
           <div className="mt-6">
             <h2 id="close" className="display text-[clamp(32px,4vw,50px)]">Check the contract you <I>trust</I> least.</h2>
