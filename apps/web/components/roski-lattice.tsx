@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { layoutLattice, TIER_STYLE, VIEW, type LatticeContract, type LatticeTier } from "@/lib/lattice";
 
-const VERIFY = "#1F7A4D";
+/* Tier colours are CSS variables, so they go in style (SVG presentation attributes do not resolve var()). */
 
 /**
  * Roski Lattice: the builder as a hexagonal core, each deployed contract a plate on one of six spokes.
@@ -38,8 +38,8 @@ export function RoskiLattice({ address, contracts, builderTier }: { address: str
           <line key={`s${p.index}`} x1={p.strut.x1} y1={p.strut.y1} x2={p.strut.x2} y2={p.strut.y2}
                 stroke="currentColor" strokeOpacity={0.35} strokeWidth={1} />
         ))}
-        <polygon points={core.points} stroke="#6B6B6B" strokeWidth={1.5}
-                 fill={builderTier === "unnamed" ? "none" : coreStyle.color} fillOpacity={builderTier === "unnamed" ? undefined : 0.12}
+        <polygon points={core.points} style={{ stroke: "var(--muted)", fill: builderTier === "unnamed" ? "none" : coreStyle.color }} strokeWidth={1.5}
+                 fillOpacity={builderTier === "unnamed" ? undefined : 0.12}
                  strokeDasharray={core.dashed ? "4 4" : undefined} />
         <text x={VIEW.cx} y={VIEW.cy} textAnchor="middle" dominantBaseline="central" fontSize={9}
               className="font-mono" fill="currentColor" fillOpacity={0.7}>{shortAddr}</text>
@@ -60,10 +60,10 @@ export function RoskiLattice({ address, contracts, builderTier }: { address: str
                  router.push(href);
                }}>
               <g transform={p.transform}>
-                <rect x={-p.w / 2} y={-8} width={p.w} height={16} rx={2} fill={st.color} fillOpacity={st.fillOpacity}
-                      stroke={st.color} strokeWidth={st.strokeWidth} strokeDasharray={p.contract.source_verified ? undefined : "3 3"} />
+                <rect x={-p.w / 2} y={-8} width={p.w} height={16} rx={2} fillOpacity={st.fillOpacity} style={{ fill: st.color, stroke: st.color }}
+                      strokeWidth={st.strokeWidth} strokeDasharray={p.contract.source_verified ? undefined : "3 3"} />
                 {focused === p.index && (
-                  <rect x={-p.w / 2 - 3} y={-11} width={p.w + 6} height={22} rx={4} fill="none" stroke={VERIFY} strokeWidth={2} />
+                  <rect x={-p.w / 2 - 3} y={-11} width={p.w + 6} height={22} rx={4} fill="none" style={{ stroke: "var(--ok)" }} strokeWidth={2} />
                 )}
               </g>
             </a>
@@ -77,7 +77,7 @@ export function RoskiLattice({ address, contracts, builderTier }: { address: str
         </g>
       </svg>
       {cur && (
-        <div role="tooltip" className="pointer-events-none absolute z-10 w-max max-w-[220px] -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-md border border-line bg-surface px-3 py-2 text-xs text-text"
+        <div role="tooltip" className="pointer-events-none absolute z-10 w-max max-w-[220px] -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-md border border-line bg-surface-a px-3 py-2 text-xs text-text"
              style={{ left: `${(cur.x / VIEW.w) * 100}%`, top: `${(cur.y / VIEW.h) * 100}%` }}>
           <p className="font-medium">{cur.contract.name ?? "Unnamed contract"}</p>
           <p className="mt-0.5 text-muted">{TIER_STYLE[cur.contract.tier].label} · {cur.contract.transactions.toLocaleString("en-US")} transaction{cur.contract.transactions === 1 ? "" : "s"}{cur.contract.source_verified ? "" : " · source not published"}</p>
