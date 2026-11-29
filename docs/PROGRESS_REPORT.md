@@ -1,279 +1,183 @@
-# Roski — progress report
+# Roski — full build report for review against the QIE hackathon criteria
 
-**Prepared 2026-11-29 01:35 UTC** for an outside review. Repo: `github.com/Aceop-001/roski` (private), head `1db4c6d`.
-Every figure below comes from a command that was actually run; the evidence for each is in `docs/AUDIT.md`,
-`docs/DEPLOYMENTS.md`, `docs/GAS.md` and `docs/DECISIONS.md` (25 recorded decisions, D-001 … D-025).
+**Prepared 2026-11-29 07:46 UTC.** Repo: <https://github.com/Aceop-001/roski> (public), head `4e251c3`.
+Live site: <https://roski.vercel.app> · Live API: <https://roski-core-production.up.railway.app/api/v1>.
+Every figure below was produced by a command run on 2026-11-29 or read live at the time above. Full logs are in
+`docs/AUDIT.md`; every transaction is in `docs/DEPLOYMENTS.md`; 28 recorded decisions are in `docs/DECISIONS.md`.
 
-> **Read this first.** Everything on-chain so far is on **QIE testnet (chain 1983)**. Nothing is deployed on QIE
-> mainnet yet and there is **no public URL** yet. The v3 brief says *"Mainnet only. No testnet credit."* and marks
-> mainnet deploy (P1) and public hosting (P2) as the two **P0-critical** items — both are still open, waiting on
-> owner inputs (funding, wallet, hosting accounts). Deadline in the brief: **2026-11-30 22:59 UTC**.
-> Roski moves no money. There is no payment or settlement of any kind.
+> **Scope of claims.** Roski is live on **QIE mainnet (chain 1990)**. It moves no money: there is no payment,
+> settlement, token or fee anywhere in it. Deadline in the brief: **2026-11-30 22:59 UTC**.
 
 ---
 
-## 1. The motive — what Roski is for
+## 1. One-line pitch
 
-**The problem.** On QIE (as on most EVM chains) a deployed contract is a hex address. A user about to interact
-with `0x3f43…5da5` has no reliable way to tell who stands behind it. Explorers show whether *source code* was
-published, which people misread as "this is safe" or "this is the real project". Nothing on chain says **who owns it**,
-and nothing stops a copycat from using a familiar-looking name.
+**Roski gives every QIE contract a verifiable name and owner.** A soulbound on-chain passport binds one unique name
+to one contract address; at claim time the contract's own `owner()` is checked, so the passport says plainly whether
+the owner proved control (**owner-verified**) or not (**self-declared**).
 
-**What Roski does.** It gives every deployed QIE contract a **verifiable name and owner**:
+## 2. The problem it solves
 
-| Pillar (v2.3 brief §1) | Job it does |
-|---|---|
-| **Identity** | An on-chain, soulbound "passport" (`BuildPassport.sol`) binds one unique name to one contract. At claim time the contract's own `owner()` is checked: a match is **owner-verified**, anything else is honestly labelled **self-declared**. |
-| **Registry** | A searchable list of QIE contracts with real activity measured by our own indexer, profiles, and a one-answer checker ("found / revoked / none"). |
-| **Developer surface** | REST API, TypeScript SDK, CLI, SVG badge and docs, so wallets, dapps and CI pipelines can ask "who is this contract?" in one call. |
+On QIE, a deployed contract is a hex address. Explorers show whether *source code was published*, which people
+misread as "safe" or "the real project". Nothing on chain says **who owns it**, and nothing stops a copycat from
+using a familiar name. Roski adds that missing layer, and keeps "source published" and "owner verified" as two
+separate facts. It never calls a contract "safe" or "unverified".
 
-**Judging rubric the brief optimises for:** Innovation 30 · Technical quality 25 · UX 15 · Mainnet integration 15 ·
-Business potential 15.
+## 3. What is live on QIE mainnet
 
-**v3 upgrade (second brief)** extends the same motive in four directions: names for **validators**
-(`ValidatorNames.sol`), a contract other protocols call to **gate access on identity** (`RoskiGate.sol`),
-**anti-phishing warnings** when a name looks like another, and operational hardening (rolling window, RPC failover,
-ownership-drift detection, metrics).
+### 3.1 Contracts — deployed and source-verified on the QIE explorer
 
-**Design principle held throughout: honesty of data.** No placeholder numbers, every figure traceable to a row we
-wrote or a live chain read, "indexed through block N" beside every number, "source published" and "owner verified"
-shown as two separate facts, and Roski never calls a contract "unverified" or "safe".
-
----
-
-## 2. Status at a glance
-
-### v2.3 build — milestones M0–M14 (plus M10b): **all complete**, one commit or more each
-
-| # | Milestone | Result |
-|---|---|---|
-| M0 | Monorepo bootstrap (npm workspaces, Foundry, OZ v5.0.2 pinned) | done |
-| M1–M2 | `BuildPassport.sol` + 49 tests, 100 % line coverage, Slither 0 high/medium | done |
-| M3 | Deploy: local rehearsal → **QIE testnet** deploy + 5 claims + revoke → re-claim | done on testnet; source verification blocked by the testnet explorer (D-007/D-008) |
-| M4 | SQLite schema, migrations, views, online backup | done |
-| M5 | Mainnet seed from the QIE explorer: **290 contracts** | done |
-| M6 | Mainnet indexer, 72 h window, in-order checkpoint, reorg rewind | done |
-| M7 | Passport event sync (testnet) | done |
-| M8 | REST API v1 (8 routes) on live mainnet data | done |
-| M9 | `/explore` registry UI | done |
-| M10 / M10b | Profile, checker, and `/claim` (EIP-712 sign + tx) — proven by a **real testnet claim through the browser UI** | done |
-| M11 | `@roski/sdk` + `roski` CLI | done |
-| M12 | Design pass — Lighthouse mobile **99** on `/` and `/explore` | done |
-| M13 | `/docs` generated from the live OpenAPI document + README | done |
-| M14 | Playwright E2E + axe at 390 px and 1440 px | done |
-
-### v3 upgrade — phases P0–P12
-
-| Phase | Work | Priority in brief | Status |
+| Contract | Address | Deploy tx | Explorer verification |
 |---|---|---|---|
-| P0 | Preflight | must | **done** |
-| P1 | Mainnet deploy + verify + 3 claims | **P0-critical** | **blocked — owner**: deployer `0x656dCd8563Eea4AdD1A60939f666D5e3725B9178` unfunded; owner wallet for the role handover not yet given |
-| P2 | Public hosting (Railway + Vercel + domain) | **P0-critical** | **blocked — owner**: no hosting accounts/domain yet. Code pushed to a private GitHub repo |
-| P3 | Rolling 72 h window | P1 | **done** (live mainnet acceptance) |
-| P4 | `ValidatorNames.sol` | P1 | **done on testnet**; mainnet + a real validator signature pending |
-| P5 | Validator sync + API + `/validators` page | P1 | **not started** — needs an authoritative validator-set source (otherwise any address could call itself a validator) |
-| P6 | `RoskiGate.sol` | P1 | **done on testnet**; mainnet pending |
-| P7 | Look-alike name warnings on `/check` | P1 | **done** (real warning on real testnet names) |
-| P8 | `/directory` | P2 | not started (no dependency — next) |
-| P9 | `/pricing` (read-enforceable tiers only) | P2 | not started (no dependency) |
-| P10 | Ownership-drift detection | P2 | not started (no dependency) |
-| P11 | RPC failover across QIE endpoints | P2 | not started (no dependency) |
-| P12 | `/metrics` + scheduled backup | P2 | not started (no dependency) |
+| `BuildPassport` | [`0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7`](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7) | [`0xb778e67c…3242`](https://mainnet.qie.digital/tx/0xb778e67cf9b5209d4c3bc1d2a248c62fbdacac35d7d9487f2e4b599077003242) (block 12,248,320) | Pass – Verified |
+| `ValidatorNames` | [`0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6`](https://mainnet.qie.digital/address/0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6) | [`0xea20a583…c1e8`](https://mainnet.qie.digital/tx/0xea20a583cad55715477187435ed075d0c9245caa07e0c0f69043a6947216c1e8) | Pass – Verified |
+| `RoskiGate` | [`0xb3022B4736BD2AEC04F4662eB7661886C4B6F650`](https://mainnet.qie.digital/address/0xb3022B4736BD2AEC04F4662eB7661886C4B6F650) | [`0x73c288ec…f499`](https://mainnet.qie.digital/tx/0x73c288ecf95e537e2219563e71b32c6d946ac48ff4814673214dcb846cc1f499) | Pass – Verified |
 
----
+**Authority handover (on chain):** a throwaway deployer `0x656d…9178` granted admin, attestor and pauser roles to
+the owner wallet `0x0FdE…6007`, then renounced all three (6 txs, listed in `docs/DEPLOYMENTS.md`). Read live from
+chain today: deployer admin = **false**, owner admin = **true**.
 
-## 3. What was built, and how each part serves the motive
+**RoskiGate wiring, read live today:** `proThreshold` = 25,000,000 (25 QUSDC, 6 decimals), `qusdc` =
+`0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5`, `qieIdResolver` = `0x76ec8ed377cC0d36D1B48027ac7892Ec6799171E`.
 
-### 3.1 Identity — `BuildPassport.sol` (v2.3, frozen in v3)
+### 3.2 Passports on mainnet — 4 (`totalClaims` = 4)
 
-- **Claim:** the claimant signs an EIP-712 message (name, contract, nonce, deadline) and sends one transaction. The
-  token id **is** the contract address, so a contract can only ever have one passport. Names: 1–64 chars `a–z 0–9 -`,
-  unique across Roski.
-- **Honesty check:** during the claim the contract calls the target's `owner()` with a 30k gas cap. Match →
-  `ownerVerified = true`; anything else (no `owner()`, revert, garbage) → self-declared. It never blocks the claim,
-  it labels it.
-- **Soulbound:** ERC-721 + ERC-5192 `locked = true`; transfers revert. **Revoke** burns and frees the name; the
-  last holder can re-claim the same id.
-- **On-chain reverse resolution:** `resolve(address)` and `nameOf(address)` — any contract can read the answer.
-- **Owner's first directive (D-001):** in `claim()` the zero-address check runs first, then an explicit pause
-  check; both orders are pinned by tests.
-- **Motive served:** a name that is cryptographically tied to one address, can't be sold or transferred to an
-  impersonator, and says plainly whether the owner proved control.
-
-### 3.2 Registry — seed + indexer + API + web
-
-- **Seed (M5):** 290 QIE mainnet contracts imported from the QIE explorer. The explorer's address list omits
-  zero-balance addresses, so a second pass adds every *verified* contract (D-011).
-- **Indexer (M6, upgraded P3):** reads QIE mainnet blocks, keeps exactly the last 72 h (71,681 blocks), detects new
-  contract deployments (`eth_getCode` confirmed non-empty for 38/38 creations), handles reorgs and rate limits,
-  commits one SQLite transaction per batch in strict block order. Counts are recomputed, never incremented.
-- **API v1 (8 routes):** list/search/filter contracts, profile, transactions, `resolve`, `check`, badge, stats,
-  OpenAPI. Unclaimed contracts answer `claimed:false` with HTTP 200 — never 404 — so integrators can call it for any
-  address. Rate limited per IP (20 burst, 60/min) with a one-hop proxy rule that resists forged `X-Forwarded-For`.
-- **Web (Next.js):** `/` · `/explore` · `/p/<address>` · `/check/<address>` · `/claim/<address>` · `/docs` ·
-  `/status`. Each data page carries an "indexed through block N" freshness line.
-- **Motive served:** people can find a contract by name, see real activity measured by us (labelled "ours" vs "QIE
-  explorer"), and get one clear verdict about its identity.
-
-### 3.3 Developer surface
-
-- `@roski/sdk` (`resolve`, `getContract`, `listContracts`, `badgeUrl`), `roski` CLI (`resolve | check | list`, exit
-  codes 0/1/2 so CI can gate a deploy on a live passport), SVG badge, `/docs` generated from the live OpenAPI file.
-- **Motive served:** the identity answer is usable where decisions happen — in wallets, dapps and deploy pipelines.
-
-### 3.4 v3 additions
-
-| Addition | What it does | How it serves the motive |
-|---|---|---|
-| **Rolling 72 h window (P3)** | The indexed window now moves with the chain instead of growing. | Every "72 h" figure on screen is actually 72 h. Fixes a finding from our own architecture review (77,806 blocks held before → 71,682 after). |
-| **`ValidatorNames.sol` (P4)** | A validator names its own signing key with an EIP-712 signature from that key; no relayer, no admin, no upgrade path. Shares one `NameRules` library with BuildPassport (fuzz-tested for identical behaviour). | Extends "who is behind this address" from contracts to the validators that secure QIE. |
-| **`RoskiGate.sol` (P6)** | A read-only contract other protocols call: `isEligible(who, tier)` — 1 Named, 2 Named + ≥ 25 QUSDC held, 3 Pro + QIE ID or validator name. Never reverts; every dependency call is gas-capped and parsed defensively. | Turns Roski identity into something on-chain code can act on (e.g. allow-lists), without Roski holding funds or keys. |
-| **Look-alike warnings (P7)** | `/check` warns in amber when a live name is one/two characters away from another, swaps letters for digits (`qu5dc`), only differs by hyphens, or contains another name. Advice, never a block; shows nothing when clean (no false "no issues"). | A naming layer creates an impersonation surface; this is the defence. |
-
----
-
-## 4. On-chain evidence — QIE **testnet** (chain 1983)
-
-| What | Address / tx |
-|---|---|
-| `BuildPassport` | `0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598` — deploy tx `0xd4ed4298cd7d947d44291dddb2c60b052838bffb6c77c253b180f3782d199736` (block 10,019,292) |
-| 5 contracts claimed, 7 claim txs (incl. revoke → re-claim of the same id, and one claim made **through the browser UI**: `0x0aa1604694d9e8d6ecded85d99b3660419e3f18fd4e99b06ada60d3777a31382`) | all hashes in `docs/DEPLOYMENTS.md` |
-| `ValidatorNames` | `0x520d57519B8743B6741e9781a25d6ec2cf889C91` — tx `0x8a4679d732233959fa1754a36f73371698b02768dcd18f0ed6bbba166f216937`; test attestation `roski-test-node` (tx `0xd38bd84816e109636d49ed9ee5ab0470721d743ba324ae0dbb89d826a9981dad`) by the deployer burner — **not a real validator** |
-| `RoskiGate` | `0x8414CB8445BBc122Becaff78a1DbF1314a21F416` — tx `0x654a9c30b76aa801eb0524a5e9abd9202554a93989ca8ebfeae9f07933628cc5`; QUSDC and QIE ID criteria **skipped on testnet** (no testnet QUSDC / resolver known) |
-
-Read checks done with `cast call`: `locked(id) == true`, `supportsInterface(0xb45a3c0e) == true`, transfer reverts
-`Soulbound`, `nameOf` returns the claimed name, runtime bytecode of the v3 contracts identical to the build artifacts.
-One **failed** testnet tx is also recorded (`0xd17cd071…`): under-gassed by a QIE node gas-estimation bug, now worked
-around (D-017).
-
-**Not yet:** explorer source verification. The testnet explorer never indexed our creation txs, so it cannot verify
-them (D-007); the standard-JSON input reproduces the deployed bytecode byte-for-byte. Verification is part of the
-mainnet step.
-
----
-
-## 5. Quality evidence
-
-### Tests — fresh run 2026-11-28 (all passing)
-
-| Suite | Passed | Notes |
-|---|---:|---|
-| Contracts (Foundry) | **91** | BuildPassport 49 (2 fuzz, gas budgets) · ValidatorNames 20 + 4 gas · RoskiGate 18 (incl. never-reverts fuzz) |
-| Core: DB, seed, indexer, passport sync, API, similarity | **116** | incl. the 20-name-pair similarity table |
-| Web units | **25** | |
-| SDK / CLI | **7 / 6** | |
-| E2E + accessibility (Playwright + axe, 390 & 1440 px) | **6** | explore → profile → check → claim (mocked wallet on a local chain) → docs |
-| Typecheck / lint | exit 0 / exit 0 | |
-
-**245 unit/contract tests + 6 E2E.**
-
-### Other measurements
-
-- **Coverage:** BuildPassport 100 % lines (98/98), 94.7 % branches.
-- **Static analysis:** Slither 0 high / 0 medium across all three contracts.
-- **Mutation testing** (brief rule: identity/money paths must have a test that fails if the guard is removed):
-  5 mutations on ValidatorNames, 8 on RoskiGate, 6 on the similarity engine, 1 on the rolling window — **every one
-  turned the suite red**. One mutation initially survived (rolling window) → a missing test was found and added.
-- **Accessibility:** axe 0 critical / 0 serious on all 7 pages at both widths.
-- **Performance:** Lighthouse mobile 94–99 on `/`, 99 on `/explore`; accessibility 100, SEO 100.
-- **Indexer on mainnet:** `lag_blocks < 12` on ten consecutive polls (1,1,1,1,0,1,1,0,0,0); backfill 83–106
-  blocks/s; 0 gaps, 0 reorgs observed. Rolling window measured twice 10 min apart: 71,682 blocks both times, DB file
-  size unchanged (21,794,816 B). Last measured: indexed through **#12,235,281**, 300 contracts in the registry, 227 with
-  published source, **0 passports on mainnet** (2026-11-28 14:03 UTC).
-- **Security hygiene:** no private key, mnemonic or internal token anywhere in git history (checked before the
-  GitHub push). Mainnet deploy scripts refuse chain 1990 unless `ROSKI_MAINNET_APPROVED=true`. Testnet and mainnet
-  keys, env files and databases are separate.
-
----
-
-## 6. Where we deviated from the briefs, and why
-
-All deviations are recorded with evidence in `docs/DECISIONS.md`. The ones a reviewer should know:
-
-| Decision | Brief said | What we did | Why |
+| Name | Contract | Status | Claim tx |
 |---|---|---|---|
-| D-005 | Gas ceilings (e.g. claim repeat 200k) | Re-baselined to measured cold figures (215k) | Owner decision; the brief's figures were measured partly warm |
-| D-007/008 | Verify source on testnet | Accepted testnet without explorer verification | Testnet explorer never indexed the creation tx; owner decision |
-| D-011 | Seed from explorer address list | Added a second pass over verified contracts | Explorer list omits zero-balance addresses |
-| D-017 | — | Gas from `eth_estimateGas` +20 % in our scripts | QIE `eth_fillTransaction` under-estimates gas (caused one failed tx) |
-| D-022 | QUSDC threshold `25e18`; pricing lists rate limits/"priority sync" | 25 QUSDC = `25_000_000` (6 decimals); pricing lists only what an on-chain read can enforce | Measured token decimals; brief's own rule "if a tier cannot be enforced by a read, do not list it" |
-| D-022 | Name rules forbid `--` | `--` allowed | BuildPassport is frozen and allows it; one shared rule set; `/check` warns on hyphen variants |
-| D-023 | `attest` ≤ 90,000 gas | Ceiling 115,000 (measured 113,828) | The brief's own storage layout costs ≥ 93,400 before any logic; packing measured 91,955, still over |
-| D-023 | — | A validator holding a name can't take a second without `release()` | Otherwise the first name would stay locked forever |
-| D-024 | "address(0) dependency = criterion satisfied" | Only QUSDC and QIE ID may be address(0); passport/validators are required | Literal reading would make every address "named" |
-| D-025 | Similarity rules | One warning per name pair; short-name guard | Literal rules flag every 2-letter name against every other |
+| `roski-demo` | [`0x96466aff…feae0`](https://mainnet.qie.digital/address/0x96466aFf3fd5602cEA0563BeC105E049A56FEAE0) | **owner-verified** | [`0x9a99a3f8…3d9c`](https://mainnet.qie.digital/tx/0x9a99a3f807b4ca5b9508b9754c7dac6a8fe3ba51a51dd17e8a6a86a6d4f83d9c) |
+| `buildpassport` | BuildPassport | self-declared | [`0x393aff17…1eba`](https://mainnet.qie.digital/tx/0x393aff1702f3d5df0619caec8a6412cb3690d072d9dcfa578c97500856511eba) |
+| `validatornames` | ValidatorNames | self-declared | [`0x98002c98…46ef`](https://mainnet.qie.digital/tx/0x98002c98c518887bb3cfc4a307dc41beb57df13e1a7f57ccd4cc1125f67146ef) |
+| `roskigate` | RoskiGate | self-declared | [`0x29b7c60d…8e71`](https://mainnet.qie.digital/tx/0x29b7c60d848b49e360abbd530c332c7860c6e01b6d8fe4071f3ba4f25fda8e71) |
 
-Scope held: no LLM/Surf/SERV integration, no payments or x402, no tokens/points, no proxies or upgradeable contracts,
-no Postgres/Redis/queues — all explicitly out of scope in the v3 brief.
+All four are Roski's own contracts, claimed by the owner's wallet. `roski-demo` is a demo contract deployed for the
+purpose and labelled as such. The three Roski contracts are self-declared because they use role-based access and have
+no `owner()` to match — the label is correct, not a failure. Three were claimed **through the live website** with
+the owner's browser wallet.
 
----
+### 3.3 Live indexer and registry (read 07:45 UTC)
 
-## 7. Gap analysis against the briefs' definitions of done
-
-### v2.3 definition of done
-
-| Item | Status |
+| Figure | Value |
 |---|---|
-| Contract verified on **mainnet**, ≥ 5 real claims | ❌ testnet only (5 claims, unverified) |
-| `locked == true`, ERC-5192 interface, transfer reverts — on chain | ✅ on testnet |
-| revoke → re-claim restores the same id | ✅ on testnet |
-| Every creation row has non-empty `eth_getCode` | ✅ 38/38 |
-| `/check` claimed → owner; unclaimed → `claimed:false`, 200 | ✅ |
-| `/explore` real rows + "indexed through block N" | ✅ |
-| `lag_blocks < 12` on ten polls | ✅ |
-| `npx roski resolve` from a fresh clone | ✅ |
-| Every figure on screen traceable | ✅ |
-| Demo video of claim → resolve → registry | ❌ not made |
-| Repo public, no secrets in history | ⚠️ no secrets ✅; repo is **private** by owner choice |
+| Head block / indexed through | #12,253,017 / #12,253,017 (**lag 0**) |
+| Rolling window held | 71,682 blocks (72 h at QIE's measured 3.616 s block time) |
+| Contracts in the registry | **331**, of which 247 have published source |
+| Gaps / reorgs (24 h) | 0 / 0 |
+| RPC p95 | 950 ms |
+| `/health` | **200** |
 
-### v3 definition of done
+## 4. Architecture
+
+```
+QIE mainnet ──blocks──▶ Indexer + API (Fastify 5, SQLite WAL, Railway, persistent volume) ──▶ Website (Next.js 15, Vercel)
+QIE explorer ──seed──▶          │                                                         ──▶ SDK + CLI (npx roski)
+                                └──▶ REST /api/v1 (8 routes, OpenAPI 3.1) + SVG badge      ──▶ Badge
+Wallet ──EIP-712 sign + claim tx──▶ BuildPassport (soulbound ERC-721 + ERC-5192) ──staticcall owner()──▶ target contract
+Other protocols ──isEligible(who, tier)──▶ RoskiGate ──▶ BuildPassport / ValidatorNames / QUSDC / QIE ID
+```
+
+Each concept is drawn as a live animated diagram at <https://roski.vercel.app/docs/architecture>.
+
+- **BuildPassport:** token id = contract address (one passport per contract). EIP-712 domain pinned to
+  {Roski, 1, chain 1990, passport}; per-wallet nonce; 30-minute deadline; `recover(sig) == msg.sender`. Soulbound:
+  every wallet-to-wallet transfer reverts. Revoke burns and frees the name; only the last holder can re-claim.
+  On-chain reverse lookup: `resolve(address)`, `nameOf(address)`.
+- **ValidatorNames:** a validator names its own signing key with a signature from that key. No relayer, no admin,
+  no upgrade path. Shares one `NameRules` library with BuildPassport.
+- **RoskiGate:** read-only `isEligible(who, tier)` other contracts call. Tier 1 Named · Tier 2 Named + ≥ 25 QUSDC ·
+  Tier 3 Pro + QIE ID or validator name. Every dependency call is a 30,000-gas staticcall; the gate never reverts.
+- **Indexer:** batches of 5 blocks fetched in parallel; the checkpoint moves only over a contiguous run, one SQLite
+  transaction per batch; reorgs detected by parent hash and rolled back; the 72 h window is pruned in the same
+  transaction.
+- **Look-alike warnings:** `/check` normalises look-alike characters (0→o, 1→l, rn→m …) and warns on digit swaps,
+  hyphen-only differences, prefixes and edit distance ≤ 2.
+
+## 5. Product surface — what a judge can try in 5 minutes
+
+| Surface | Link / command |
+|---|---|
+| Home (live stats, live signing-security checks read from chain) | <https://roski.vercel.app> |
+| Registry | <https://roski.vercel.app/explore> |
+| Checker — owner-verified passport | <https://roski.vercel.app/check/0x96466aff3fd5602cea0563bec105e049a56feae0> |
+| Claim flow (connect wallet, sign EIP-712, one tx) | `/claim/<address>` on the site |
+| Docs: API & SDK, Architecture, Security, Legal | <https://roski.vercel.app/docs> |
+| Status | <https://roski.vercel.app/status> |
+| API | `curl https://roski-core-production.up.railway.app/api/v1/check/0x96466aff3fd5602cea0563bec105e049a56feae0` |
+| CLI | `npx roski check 0x96466aff3fd5602cea0563bec105e049a56feae0` (exit 0/1/2 so CI can gate a deploy) |
+| On-chain gate | `RoskiGate.isEligible(address, 2)` from any contract |
+
+Light and dark themes; works at 390 px with no horizontal overflow on any top-level page.
+
+## 6. Quality evidence (fresh runs, 2026-11-29)
+
+| Check | Result |
+|---|---|
+| Contracts — `forge test` | **91 passed, 0 failed** (unit, fuzz, gas budgets) |
+| Indexer + API — `npm test -w @roski/core` | **127 passed** |
+| Website — `npm test -w @roski/web` | **30 passed** |
+| SDK / CLI | **7 / 6 passed** |
+| E2E + accessibility (Playwright + axe, 390 and 1440 px) | **6/6**; axe **0 critical / 0 serious** on 10 pages in light **and** dark |
+| Typecheck / lint | 0 errors / 0 errors |
+| Coverage (BuildPassport) | lines 100 % (98/98), branches 94.74 % |
+| Static analysis (Slither 0.11.6) | 0 High, 0 Medium on all three contracts |
+| Mutation checks | every listed mutation on identity paths turned the suite red (one gap found and fixed) |
+| Lighthouse 13.6 mobile | `/` perf 90 · `/docs/architecture` 98 · earlier `/check` 94–97, `/explore` 98–99; accessibility, best practices, SEO **100** |
+| Secrets | private key and internal token absent from all 55 commits (checked before making the repo public) |
+
+**Total: 261 automated tests + 6 E2E.** No third-party audit has been done; these are our own runs.
+
+## 7. Judging rubric (from the brief) — self-assessment with evidence
+
+| Criterion (weight) | Evidence | Honest gaps |
+|---|---|---|
+| **Innovation (30)** | Identity layer QIE lacks: soulbound name bound to the contract address itself; owner check at claim time with an honest two-level label; validator names signed by the validator key; an on-chain gate other protocols can call; look-alike defence built into the checker. | Prior art exists on other chains (ENS reverse records, Etherscan labels); the wedge is owner-checked, contract-bound, soulbound names plus a callable gate on QIE. |
+| **Technical quality (25)** | 3 verified mainnet contracts; 261 tests + E2E; 100 % line coverage on BuildPassport; Slither clean; mutation-tested; in-order reorg-safe indexer; rate-limited API; 28 recorded decisions. | Single indexer process + SQLite by design; admin roles on one EOA (no multisig/timelock). |
+| **UX (15)** | One-signature claim with readable EIP-712; one-answer checker; light/dark; live animated architecture; axe 0 serious; Lighthouse a11y 100. | No demo video yet. |
+| **Mainnet integration (15)** | Everything on chain 1990: contracts verified, 4 passports, live indexer at lag 0 over 331 contracts, gate wired to mainnet QUSDC and the QIE ID resolver. | Only Roski-owned contracts are named; no validator name on mainnet yet. |
+| **Business potential (15)** | API/SDK/CLI/badge let wallets, dapps and CI ask "who is this contract?" in one call; `RoskiGate` tiers give protocols an identity-gated allow-list. | No revenue model and no external users yet; `/pricing` not built. |
+
+## 8. Gaps against the v3 definition of done
 
 | # | Item | Status |
 |---|---|---|
 | 1 | BuildPassport unchanged | ✅ |
-| 2 | Three contracts verified on mainnet | ❌ 0/3 (all three deployed on testnet) |
-| 3 | Public URL live, `/health` 200 | ❌ no hosting yet |
-| 4 | Rolling window within 71,681 + one batch | ✅ |
-| 5 | ≥ 10 named contracts, ≥ 3 owned by other teams | ❌ 0 on mainnet (5 self-owned on testnet). We will not claim contracts we don't control |
-| 6 | ≥ 1 validator named from a real validator key | ❌ needs a validator operator |
-| 7 | Real look-alike warning on a real pair | ✅ on testnet names (mainnet has no names yet) |
-| 8 | Test minimums: contract ≥ 75, core ≥ 97, web ≥ 31, E2E ≥ 8 | ✅ 91 · ✅ 116 · ❌ 25 · ❌ 6 (web/E2E grow with P5/P8/P9) |
-| 9 | Lighthouse ≥ 90 incl. `/validators`, `/check`; axe 0 critical | ⚠️ axe ✅; `/validators` doesn't exist yet; `/check` Lighthouse not re-measured |
-| 10 | No hardcoded numbers in UI | ✅ |
+| 2 | Three contracts verified on mainnet | ✅ 3/3 |
+| 3 | Public URL live, `/health` 200 | ✅ |
+| 4 | Rolling window within 71,681 + one batch | ✅ 71,682 |
+| 5 | ≥ 10 named contracts, ≥ 3 owned by other teams | ❌ **4**, all Roski's own. Roski will not claim contracts it doesn't control |
+| 6 | ≥ 1 validator named from a real validator key | ❌ needs a QIE validator operator |
+| 7 | Real look-alike warning on a real pair | ⚠️ proven on testnet names (screenshots in `docs/evidence/`); the 4 mainnet names are not similar, so `/check` correctly shows none |
+| 8 | Test minimums: contract ≥ 75, core ≥ 97, web ≥ 31, E2E ≥ 8 | ✅ 91 · ✅ 127 · ❌ 30 · ❌ 6 |
+| 9 | Lighthouse ≥ 90, axe 0 critical | ✅ on measured pages; `/validators` does not exist |
+| 10 | No hardcoded numbers in UI | ✅ every figure traceable to the API or a chain read |
 
----
+**Not built:** P5 `/validators` (needs an authoritative QIE validator-set source), P8 `/directory`, P9 `/pricing`,
+P10 ownership-drift detection, P11 RPC failover, P12 `/metrics` + scheduled backup. **Demo video:** not made.
 
-## 8. Blockers and what is needed from the owner
+## 9. Hackathon submission checklist
 
-| Needed | Unblocks |
+| Item | Status |
 |---|---|
-| Fund deployer `0x656dCd8563Eea4AdD1A60939f666D5e3725B9178` with ~0.1 QIE (gas price ~1 gwei) | P1: mainnet deploy of all three contracts |
-| Owner wallet address (receives admin/pauser/attestor roles; the throwaway deployer renounces its own) | P1 |
-| Railway + Vercel accounts and a domain | P2: public URL |
-| A QIE validator operator willing to sign one attestation, and an authoritative validator-set source | P4 mainnet acceptance, P5 |
-| Teams willing to claim their own contracts (Roski will not claim contracts it doesn't control) | v3 DoD #5 |
+| Public repo, clean install (`npm ci`) | ✅ public since 2026-11-29 |
+| Live URL | ✅ <https://roski.vercel.app> |
+| Demo video | ❌ to do |
+| Tests run with command and count | ✅ section 6 |
+| On-chain proof | ✅ explorer links in section 3 |
+| Money / settlement | Not applicable — Roski moves no money |
+| Branch protection on `main` | ❌ owner to set in GitHub settings |
+| Licence | Contracts MIT (SPDX); no repository LICENSE file yet |
 
-## 9. Risks
+## 10. Risks
 
-- **Deadline vs the two P0-critical items.** Both depend on owner inputs, not on code. Mainnet deploy is about an
-  hour of work once funded; hosting about two.
-- **Mainnet explorer verification is unproven** — it failed on testnet for an explorer-side reason; the mainnet
-  explorer may behave differently.
-- **Adoption:** the registry's value grows with real claims; today mainnet shows 0 passports, displayed honestly as 0.
-- **Single process + SQLite** by design (brief forbids queues/replicas); fine for a hackathon-scale load.
-
-## 10. Recommended order for the remaining time
-
-1. **P1 mainnet** as soon as the deployer is funded and the owner wallet is known (deploy → verify → first claims).
-2. **P2 hosting** in parallel once accounts exist.
-3. Dependency-free phases while waiting: P11 RPC failover → P10 drift → P8 `/directory` → P9 `/pricing` → P12 metrics.
-4. P5 `/validators` only with a real validator-set source.
-5. Demo video of one uninterrupted claim → resolve → registry journey on the public URL.
+- **Adoption:** value grows with external claims; today 4 names, all ours, displayed honestly.
+- **Key management:** admin, pauser and attestor on one EOA.
+- **Single region, single process:** if the indexer falls behind, `/health` returns 503 and the site shows the lag.
+- **QIE RPC:** the public gateway rejects block-pinned reads, so we use `rpc1mainnet`; no failover yet (P11).
 
 ## 11. Questions for the reviewer
 
-1. Given "no testnet credit", is it better to spend remaining time on P8–P12 or to hold everything for mainnet +
-   hosting the moment inputs arrive?
-2. Is the D-023 gas re-baseline (115k vs 90k) acceptable, or should the storage layout be changed?
-3. For `/validators`: is there an official QIE validator-set source (contract or endpoint) you would trust?
-4. Which three external teams could realistically claim their contracts before the deadline?
+1. With ~39 hours left, which matters more for the score: a demo video, or getting 3 external teams to claim their
+   own contracts?
+2. Is there an official QIE validator-set source (contract or endpoint) to build `/validators` on?
+3. Should the remaining time go to P11 (RPC failover) and P10 (drift detection), or to `/pricing` for business
+   potential?
+4. Is a single-EOA admin acceptable for judging, or should roles move to a multisig before the deadline?
