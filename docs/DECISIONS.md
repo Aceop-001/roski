@@ -498,3 +498,21 @@ approved all 19 picks (from all 112 components, screenshotted in action) and a l
 - **`roski-demo` signer:** the report said all four claims came from the owner wallet; the demo claim was sent by
   the deployer (after it renounced its roles). The report now says so, with the block numbers.
 - **LICENSE:** MIT added at the repository root, matching the contracts' SPDX headers; the legal page updated.
+
+## D-030 — Nominate Tier: RoskiDirectory, tiers and the directory (2026-11-29)
+Owner brief "Nominate Tier v1.0", with three owner decisions after recon:
+- **Tier from `resolve().ownerVerified`, not from "has a passport".** The brief mapped every passport to OWNER; that
+  would label `buildpassport`, `validatornames` and `roskigate` (self-declared on chain) as owner-verified. A passport
+  without an owner match is tier 1 SELF-DECLARED. ATTESTED uses BuildPassport's existing `attested` flag rather than a
+  second attestation counter.
+- **`name_source` unchanged.** It already exists with `passport|token|explorer|none`; the directory adds `tier` and
+  `tier_source` (`passport|proposal|derived|null`) instead of redefining it.
+- **No ecosystem sweep.** No address list exists, and naming other teams' contracts without them is against R6.
+- **Design kept** (dark mode, Inter Tight, AA colours) instead of the brief's frozen token list; tier chips use the
+  existing palette. Home figures render static, as the brief asked.
+- Labels 3–32 bytes of `[a-z0-9-]`, no edge hyphen, not `0x`+hex; proposals only for addresses with code (a contract
+  may name itself from its constructor). Admin set at construction to the owner wallet.
+- `resolve()` is read as raw words with a length check so `tierOf` never reverts (also removes Slither's Medium
+  `unused-return` that the try/catch form raised).
+- New response fields default to `null` in the shared schema so a web/SDK build never rejects an older API response
+  during a staggered deploy.

@@ -9,7 +9,7 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 | 3. Testnet verification + acceptance | on-chain acceptance checks **pass** on both deployments; explorer source verification **pending** — the explorer has not indexed either creation tx (D-007) |
 | ValidatorNames (v3 P4) | local **done** · testnet **deployed** (below) · mainnet not started |
 | RoskiGate (v3 P6) | local **done** · testnet **deployed** (below) · mainnet not started |
-| 4. QIE mainnet | **deployed + source verified** 2026-11-29 (BuildPassport, ValidatorNames, RoskiGate) — below |
+| 4. QIE mainnet | **deployed + source verified** 2026-11-29 (BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory) — below |
 
 ## QIE MAINNET (chain 1990) — 2026-11-29 — owner-directed (mainnet push prompt), deployer funded by the owner
 
@@ -91,6 +91,29 @@ On chain (`cast call`): `DemoTarget.owner()` = deployer · `resolve` → claimed
 false, revoked false · `nameOf` = `"roski-demo"` · `ownerOf(id)` = deployer · `locked(id)` = **true** · `totalClaims` = 1 ·
 `transferFrom` (eth_call) reverts `0xa4420a95` = `Soulbound()`. The passport is held by the throwaway deployer
 (soulbound, so it cannot move); the owner wallet holds the admin role and can revoke it.
+
+## RoskiDirectory — QIE MAINNET (chain 1990) — 2026-11-29 — owner-approved (Nominate Tier)
+
+| Contract | Address | Deploy tx | Block | Status | gasUsed | Source |
+|---|---|---|---:|---|---:|---|
+| `RoskiDirectory` | [`0x7830Eb514aB4154C77dC4d346376dB9B87CB0294`](https://mainnet.qie.digital/address/0x7830Eb514aB4154C77dC4d346376dB9B87CB0294) | [`0xf8aaae9ea224b1a62cd4e759c805ad2286a2dac92ac38b3b6cab2658babeb4aa`](https://mainnet.qie.digital/tx/0xf8aaae9ea224b1a62cd4e759c805ad2286a2dac92ac38b3b6cab2658babeb4aa) | 12254818 | 0x1 | 1,167,360 | **Pass - Verified** |
+
+Deployed by the throwaway deployer `0x656d…9178` with `script/DeployRoskiDirectory.s.sol` (dry run first, then
+broadcast via `rpc1mainnet`). Constructor: `passport` = BuildPassport `0x3C70…b8c7`, `admin` = owner wallet
+`0x0FdE…6007` — the deployer never held the admin role. The constructor proposes `roski-directory` for the directory
+itself (proposer = the directory → tier SELF).
+
+Read back from chain (viem, rpc1mainnet): `admin()` = owner wallet · `passport()` = BuildPassport ·
+`nameOf(BuildPassport)` = ("buildpassport", 1) · `nameOf(roski-demo)` = ("roski-demo", 2) ·
+`nameOf(directory)` = ("roski-directory", 1) · `nameOf(0x1912…e0ae)` = ("", 255).
+
+Verification: runtime bytecode reproduced locally with solc 0.8.24 from the submitted standard-JSON input — 4,752 B,
+identical after masking the immutable. First `verifysourcecode` attempt **failed** (GUID `…6b0bf12e`, "Unable to
+verify"): the submitted input was empty because `forge verify-contract --show-standard-json-input` could not reach
+binaries.soliditylang.org from this sandbox. Second attempt with the input built from the proven `std.json` settings:
+GUID `…6b0bf163` → **Pass - Verified**; `getsourcecode` returns 7,069 chars.
+
+Railway: `DIRECTORY_ADDRESS` and `DIRECTORY_DEPLOY_BLOCK=12254818` set on `roski-core`.
 
 ## RoskiGate (v3 P6) — QIE TESTNET — 2026-11-28
 

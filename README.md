@@ -6,7 +6,7 @@
 
 **Verifiable names and owners for QIE smart contracts.**
 
-[Website](https://roski.vercel.app) · [Check a contract](https://roski.vercel.app/check) · [Docs](https://roski.vercel.app/docs) · [Architecture](https://roski.vercel.app/docs/architecture) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
+[Website](https://roski.vercel.app) · [Directory](https://roski.vercel.app/directory) · [Check a contract](https://roski.vercel.app/check) · [Docs](https://roski.vercel.app/docs) · [Architecture](https://roski.vercel.app/docs/architecture) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
 
 [![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-c8342b)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
 [![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.vercel.app/explore)
@@ -39,13 +39,14 @@ Roski adds that missing layer:
 
 ## Live on QIE mainnet
 
-All three contracts are deployed on QIE mainnet (chain 1990) and source-verified on the QIE explorer.
+All four contracts are deployed on QIE mainnet (chain 1990) and source-verified on the QIE explorer.
 
 | Contract | Address | Role |
 |---|---|---|
 | `BuildPassport` | [`0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7`](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7) | Soulbound EIP-712 name passports (ERC-721 + ERC-5192) |
 | `ValidatorNames` | [`0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6`](https://mainnet.qie.digital/address/0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6) | Validators name their own signing key |
 | `RoskiGate` | [`0xb3022B4736BD2AEC04F4662eB7661886C4B6F650`](https://mainnet.qie.digital/address/0xb3022B4736BD2AEC04F4662eB7661886C4B6F650) | `isEligible(who, tier)` for identity-gated access |
+| `RoskiDirectory` | [`0x7830Eb514aB4154C77dC4d346376dB9B87CB0294`](https://mainnet.qie.digital/address/0x7830Eb514aB4154C77dC4d346376dB9B87CB0294) | Name proposals and one tier for every contract |
 
 Every deployment, role transfer and claim transaction is listed in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
@@ -53,6 +54,20 @@ Every deployment, role transfer and claim transaction is listed in [`docs/DEPLOY
   <img src="https://roski-core-production.up.railway.app/api/v1/badge/0x96466aff3fd5602cea0563bec105e049a56feae0.svg" alt="Live Roski badge for roski-demo" />
   <br /><sub>A live badge, served by the API for any contract</sub>
 </p>
+
+## Directory and tiers
+
+Every contract Roski knows is listed at [roski.vercel.app/directory](https://roski.vercel.app/directory) with a
+name, a tier and the source of that name. Anyone can propose a name for a contract through `RoskiDirectory`;
+a proposal is a suggestion, not a claim. Tiers are computed on chain by `RoskiDirectory.tierOf(address)`:
+
+| Tier | Label | Meaning |
+|---|---|---|
+| 3 | ATTESTED | Passport attested by Roski |
+| 2 | OWNER-VERIFIED | Passport whose `owner()` matched the claimant |
+| 1 | SELF-DECLARED | Passport without an owner match, or the contract proposed its own name |
+| 0 | PROPOSED | Someone else proposed the name; shown in grey, never as a claim |
+| — | DERIVED | No Roski name; the QIE explorer's contract name, shown as `~Name` |
 
 ## Screenshots
 
@@ -116,6 +131,8 @@ Unclaimed contracts return `200` with `claimed: false`, so it is safe to call fo
 | `GET /resolve/{address}` | Passport details, read live from chain |
 | `GET /contracts` | Search, filter and sort the registry |
 | `GET /contracts/{address}` | One contract's profile and activity |
+| `GET /directory` | Every contract with its name, tier and name source (`filter=named\|verified\|all`) |
+| `GET /summary` | Known, named and owner-verified counts |
 | `GET /badge/{address}.svg` | Embeddable badge |
 | `GET /stats`, `GET /health` | Indexer state |
 
@@ -169,9 +186,9 @@ Copy `.env.example` to `.env` first. The indexer needs no private key; keys are 
 ## Project structure
 
 ```
-apps/web             Next.js website (explore, check, claim, docs, status)
+apps/web             Next.js website (explore, directory, check, claim, docs, status)
 services/core        Indexer, explorer seed, passport sync and REST API (Fastify + SQLite)
-packages/contracts   BuildPassport, ValidatorNames, RoskiGate (Solidity, Foundry)
+packages/contracts   BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory (Solidity, Foundry)
 packages/shared      Zod schemas shared by the API, SDK and OpenAPI document
 packages/sdk         TypeScript client
 packages/cli         roski resolve | check | list
@@ -185,11 +202,11 @@ Tailwind 4 · wagmi. Hosted on Vercel (web) and Railway (API).
 
 | Suite | Command | Tests |
 |---|---|---:|
-| Contracts (unit, fuzz, gas) | `cd packages/contracts && forge test` | 91 |
-| Indexer and API | `npm test -w @roski/core` | 127 |
-| Website | `npm test -w @roski/web` | 30 |
+| Contracts (unit, fuzz, gas) | `cd packages/contracts && forge test` | 118 |
+| Indexer and API | `npm test -w @roski/core` | 138 |
+| Website | `npm test -w @roski/web` | 32 |
 | SDK / CLI | `npm test -w @roski/sdk` · `-w @roski/cli` | 7 / 6 |
-| End-to-end + accessibility | `cd apps/web && ./e2e/run-local.sh` | 6 |
+| End-to-end + accessibility | `cd apps/web && ./e2e/run-local.sh` | 14 |
 
 `BuildPassport` has 100% line coverage and Slither reports no high or medium findings on any contract. Results and
 methods are recorded in [`docs/AUDIT.md`](docs/AUDIT.md); there has been no third-party audit.

@@ -500,3 +500,18 @@ Lighthouse 13.6.0 mobile: `/docs/architecture` perf 98 · `/` perf 90; accessibi
 Live chain reads verified on the pages: EIP-712 domain separator matches the expected domain; owner nonce 3; `locked`
 true; deployer admin false, owner admin true; RoskiGate `proThreshold` 25000000, `qusdc` 0x3F43…5DA5, `qieIdResolver`
 0x76ec…171E (read via viem against rpc1mainnet).
+
+## Nominate Tier (D-030) — 2026-11-29
+Contracts: forge **118/118** (27 new `RoskiDirectory` tests incl. a 256-run never-reverts fuzz and a broken-passport
+case). Mutations, each run then restored (`cmp` identical): no overwrite guard · any passport = OWNER · no hex check ·
+no contract check · no batch cap · self-proposal not SELF · passport failure reverts · no return-length guard → all red.
+Slither 0.11.6 on `RoskiDirectory.sol`: 0 High, 0 Medium; Low `return-bomb` ×2 (calls go only to the immutable,
+verified BuildPassport), Low `timestamp` (false positive: no timestamp comparison), Informational low-level call.
+Gas: deploy 1,167,360 on mainnet; `propose` 42.6k median; `tierOf` 13.7k median.
+Core **138/138** (11 new: tier mapping, `tier_source` precedence, default filter, verified filter, cursor round trip,
+400 shapes, summary, additive `/contracts` fields, event sync order + replay, foreign-log filter, ABI parity); 6
+existing tests updated for the intended schema additions. Web **32/32** (+2 tier chip). SDK 7/7 (one test now
+asserts the null defaults), CLI 6/6. Typecheck 0, lint 0.
+E2E **14/14** against a local core on a copy of the mainnet DB (caught up to lag 1): 4 new directory specs; axe 0
+critical / 0 serious on 12 pages in light and dark. First run: axe `link-in-text-block` on the new claim link
+(colour-only) → underlined; journey route count 9 → 11.
