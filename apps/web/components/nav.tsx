@@ -31,7 +31,7 @@ export function Nav() {
             <Link href="/status" className="inline-flex items-center rounded-full border border-line-strong px-3 py-1.5 font-mono text-[13px] text-text hover:border-text">qie mainnet · 1990</Link>
           </li>
           <li><ThemeToggle /></li>
-          <li><Link href="/check" className="btn-ink !px-4 !py-2 whitespace-nowrap"><span className="sm:hidden">Check</span><span className="hidden sm:inline">Check a contract</span></Link></li>
+          <li><Link href="/check" className="btn-ink !px-4 !py-2 whitespace-nowrap"><span className="sm:hidden">Check</span><span className="hidden sm:inline"><span className="roll" data-label="Check a contract"><span>Check a contract</span></span></span></Link></li>
         </ul>
       </nav>
     </header>

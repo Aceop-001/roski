@@ -228,7 +228,7 @@ export function HeroFlow({ nodes, edges, title, meta, live, status, runs, captio
         {live
           ? <button type="button" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing}
                     aria-label={playing ? "Live. Pause the moving pulses" : "Paused. Resume the moving pulses"}
-                    className="shrink-0 rounded-full px-2 py-1 font-mono text-[13px] text-accent hover:bg-[rgb(var(--stamp-rgb)/.1)]">
+                    className="shrink-0 rounded-full px-2 py-1 font-mono text-[13px] text-[var(--accent-glass,var(--accent))] hover:bg-[rgb(var(--stamp-rgb)/.1)]">
               {playing ? "live" : "paused"}</button>
           : <span className="shrink-0 font-mono text-[13px] text-[var(--text-2)]">offline</span>}
       </figcaption>
@@ -248,7 +248,10 @@ export function HeroFlow({ nodes, edges, title, meta, live, status, runs, captio
         <span className="flow-zoom" aria-live="polite">{Math.round(zoom * 100)}%</span>
       </div>
       <p id="flow-detail" role="status" className="min-h-[3.25rem] border-t border-[var(--glass-line)] px-5 py-3 text-[14px] leading-6 text-[var(--text-2)]">
-        {shown ? <><span className="font-medium text-text">{shown.label}.</span> {shown.detail}</> : caption}
+        {/* keyed so each new readout cross-fades in (swap-in) instead of snapping */}
+        <span key={shown?.id ?? "caption"} className="swap-in block">
+          {shown ? <><span className="font-medium text-text">{shown.label}.</span> {shown.detail}</> : caption}
+        </span>
       </p>
       {runs.length > 0 && (
         <div className="border-t border-[var(--glass-line)] px-5 pb-4 pt-3">

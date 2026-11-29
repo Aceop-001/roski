@@ -19,7 +19,7 @@ export function Tabs({ tabs, label }: { tabs: { id: string; title: string; body:
         ))}
       </div>
       {tabs.map((t, k) => (
-        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={k !== i} className="mt-4">{t.body}</div>
+        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={k !== i} className={`mt-4 ${k === i ? "swap-in" : ""}`}>{t.body}</div>
       ))}
     </div>
   );
