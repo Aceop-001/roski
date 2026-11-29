@@ -1,8 +1,11 @@
 /**
  * The page's ribbon field: luminous strands fanning out of one knot, with a soft haze underneath and sparse bokeh.
  * Server-rendered, deterministic (no Math.random, so no hydration mismatch), fixed behind everything, never interactive.
- * Motion is a slow transform drift on two layers (globals.css .drift-a / .drift-b); reduced motion freezes it.
+ * Motion is a slow transform drift on two layers (globals.css .drift-a / .drift-b) plus the glint layer (glints.tsx);
+ * nothing inside an SVG ever animates, so the field is rasterised once. Reduced motion freezes all of it.
  */
+import { Glints } from "./glints";
+
 const W = 1600, H = 1000;
 
 // small deterministic PRNG so the field looks organic but renders identically on server and client
@@ -55,9 +58,6 @@ export function Ribbons() {
           </linearGradient>
           <filter id="rb-haze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="38" /></filter>
           <filter id="rb-glow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2" /></filter>
-          <filter id="rb-glint" x="-5%" y="-5%" width="110%" height="110%">
-            <feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
           <radialGradient id="rb-vignette" cx=".4" cy=".55" r=".75"><stop offset=".55" style={{ stopColor: "var(--bg)", stopOpacity: 0 }} /><stop offset="1" style={{ stopColor: "var(--bg)", stopOpacity: .9 }} /></radialGradient>
         </defs>
         <g filter="url(#rb-haze)" opacity=".55">
@@ -69,24 +69,16 @@ export function Ribbons() {
         <g>
           {WARM.map((s, i) => <path key={i} d={s.d} fill="none" stroke={s.cool ? "url(#rb-cool)" : "url(#rb-warm)"} strokeWidth={s.w * 0.6} opacity={s.o} />)}
         </g>
-        {/* Light travelling along the path: time-driven glints run out of the knot (11-15 s per strand, measured speed),
-            scroll-driven ones are pulled back down toward it as the page scrolls. One small blur gives both their glow. */}
-        <g filter="url(#rb-glint)">
-          {GLINTS.map((g) => <path key={g.i} d={g.d} pathLength={1000} className="glint" strokeWidth={g.w}
-                                   style={{ ["--d" as string]: `${g.dur}s`, ["--o" as string]: `${g.off}s` }} />)}
-          {GLINTS.filter((g) => g.i % 2 === 0).map((g) => <path key={`s${g.i}`} d={g.d} pathLength={1000} className="glint-scroll" strokeWidth={g.w * 0.8}
-                                   style={{ ["--s" as string]: g.i * 137 }} />)}
-        </g>
         <rect width={W} height={H} fill="url(#rb-vignette)" />
       </svg>
+      {/* Light travelling along the strands. It lives outside every SVG: the field stays static (only drifted), the
+          glints are tiny composited elements riding the same paths. Time-driven glints run out of the knot at the
+          measured speed (11-15 s per strand); scroll-driven ones are pulled back down toward it as the page scrolls. */}
+      <Glints glints={GLINTS} dots={BOKEH} w={W} h={H} />
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="drift-b" style={{ opacity: 0.55 }}>
         <g filter="url(#rb-glow)">
           {SWEEP.map((s, i) => <path key={i} d={s.d} fill="none" stroke={s.cool ? "url(#rb-cool)" : "url(#rb-warm)"} strokeWidth={s.w * 0.8} opacity={s.o * 0.7} />)}
         </g>
-        {BOKEH.map((b) => (
-          <circle key={b.i} className="twinkle" cx={b.x} cy={b.y} r={b.s}
-                  style={{ ["--i" as string]: b.i, fill: b.cool ? "rgb(var(--glow-2) / .5)" : "rgb(var(--glow-1) / .45)" }} />
-        ))}
       </svg>
       </div>
     </div>

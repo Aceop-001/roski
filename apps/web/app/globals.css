@@ -199,19 +199,26 @@ body::after {
    0.3-0.5 css px/frame, glints run 2.5-2.8 css px/frame (~160 px/s) out of the knot, up and right.
    A ~2,000 px strand at that speed is a 11-15 s traverse; each glint fades in over the first 12 %
    and out over the last 12 % of its run. */
+/* Each glint is a tiny element on its own layer riding its strand (offset-path); frames composite, never repaint. */
+.glint-host { position: absolute; width: 140vw; height: 140vh; left: -20vw; top: -20vh; }
+.glint-box { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; }
+.glint-box[data-ready] { visibility: visible; }
 .glint {
-  fill: none; stroke: var(--glint); stroke-linecap: round; stroke-dasharray: 22 978; stroke-dashoffset: 1000;
+  position: absolute; left: 0; top: 0; height: 2.5px; border-radius: 999px; offset-rotate: auto; offset-anchor: center; offset-distance: 0%;
+  background: linear-gradient(90deg, transparent, var(--glint) 65%, transparent);
+  box-shadow: 0 0 10px 2px rgb(var(--glow-1) / .55); opacity: 0; will-change: transform, opacity;
   animation: glint-run var(--d, 13s) linear infinite, glint-fade var(--d, 13s) linear infinite; animation-delay: var(--o, 0s);
 }
-@keyframes glint-run { to { stroke-dashoffset: 0; } }
+@keyframes glint-run { to { offset-distance: 100%; } }
 @keyframes glint-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
-/* Scroll pulls a second set of glints back down the strands toward the knot. */
-.glint-scroll { fill: none; stroke: var(--glint); stroke-linecap: round; stroke-dasharray: 16 984; stroke-dashoffset: var(--s, 0); opacity: .8; }
+.bokeh { position: absolute; border-radius: 999px; will-change: opacity; }
+/* Scroll pulls a second set of glints back down the strands toward the knot. Static (hidden) without scroll timelines. */
+.glint-scroll { animation: none; opacity: 0; }
 .ribbons-par { position: absolute; inset: 0; }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes glint-down { from { stroke-dashoffset: var(--s, 0); } to { stroke-dashoffset: calc(var(--s, 0) + 3000); } }
-    .glint-scroll { animation: glint-down linear both; animation-timeline: scroll(root); }
+    @keyframes glint-down { 0% { offset-distance: 100%; opacity: 0; } 15%, 85% { opacity: .85; } 100% { offset-distance: 0%; opacity: 0; } }
+    .glint-scroll { animation: glint-down linear var(--n, 3) both; animation-timeline: scroll(root); }
     /* Strands move with the page at a fraction of scroll speed, so sections slide over a field that also moves. */
     @keyframes ribbons-par { to { transform: translate3d(0, -12vh, 0); } }
     .ribbons-par { animation: ribbons-par linear both; animation-timeline: scroll(root); will-change: transform; }
