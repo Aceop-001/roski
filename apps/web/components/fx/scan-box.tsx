@@ -14,6 +14,7 @@ export function ScanBox({ names }: { names: string[] }) {
   const router = useRouter();
   const [v, setV] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);   // inline confirmation while the check page loads
   const [ph, setPh] = useState("Paste a contract address, 0x…");
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !names.length) return;
@@ -31,6 +32,7 @@ export function ScanBox({ names }: { names: string[] }) {
     e.preventDefault();
     const a = v.trim();
     if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { setErr("Enter a full contract address: 0x followed by 40 hex characters."); return; }
+    setSent(`${a.slice(0, 6)}…${a.slice(-4)}`);
     router.push(`/check/${a.toLowerCase()}`);
   };
   return (
@@ -46,6 +48,9 @@ export function ScanBox({ names }: { names: string[] }) {
           <button type="submit" className="btn-ink h-12 justify-center">Scan</button>
         </div>
         {err && <p id="scan-err" role="alert" className="mt-2 text-[13px] text-danger">{err}</p>}
+        <p role="status" className="mt-2 min-h-[1.25rem] font-mono text-[12.5px] text-accent">
+          {sent && <span className="confirm-in inline-flex items-center gap-2"><span aria-hidden="true" className="live-dot" />Opening the check for {sent}</span>}
+        </p>
       </form>
     </Magnify>
   );
