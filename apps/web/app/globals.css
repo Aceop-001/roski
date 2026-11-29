@@ -33,7 +33,7 @@
   --ribbon-opacity: 1;
   --card-hi: inset 0 1px 0 rgb(255 255 255 / .05);
   --glint: #ffd9cf;                       /* hot core of a travelling glint */
-  --glass-bg: rgb(16 9 9 / .78);          /* worst case over the brightest strand: text 7.9:1, --text-2 5.4:1 */
+  --glass-bg: rgb(16 9 9 / .78);          /* worst case, glint core #ffd9cf behind it: text 9.55:1, --text-2 6.43:1 (computed) */
   --glass-line: rgb(255 255 255 / .10);
   --glass-blur: 22px;
   --text-2: #c9c1bd;                      /* secondary text on glass */
@@ -127,6 +127,9 @@ body { background: transparent; color: var(--text); font-family: var(--font-sans
 .h2 { font-size: var(--step-4); }
 .lede { font-size: var(--step-1); line-height: 1.6; color: var(--muted); }
 .mono-label { font-family: var(--font-mono); font-size: var(--step--1); color: var(--faint); letter-spacing: .01em; }
+/* Small text that a bright strand can cross (hero lede and caption): a tight halo in the page colour keeps a dark
+   edge round every glyph, so contrast holds wherever the comet's tail passes behind it. */
+.on-field { text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 14px var(--bg); }
 a, button { transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast), opacity var(--dur-fast); }
 
 /* Grain: one fixed noise sheet, never intercepting input. */
