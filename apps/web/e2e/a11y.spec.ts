@@ -13,7 +13,8 @@ test("axe: zero critical (and zero serious) on all 7 pages", async ({ page }) =>
     await page.waitForLoadState("load");
     // the home hero fades in (GSAP, ~0.8 s); audit the settled page, not a mid-animation frame
     // audit the settled page: wait until every running animation (hero CSS stagger, transitions) has finished
-    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"), undefined, { timeout: 10_000 });
+    // finite animations only: the redesign has deliberate endless loops (live pulse, beam lights, shimmer) that never finish
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished" || a.effect?.getTiming().iterations === Infinity), undefined, { timeout: 10_000 });
     const res = await new AxeBuilder({ page: page as never }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     report[url.replace(CLAIM_URL, "[claim]").replace(first, "<addr>")] = {
       critical: res.violations.filter((v) => v.impact === "critical").map((v) => `${v.id} ×${v.nodes.length}`),

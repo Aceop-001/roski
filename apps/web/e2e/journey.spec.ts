@@ -73,7 +73,7 @@ test("explore → profile → check → claim (mocked wallet) → docs", async (
 test("home and status: live figures, freshness, no overflow", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("deserves a name");
-  await expect(page.getByText("Contracts in registry")).toBeVisible();
+  await expect(page.getByText("Contracts in the registry")).toBeVisible();
   await expect(page.getByText(/indexed through block [\d,]+/)).toBeVisible();
   await noOverflow(page);
   await page.goto("/status");

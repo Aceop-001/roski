@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WireCard } from "@/components/fx/wire-card";
 import { api } from "@/lib/api";
 import { EXPLORER_URL, isAddress, shortAddr } from "@/lib/format";
 import { InvalidAddress } from "@/components/invalid";
@@ -36,9 +37,14 @@ export default async function Claim({ params }: Props) {
 
   return (
     <div className="pt-10 sm:pt-14">
-      <p className="text-xs uppercase tracking-wider text-muted">Claim a passport</p>
-      <h1 className="display mt-2 text-[clamp(40px,6vw,80px)]">{c.ok && c.data.name ? c.data.name : shortAddr(target)}</h1>
-      <p className="mt-2 break-all font-mono text-sm text-muted">{target}</p>
+      <div className="grid gap-6 md:grid-cols-[1fr_300px] md:items-end">
+        <div>
+          <p className="text-[13px] font-medium text-muted">Claim a passport</p>
+          <h1 className="display mt-2 text-[clamp(40px,6vw,80px)]">{c.ok && c.data.name ? c.data.name : shortAddr(target)}</h1>
+          <p className="mt-2 break-all font-mono text-sm text-muted">{target}</p>
+        </div>
+        <WireCard className="hidden w-full md:block" />
+      </div>
       {!net ? (
         <div className="mt-8 rounded-md border border-dashed border-line px-6 py-10">
           <p className="display text-3xl text-text">Claims open when the passport contract is live on this network.</p>

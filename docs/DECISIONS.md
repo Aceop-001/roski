@@ -449,3 +449,25 @@ a live (claimed, unrevoked) name, against live names held by other addresses.
 4. **Source verification through the explorer API directly**: `forge verify-contract` first downloads the solc
    release list from `binaries.soliditylang.org`, which this sandbox's network blocks; the standard-JSON input from
    forge build-info was posted with `curl` instead. All three passed on the first attempt.
+
+## D-027 — Light "blueprint" redesign with 19 motion effects (2026-11-29, owner-directed)
+
+Owner brief: upgrade the front end with premium animation, using canvasui.dev and ui-layouts.com as references; owner
+approved all 19 picks (from all 112 components, screenshotted in action) and a light theme.
+- **Recreated, not copied.** canvasui effects are WebGL shaders and ui-layouts uses Framer Motion; both would be new
+  dependencies (mainnet-push rule R2). Each effect is an original component in `apps/web/components/fx/` using Canvas 2D,
+  SVG, CSS and React only. No new npm dependency.
+- **Live data only.** Glyph rain streams real indexed tx hashes; counters are `/stats`; the block ticker polls this site's
+  `/api/ticker` (server-side `/stats` read — the API's CORS list does not include roski.vercel.app, and a public proxy is
+  avoided, D-T8); the terminal prints the CLI's exact `check` output built from the live `resolve` answer; seals show the
+  on-chain name and owner-verified flag.
+- **Palette:** paper #FAF9F6, ink #0B0B0C, graphite #4A4A48, rule #E3E1DA, stamp #C8342B (passports/seals only),
+  verify #1F7A4D; warn darkened from the brief's #B4700E (3.9:1 on paper, fails WCAG AA) to #94590A (5.5:1).
+- **Type:** Inter Tight for display and text, JetBrains Mono only for chain data; Instrument Serif dropped from the UI
+  (still used by the generated OG card).
+- **Accessibility:** every effect server-renders its final content, is `aria-hidden` with a screen-reader copy, pauses
+  off-screen, and shows the static end state under `prefers-reduced-motion`. axe caught `aria-label` on role-less spans
+  in the first draft; fixed with `sr-only` text. The axe E2E now waits only for finite animations (the design has
+  deliberate endless loops).
+- **Remotion** (owner suggestion) renders video, not web UI; it is reserved for the submission demo video.
+- `components/home-motion.tsx` (pinned scroll + Lenis) removed as an orphan; the `lenis` package is left installed.

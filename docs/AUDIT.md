@@ -475,3 +475,15 @@ api /check: claimed, self-declared, warnings [] ×3 · /stats contracts_with_pas
 site /check/<each>: Passport found | <name> | self-declared | source published
 /explore?identity=claimed: buildpassport roski-demo roskigate validatornames
 ```
+
+## Front-end redesign (D-027) — 2026-11-29T06:10Z
+References: all 112 components captured (38 canvasui + 74 ui-layouts, two frames each), 19 shortlisted and approved.
+Local production build against the LIVE API: every page 0 console errors, 0 px overflow at 390 and 1440 px.
+Tests: web **30/30** · core **127/127** · typecheck 0 · lint 0 · E2E + axe **6/6** (`./e2e/run-local.sh`, live API):
+axe 0 critical / 0 serious on all 7 pages at 390 and 1440 px.
+Lighthouse 13.6.0 mobile (2 runs): `/` perf 95 · 96 · `/check/<roski-demo>` 94 · 97 · `/explore` 99 · 98; accessibility,
+best practices, SEO 100 on every run; CLS 0–0.008.
+Bugs found and fixed while building: hero headline cramped to 6 lines (moved full width); glyph columns started off-screen;
+mobile scan input collapsed (`flex-1` in a column); nav CTA wrapped on 390 px; one-shot laser looped (unlayered `.laser`
+beat the Tailwind utility); `aria-label` on spans (axe). A stale `next-server` process (not matched by
+`pkill -f "next start"`) produced two false 400s in testing — test harness, not the site.

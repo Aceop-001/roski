@@ -69,7 +69,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           </EmptyState>
         ) : (
           <>
-            <div className="hidden grid-cols-[minmax(0,2.2fr)_1.3fr_0.8fr_0.9fr_1fr] gap-4 border-b border-line pb-2 text-[11px] uppercase tracking-wider text-muted md:grid">
+            <div className="hidden grid-cols-[minmax(0,2.2fr)_1.3fr_0.8fr_0.9fr_1fr] gap-4 border-b border-line pb-2 text-[11px] font-medium text-muted md:grid">
               <span>Contract</span><span>Identity · source</span><span className="text-right">Txs ({stats.ok ? stats.data.window_hours : 72} h)</span>
               <span className="text-right" title="Lifetime count reported by the QIE explorer — a third-party figure">Explorer txs</span>
               <span className="text-right">Last active</span>

@@ -37,7 +37,7 @@ export default async function Status() {
 
   return (
     <div className="pt-10 sm:pt-14">
-      <p className="text-xs uppercase tracking-wider text-muted">System status</p>
+      <p className="text-[13px] font-medium text-muted">System status</p>
       <h1 className="display mt-2 text-[clamp(40px,6vw,80px)]">{worst === "ok" ? "All systems normal." : worst === "warn" ? "Running, with warnings." : "Degraded."}</h1>
       <StaleBanner meta={s.ok ? s.meta : null} />
       <ul className="mt-10 divide-y divide-line border-y border-line">

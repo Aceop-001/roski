@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Seal } from "@/components/fx/seal";
 import { api } from "@/lib/api";
 import { EXPLORER_URL, explorerAddress, explorerTx, fmtInt, fmtQie, identityBadge, isAddress, relTime, shortAddr, sourceBadge } from "@/lib/format";
 import { Badge } from "@/components/badge";
@@ -55,7 +56,7 @@ export default async function Profile({ params }: Props) {
       <StaleBanner meta={c.meta} />
 
       <section aria-labelledby="activity" className="mt-12">
-        <h2 id="activity" className="text-xs uppercase tracking-wider text-muted">Activity</h2>
+        <h2 id="activity" className="text-[13px] font-medium text-muted">Activity</h2>
         <dl className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-4">
           {([["Txs, last 72 h", fmtInt(a.tx_count_72h), "ours"], ["Txs, last 24 h", fmtInt(a.tx_count_24h), "ours"],
              ["Trend vs previous 24 h", a.trend ? `${a.trend.direction} · ${a.trend.prev_24h} → ${a.trend.last_24h}` : "not enough window", "ours"],
@@ -63,7 +64,7 @@ export default async function Profile({ params }: Props) {
             <div key={k} className="border-l border-line pl-4">
               <dt className="text-xs text-muted">{k}</dt>
               <dd className="mt-1 font-mono text-xl text-text tabular">{v}</dd>
-              <dd className="mt-0.5 text-[10px] uppercase tracking-wider text-muted">{s}</dd>
+              <dd className="mt-0.5 text-[10px] font-medium text-muted">{s}</dd>
             </div>
           ))}
         </dl>
@@ -74,7 +75,7 @@ export default async function Profile({ params }: Props) {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="txs">
-          <h2 id="txs" className="text-xs uppercase tracking-wider text-muted">Latest incoming transactions</h2>
+          <h2 id="txs" className="text-[13px] font-medium text-muted">Latest incoming transactions</h2>
           {!txs.ok ? <p className="mt-4 font-mono text-xs text-danger">{txs.code}: {txs.message}</p>
             : txs.data.length === 0 ? <p className="mt-4 rounded-sm border border-dashed border-line px-4 py-6 text-sm text-muted">No incoming transactions in the indexed window.</p>
             : (<>
@@ -93,10 +94,10 @@ export default async function Profile({ params }: Props) {
         </section>
 
         <section aria-labelledby="passport">
-          <h2 id="passport" className="text-xs uppercase tracking-wider text-muted">Passport</h2>
-          <div className={`mt-4 rounded-md border p-5 ${idn.status === "claimed" ? "border-accent/40" : idn.status === "revoked" ? "border-danger/40" : "border-line"}`}>
+          <h2 id="passport" className="text-[13px] font-medium text-muted">Passport</h2>
+          <div className={`mt-4 rounded-[18px] border bg-surface p-5 ${idn.status === "claimed" ? "border-accent/40" : idn.status === "revoked" ? "border-danger/40" : "border-line"}`}>
             {idn.status === "claimed" ? (<>
-              <p className="display text-3xl text-accent">{idn.name}</p>
+              <div className="flex items-start justify-between gap-4"><p className="display text-3xl text-accent">{idn.name}</p><Seal name={idn.name ?? ""} verified={idn.ownership_verified} size={92} /></div>
               <p className="mt-2 text-sm text-muted">Held by <span className="font-mono text-text">{idn.owner ? shortAddr(idn.owner) : "—"}</span>{idn.ownership_verified ? " · owner() matched at claim" : " · self-declared"}</p>
               <p className="mt-1 text-sm text-muted">Claimed {date(idn.claimed_at)}{idn.attested ? " · attested" : ""}{idn.revocation_count ? ` · revoked ${idn.revocation_count}× before` : ""}</p>
             </>) : idn.status === "revoked" ? (<>
@@ -105,7 +106,7 @@ export default async function Profile({ params }: Props) {
             </>) : (<>
               <p className="display text-3xl text-text">No passport yet</p>
               <p className="mt-2 text-sm text-muted">If you deployed this contract, you can give it a verifiable name.</p>
-              <Link href={`/claim/${address}`} className="mt-4 inline-block rounded-sm bg-accent px-4 py-2 text-sm font-medium text-bg">Claim this contract</Link>
+              <Link href={`/claim/${address}`} className="btn-ink mt-4">Claim this contract</Link>
             </>)}
             <Link href={`/check/${address}`} className="mt-4 block text-xs text-muted underline-offset-4 hover:text-text hover:underline">Open the checker →</Link>
           </div>
@@ -113,7 +114,7 @@ export default async function Profile({ params }: Props) {
       </div>
 
       <section aria-labelledby="provenance" className="mt-12">
-        <h2 id="provenance" className="text-xs uppercase tracking-wider text-muted">Provenance</h2>
+        <h2 id="provenance" className="text-[13px] font-medium text-muted">Provenance</h2>
         <div className="mt-4">
           <Facts rows={[
             ["How we found it", pv.origin === "seed_explorer" ? "explorer address list" : pv.origin === "indexer" ? "deployment seen by our indexer" : "explorer list and our indexer"],

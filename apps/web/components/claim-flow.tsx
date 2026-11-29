@@ -5,6 +5,7 @@ import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, kec
 import { useAccount, useConnect, useDisconnect, usePublicClient, useSignTypedData, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
 import { WalletProvider, type ClaimNetwork } from "@/lib/wallet";
 import { addOrSwitchChain, chainParams, type Eip1193 } from "@/lib/qie-chain";
+import { ParticleReveal } from "@/components/fx/particle-reveal";
 import { OWNER_ABI, PASSPORT_ABI, claimErrorMessage, claimTypedData, previewBlocker, validateName } from "@/lib/claim";
 
 type Preview = { blocker: string | null; ownerVerified: boolean | null; ownerAddr: string | null; paused: boolean; loading: boolean; error: string | null };
@@ -50,7 +51,7 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
   };
   const addButton = (
     <button type="button" disabled={switching} onClick={addNetwork}
-            className="rounded-sm bg-accent px-4 py-2 text-sm font-medium text-bg disabled:opacity-50">{switching ? "Waiting for wallet…" : `Add ${params.chainName}`}</button>
+            className="btn-ink disabled:opacity-50">{switching ? "Waiting for wallet…" : `Add ${params.chainName}`}</button>
   );
   const pub = usePublicClient({ chainId: network.chainId });
   const { signTypedDataAsync } = useSignTypedData();
@@ -123,7 +124,7 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
         <Step n={4} label="Done" state={done ? "done" : "todo"} />
       </ol>
 
-      <div className="mt-6 rounded-md border border-line bg-surface p-5 sm:p-6">
+      <div className="mt-6 rounded-[18px] border border-line bg-surface p-5 sm:p-6"><ParticleReveal active={isConnected && !wrongChain}>
         {!isConnected ? (
           <div>
             {walletChain !== null && walletChain !== network.chainId && (
@@ -138,7 +139,7 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
               {connectors.length === 0 && <p className="text-sm text-warn">No browser wallet detected. Install MetaMask or OKX Wallet, then reload.</p>}
               {connectors.map((c) => (
                 <button key={c.uid} type="button" disabled={connecting} onClick={() => connect({ connector: c, chainId: network.chainId })}
-                        className="rounded-sm bg-accent px-4 py-2 text-sm font-medium text-bg disabled:opacity-50">
+                        className="btn-ink disabled:opacity-50">
                   {connecting ? "Connecting…" : `Connect ${c.name}`}
                 </button>
               ))}
@@ -191,13 +192,13 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
             {failure && <p role="alert" className="rounded-sm border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger">{failure}</p>}
             {reverted && <p role="alert" className="text-sm text-danger">The transaction was mined but reverted. Nothing was claimed.</p>}
             <button type="submit" disabled={!canSubmit}
-                    className="self-start rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-bg disabled:cursor-not-allowed disabled:opacity-40">
+                    className="self-start btn-ink disabled:cursor-not-allowed disabled:opacity-40">
               {phase === "signing" ? "Sign in your wallet…" : phase === "sending" ? "Confirm the transaction…" : phase === "confirming" ? "Waiting for the block…" : "Sign and claim"}
             </button>
             <p className="text-xs text-muted">You sign a typed message (nonce + 30-minute deadline), then send one transaction from the same wallet. Gas is paid in QIE.</p>
           </form>
         )}
-      </div>
+      </ParticleReveal></div>
     </div>
   );
 }

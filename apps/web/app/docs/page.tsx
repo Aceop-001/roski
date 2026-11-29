@@ -59,7 +59,7 @@ export default async function Docs() {
       </nav>
       <article className="min-w-0 space-y-20">
         <header>
-          <p className="text-xs uppercase tracking-wider text-muted">Documentation</p>
+          <p className="text-[13px] font-medium text-muted">Documentation</p>
           <h1 className="display mt-2 text-[clamp(40px,6vw,80px)]">Build on Roski.</h1>
           <p className="mt-4 max-w-2xl text-muted">A read API over QIE contracts and their passports, a TypeScript SDK, a CLI and an SVG badge. Every response says which block it reflects.</p>
           <p className="mt-3 font-mono text-xs text-muted">Base URL used by this page: <span className="text-text">{API_URL}</span></p>

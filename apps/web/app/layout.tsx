@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "@fontsource/instrument-serif/400.css";
 import "@fontsource-variable/inter-tight/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
@@ -24,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Nav />
-        <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">{children}</main>
+        <main id="main" className="frame mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">{children}</main>
       </body>
     </html>
   );
