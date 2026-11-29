@@ -29,7 +29,7 @@ export function Terminal({ command, output }: { command: string; output: string[
         {[0, 1, 2].map((d) => <span key={d} className="h-2.5 w-2.5 rounded-full bg-white/15" />)}
         <span className="ml-3 text-xs text-white/50">zsh — roski</span>
       </div>
-      <pre tabIndex={0} aria-label={`Terminal: ${command}`} className="overflow-x-auto p-4 whitespace-pre">
+      <pre tabIndex={0} aria-label={`Terminal: ${command}`} className="overflow-x-auto p-4 whitespace-pre-wrap break-words">
         <span className="text-[#f0b9b5]">$ </span>{command.slice(0, typed)}{typed < command.length && <span className="animate-pulse">▍</span>}
         {"\n"}{output.slice(0, lines).join("\n")}
       </pre>
