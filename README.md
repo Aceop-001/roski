@@ -152,3 +152,11 @@ separate env files (`.env.testnet.example`, `.env.example`) and separate databas
 Block explorer, internal transactions, wallet graphs, token pages, DeFi analytics, NFT marketplace, DAO tooling,
 notifications, mobile app, GraphQL, websockets, admin CMS, paid tiers. Every deviation from the build spec and its
 reason is recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## Contributors
+
+- [@Aceop-001](https://github.com/Aceop-001) — owner
+- [@Nyxiflare](https://github.com/Nyxiflare) — contributor (frontend and backend)
+
+Pushes to `main` deploy automatically: the website to Vercel, the API to Railway (Railway only for changes under
+`services/core/`, `packages/shared/` or the root package files). Run `npm run typecheck` and `npm test` before pushing.
