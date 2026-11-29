@@ -32,6 +32,11 @@
   --grain-blend: screen; --grain-opacity: .04;
   --ribbon-opacity: 1;
   --card-hi: inset 0 1px 0 rgb(255 255 255 / .05);
+  --glint: #ffd9cf;                       /* hot core of a travelling glint */
+  --glass-bg: rgb(16 9 9 / .78);          /* worst case over the brightest strand: text 7.9:1, --text-2 5.4:1 */
+  --glass-line: rgb(255 255 255 / .10);
+  --glass-blur: 22px;
+  --text-2: #c9c1bd;                      /* secondary text on glass */
   color-scheme: dark;
 }
 
@@ -60,6 +65,11 @@
   --grain-blend: multiply; --grain-opacity: .035;
   --ribbon-opacity: .45;
   --card-hi: 0 1px 2px rgb(20 10 8 / .04);
+  --glint: #ffffff;
+  --glass-bg: rgb(255 255 255 / .80);
+  --glass-line: rgb(20 10 8 / .12);
+  --glass-blur: 22px;
+  --text-2: #4f4643;
   color-scheme: light;
 }
 
@@ -67,7 +77,7 @@
 :root {
   --step--1: 13px;  --step-0: 15px;  --step-1: 17px;  --step-2: 22px;  --step-3: 28px;
   --step-4: clamp(34px, 4.4vw, 52px);              /* H2 */
-  --step-5: clamp(40px, 5vw, 68px);                 /* H1 */
+  --step-5: clamp(40px, 4.3vw, 62px);               /* H1: three lines at 1440 in the hero's left column */
   --space-section: clamp(80px, 11vw, 140px);
   --r-chip: 999px; --r-panel: 14px; --r-card: 20px; --r-xl: 28px;
   --shadow-cta: 0 18px 50px -18px rgb(var(--stamp-rgb) / .55);
@@ -137,7 +147,17 @@ body::after {
   display: inline-flex; align-items: center; gap: .5rem; border-radius: var(--r-chip); border: 1px solid var(--line-strong);
   background: var(--surface-a); padding: .3rem .8rem; font-size: var(--step--1); color: var(--text);
 }
-.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+/* The dot marks a real state only (the API answered), never decoration. */
+.eyebrow[data-live]::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+
+/* Glass: one surface only, the hero system map (the reference's frosted canvas card). Measured on
+   frames f1-23: the strands behind the card are blurred and tinted, not hidden. The tint is dense
+   enough that body text stays above AA over the brightest strand (docs/design/reference-analysis.md). */
+.glass {
+  background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: var(--r-card);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
+}
 .rule { height: 1px; background: var(--line); border: 0; }
 
 /* ---------- Buttons ---------- */
@@ -175,16 +195,74 @@ body::after {
 @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
 .twinkle { animation: twinkle 4.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.7s); }
 
-/* ---------- Reveal on scroll (transform + opacity only) ---------- */
-/* Pure CSS, scroll-driven where supported; elsewhere content is simply visible. Never hides text without JS. */
+/* Glints: short bright dashes travelling along the strands. Measured on f1-4: strands drift
+   0.3-0.5 css px/frame, glints run 2.5-2.8 css px/frame (~160 px/s) out of the knot, up and right.
+   A ~2,000 px strand at that speed is a 11-15 s traverse; each glint fades in over the first 12 %
+   and out over the last 12 % of its run. */
+.glint {
+  fill: none; stroke: var(--glint); stroke-linecap: round; stroke-dasharray: 22 978; stroke-dashoffset: 1000;
+  animation: glint-run var(--d, 13s) linear infinite, glint-fade var(--d, 13s) linear infinite; animation-delay: var(--o, 0s);
+}
+@keyframes glint-run { to { stroke-dashoffset: 0; } }
+@keyframes glint-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+/* Scroll pulls a second set of glints back down the strands toward the knot. */
+.glint-scroll { fill: none; stroke: var(--glint); stroke-linecap: round; stroke-dasharray: 16 984; stroke-dashoffset: var(--s, 0); opacity: .8; }
+.ribbons-par { position: absolute; inset: 0; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes glint-down { from { stroke-dashoffset: var(--s, 0); } to { stroke-dashoffset: calc(var(--s, 0) + 3000); } }
+    .glint-scroll { animation: glint-down linear both; animation-timeline: scroll(root); }
+    /* Strands move with the page at a fraction of scroll speed, so sections slide over a field that also moves. */
+    @keyframes ribbons-par { to { transform: translate3d(0, -12vh, 0); } }
+    .ribbons-par { animation: ribbons-par linear both; animation-timeline: scroll(root); will-change: transform; }
+  }
+}
+
+/* ---------- Reveal on scroll: blur to sharp, sliding down into place ---------- */
+/* Reference: headings clear blur 8px -> 0 and settle over ~36 frames (0.6 s); the right-hand lede
+   lags ~6 frames. Pure CSS, scroll-driven where supported; elsewhere content is simply visible.
+   Never hides text without CSS support. filter: blur is kept small (8px) and only on text blocks. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes reveal { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+    @keyframes reveal { from { opacity: 0; transform: translate3d(0, -12px, 0); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
     .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     .reveal-2 { animation-range: entry 8% entry 63%; }
     .reveal-3 { animation-range: entry 16% entry 71%; }
   }
 }
+
+/* ---------- Counters (components/fx/count-up.tsx) ---------- */
+/* Reference f514-566: cubic ease-out over ~43 frames (0.72 s), next column ~9 frames (150 ms) later.
+   On landing the figure pops: a short scale and an accent flash that settles back to ink. */
+@keyframes count-pop { 0% { transform: scale(1); } 35% { transform: scale(1.06); color: var(--accent); } 100% { transform: scale(1); } }
+/* no fill mode: once it ends the digits return to the inherited colour, so hover still works */
+.count-pop { display: inline-block; transform-origin: left bottom; animation: count-pop 420ms var(--ease-out); }
+
+/* ---------- Hero system map (components/fx/hero-flow.tsx) ---------- */
+.flow-wrap { container-type: inline-size; }
+.flow-stage { position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; aspect-ratio: 760 / 300; }
+.plane-tall { display: none; }
+/* Under 520px the wide plan's nodes would be ~23px tall; switch to the tall plan of the same graph. */
+@container (max-width: 519px) {
+  .flow-stage { aspect-ratio: 340 / 520; }
+  .plane-wide { display: none; }
+  .plane-tall { display: block; }
+  .plane-tall .flow-label { font-size: clamp(11px, 3.6cqw, 13px); }
+  .plane-tall .flow-sub { font-size: clamp(9.5px, 3cqw, 11px); }
+}
+.flow-stage[data-dragging] { cursor: grabbing; }
+/* Laid out in % of a 760x300 plan and sized in container units, so the map fits on first paint with no script. */
+.flow-plane { position: absolute; inset: 0; will-change: transform; }
+.flow-label { font-size: clamp(9.5px, 1.71cqw, 14px); }
+.flow-sub { font-size: clamp(8px, 1.45cqw, 12px); }
+.flow-node {
+  position: absolute; display: grid; place-content: center; gap: .15em; padding: 0 4px; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--glass-line); background: rgb(var(--ink-rgb) / .05); color: var(--text); text-align: center;
+  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+.flow-node[data-tone="accent"] { border-color: var(--accent); }
+.flow-node:hover, .flow-node:focus-visible, .flow-node[aria-pressed="true"] { transform: scale(1.06); border-color: var(--accent); background: rgb(var(--stamp-rgb) / .12); }
+.flow-node:active { transform: scale(1.03); }
 
 /* Accent interlude: a tile that grows into a full-width accent panel, then gives the page back. */
 .interlude { position: relative; }
