@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { isAddress, shortAddr } from "@/lib/format";
+import { EXPLORER_URL, explorerAddress, isAddress, shortAddr } from "@/lib/format";
 import { SAFETY_NOTE, verdictOf } from "@/lib/verdict";
-import { Badge } from "@/components/badge";
+import { Badge, LinkBadge } from "@/components/badge";
 import { CopyButton } from "@/components/copy";
 import { Facts } from "@/components/facts";
 import { ErrorState } from "@/components/state";
@@ -59,6 +59,7 @@ export default async function Check({ params }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <Badge label={v.kind === "found" ? "found" : v.kind} tone={v.tone} />
           {d.owner_verified && v.kind === "found" && <Badge label="owner-verified" tone="accent" />}
+          {inRegistry.ok && inRegistry.data.is_verified && <LinkBadge label="source published" tone="ok" href={explorerAddress(address, EXPLORER_URL)} />}
           {r.meta.source === "cache" && <Badge label="cached answer" tone="warn" title="The chain did not answer in 5 s; this is the last synced copy" />}
         </div>
         <h1 className={`display mt-4 text-[clamp(40px,6vw,80px)] ${TONE_TEXT[v.tone]}`}>{v.title}</h1>
