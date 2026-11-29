@@ -433,3 +433,19 @@ its own copy; two fuzz tests compare the two on arbitrary and near-alphabet byte
 The route lives at `/api/v1/check/:address` in the standard envelope (`data` holds exactly the prompt's fields);
 each warning also carries the other name's `address`, which the required wording prints. Warnings are computed only for
 a live (claimed, unrevoked) name, against live names held by other addresses.
+
+## D-026 — Mainnet deploy details (2026-11-29)
+
+1. **QIE ID resolver = `0x76ec8ed377cc0d36d1b48027ac7892ec6799171e`** (the reverse resolver), not the resolver proxy
+   `0x26cc…7223`. Probed read-only before deploying (constructor values are immutable): the proxy reverts on
+   `resolve(address)`; the reverse resolver answers `resolve(address) → string` with real names (`kenz.qie`,
+   `lavr.qie`, `julfi.qie` for addresses taken from its own event logs) — exactly the shape `RoskiGate._hasText`
+   reads. Its source is not verified on the explorer, so the interface is established by behaviour, not by ABI.
+2. **RoskiGate constructor is `(passport, validators, qieIdResolver, qusdc, proThreshold)`** — the tested contract,
+   unchanged. The push prompt wrote `RoskiGate(passport, validators, qusdc, qieIdResolver, reverseResolver)`; the
+   contract has no separate reverse-resolver argument and was not modified at deploy time.
+3. **Broadcast through `rpc1mainnet.qie.digital`**: the `mainnet.qie.digital/api/eth-rpc` gateway answers forge's
+   block-pinned account read with `"Query parameter 'block' is invalid"` (the known historical-state limitation).
+4. **Source verification through the explorer API directly**: `forge verify-contract` first downloads the solc
+   release list from `binaries.soliditylang.org`, which this sandbox's network blocks; the standard-JSON input from
+   forge build-info was posted with `curl` instead. All three passed on the first attempt.

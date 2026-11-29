@@ -12,9 +12,9 @@ as abandoned in `docs/DEPLOYMENTS.md`, fix, redeploy. Nothing can be edited in p
 
 | Contract | Address | Deploy tx | Block | Verified |
 |---|---|---|---:|---|
-| BuildPassport | | | | |
-| ValidatorNames | | | | |
-| RoskiGate | | | | |
+| BuildPassport | `0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7` | `0xb778e67c…3242` | 12248320 | Pass - Verified |
+| ValidatorNames | `0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6` | `0xea20a583…c1e8` | 12248329 | Pass - Verified |
+| RoskiGate | `0xb3022B4736BD2AEC04F4662eB7661886C4B6F650` | `0x73c288ec…f499` | 12248336 | Pass - Verified |
 
 ## External dependencies (probed read-only 2026-11-29)
 
@@ -26,7 +26,7 @@ as abandoned in `docs/DEPLOYMENTS.md`, fix, redeploy. Nothing can be edited in p
 
 ## Steps
 
-Shell prelude for every step: `set -a; . ./.env; set +a; R=https://mainnet.qie.digital/api/eth-rpc; cd packages/contracts`
+Shell prelude for every step: `set -a; . ./.env; set +a; R=https://rpc1mainnet.qie.digital; cd packages/contracts` (the `/api/eth-rpc` gateway rejects forge's block-pinned reads, D-026)
 
 | # | Step | Command | Rollback |
 |---|---|---|---|

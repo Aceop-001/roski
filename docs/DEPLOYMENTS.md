@@ -9,7 +9,32 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 | 3. Testnet verification + acceptance | on-chain acceptance checks **pass** on both deployments; explorer source verification **pending** — the explorer has not indexed either creation tx (D-007) |
 | ValidatorNames (v3 P4) | local **done** · testnet **deployed** (below) · mainnet not started |
 | RoskiGate (v3 P6) | local **done** · testnet **deployed** (below) · mainnet not started |
-| 4. QIE mainnet | not started — requires explicit owner approval; `Deploy.s.sol` refuses chain 1990 without `ROSKI_MAINNET_APPROVED=true` (D-006) |
+| 4. QIE mainnet | **deployed + source verified** 2026-11-29 (BuildPassport, ValidatorNames, RoskiGate) — below |
+
+## QIE MAINNET (chain 1990) — 2026-11-29 — owner-directed (mainnet push prompt), deployer funded by the owner
+
+Deployer `0x656dCd8563Eea4AdD1A60939f666D5e3725B9178` (throwaway key, git-ignored `.env`), funded with 0.3 QIE by the owner
+(tx [`0xe635c2a3…3eca`](https://mainnet.qie.digital/tx/0xe635c2a392fd3def6ee8fa52e385fd94d71d2e21f48002627fe4ed17e5f63eca), block 12,248,262).
+Broadcast via `https://rpc1mainnet.qie.digital` (the `/api/eth-rpc` gateway rejects block-pinned state reads, D-026).
+`ROSKI_MAINNET_APPROVED=true` set inline per command. Dry run first: 3,810,896 gas estimated, 0.0076 QIE.
+
+| Contract | Address | Deploy tx | Block | Status | gasUsed | Source |
+|---|---|---|---:|---|---:|---|
+| `BuildPassport` | [`0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7`](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7) | [`0xb778e67cf9b5209d4c3bc1d2a248c62fbdacac35d7d9487f2e4b599077003242`](https://mainnet.qie.digital/tx/0xb778e67cf9b5209d4c3bc1d2a248c62fbdacac35d7d9487f2e4b599077003242) | 12248320 | 0x1 | 2,930,581 | **Pass - Verified** |
+| `ValidatorNames` | [`0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6`](https://mainnet.qie.digital/address/0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6) | [`0xea20a583cad55715477187435ed075d0c9245caa07e0c0f69043a6947216c1e8`](https://mainnet.qie.digital/tx/0xea20a583cad55715477187435ed075d0c9245caa07e0c0f69043a6947216c1e8) | 12248329 | 0x1 | 1,087,561 | **Pass - Verified** |
+| `RoskiGate` | [`0xb3022B4736BD2AEC04F4662eB7661886C4B6F650`](https://mainnet.qie.digital/address/0xb3022B4736BD2AEC04F4662eB7661886C4B6F650) | [`0x73c288ecf95e537e2219563e71b32c6d946ac48ff4814673214dcb846cc1f499`](https://mainnet.qie.digital/tx/0x73c288ecf95e537e2219563e71b32c6d946ac48ff4814673214dcb846cc1f499) | 12248336 | 0x1 | 435,644 | **Pass - Verified** |
+
+RoskiGate constructor (read back with `cast call`): `passport` = BuildPassport above, `validators` = ValidatorNames
+above, `qieIdResolver` = `0x76ec8ed377cC0d36D1B48027ac7892Ec6799171E` (QIE ID reverse resolver, D-026), `qusdc` =
+`0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5` (QUSDC, 6 decimals), `proThreshold` = 25,000,000.
+
+Checks: runtime bytecode of all three identical to the build artifacts after masking immutables (12,662 / 4,725 /
+1,756 B) · `supportsInterface(0xb45a3c0e)` true · `totalClaims` 0 · `describe(0x08e7…b1c0)` (holds `kenz.qie`) →
+`hasQieId = true` from the live resolver. Verification: standard-JSON input via the explorer's
+`verifysourcecode` API (GUIDs `…6b0b9592`, `…6b0b95ab`, `…6b0b95b8`), first attempt each; `getsourcecode` returns
+11,348 / 3,735 / 4,664 chars of source. Deployer balance after: 0.2955 QIE.
+
+**Roles:** OWNER HANDOVER PENDING — see P2.
 
 ## RoskiGate (v3 P6) — QIE TESTNET — 2026-11-28
 

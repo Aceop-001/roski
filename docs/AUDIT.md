@@ -353,3 +353,28 @@ Acceptance:
 - axe: 0 critical / 0 serious on the warned page and on a page with no warnings, at 390 and 1440 px; 0 px overflow.
   The no-warning page renders no block and no "no issues" text.
 Cut or deviation: D-025 (one warning per pair, short-name guard, precise digit_swap).
+
+## Mainnet push P1 — Mainnet deploy + verify — 2026-11-29T03:05Z
+Commit: `p1: mainnet deploy + verify`
+Changed: `docs/{DEPLOYMENTS,MAINNET_RUNBOOK,DECISIONS (D-026),AUDIT}.md`, `.env.example` (`ROSKI_GATE_ADDRESS=`),
+`packages/contracts/broadcast/*/1990/` (no key material: grep for the deployer key over `broadcast/` → no match).
+Code: none. `git diff 0dc607e -- packages/contracts/src/BuildPassport.sol` → empty.
+Acceptance:
+```
+dry run (rpc1mainnet): Estimated total gas used for script: 3810896 · Estimated amount required: 0.007621792003810896 ETH
+BuildPassport  0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7  tx 0xb778e67cf9b5209d4c3bc1d2a248c62fbdacac35d7d9487f2e4b599077003242  status 0x1 block 12248320 gasUsed 2930581
+ValidatorNames 0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6  tx 0xea20a583cad55715477187435ed075d0c9245caa07e0c0f69043a6947216c1e8  status 0x1 block 12248329 gasUsed 1087561
+RoskiGate      0xb3022B4736BD2AEC04F4662eB7661886C4B6F650  tx 0x73c288ecf95e537e2219563e71b32c6d946ac48ff4814673214dcb846cc1f499  status 0x1 block 12248336 gasUsed 435644
+BuildPassport: runtime 12662 B on chain; identical to artifact after masking 7 immutable refs: True
+ValidatorNames: runtime 4725 B on chain; identical to artifact after masking 7 immutable refs: True
+RoskiGate: runtime 1756 B on chain; identical to artifact after masking 14 immutable refs: True
+checkverifystatus 3c70e3ae…6b0b9592 → {"message":"OK","result":"Pass - Verified","status":"1"}
+checkverifystatus 2035dce4…6b0b95ab → {"message":"OK","result":"Pass - Verified","status":"1"}
+checkverifystatus b3022b47…6b0b95b8 → {"message":"OK","result":"Pass - Verified","status":"1"}
+getsourcecode: BuildPassport 11348 chars · ValidatorNames 3735 · RoskiGate 4664 (compiler v0.8.24+commit.e11b9ed9, shanghai)
+BuildPassport.supportsInterface(0xb45a3c0e) = true · totalClaims() = 0
+RoskiGate.describe(0x08e79d7d1ff50954aefbf49e8af581206a5bb1c0) = false false true 0   (address holds kenz.qie)
+```
+Deferred to the first claim (P4): `locked(id)`, transfer → `Soulbound`, `nameOf`/`resolve` round-trip — they need a
+minted id.
+Cut or deviation: D-026 (reverse resolver address, constructor order as built, rpc1mainnet, verification via curl).
