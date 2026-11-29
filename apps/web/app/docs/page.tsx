@@ -5,18 +5,33 @@ import { api, API_URL } from "@/lib/api";
 import { endpointsOf } from "@/lib/openapi";
 import { Code } from "@/components/code";
 import { SAFETY_NOTE } from "@/lib/verdict";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Docs", description: "Roski API v1, TypeScript SDK, CLI and recipes — generated from the live OpenAPI document." };
 export const dynamic = "force-dynamic";
 
-const SECTIONS = [["quickstart", "Quickstart"], ["api", "API v1"], ["errors", "Errors"], ["sdk", "SDK"], ["cli", "CLI"], ["recipes", "Recipes"], ["contract", "Contract"], ["gate", "On-chain gate"]] as const;
+const SECTIONS = [["quickstart", "Quickstart"], ["api", "API v1"], ["errors", "Errors"], ["sdk", "SDK"], ["cli", "CLI"], ["public-api", "Public API"], ["recipes", "Recipes"], ["contract", "Contract"], ["gate", "On-chain gate"]] as const;
+// Real mainnet addresses, so every example URL on this page answers when pasted into a browser.
+const DEMO = "0x96466aff3fd5602cea0563bec105e049a56feae0";        // roski-demo: owner-verified Roski demo passport
+const PASSPORT = "0x3c70e3ae2fc985bd41d47249a4668c8bc612b8c7";    // BuildPassport
+const PUBLIC_ROUTES = [
+  ["GET /stats", "/stats", "Indexer + registry figures"],
+  ["GET /health", "/health", "200 when the indexer is ≤ 500 blocks behind, else 503 (no envelope)"],
+  ["GET /contracts", "/contracts?sort=activity&limit=5", "List, search, filter (keyset cursor)"],
+  ["GET /contracts/{address}", `/contracts/${PASSPORT}`, "One contract's profile"],
+  ["GET /contracts/{address}/transactions", `/contracts/${PASSPORT}/transactions?limit=5`, "Incoming transactions in the indexed window"],
+  ["GET /resolve/{address}", `/resolve/${DEMO}`, "Passport, read live from chain; claimed:false + 200 when absent"],
+  ["GET /check/{address}", `/check/${DEMO}`, "Verdict + look-alike name warnings"],
+  ["GET /badge/{address}.svg", `/badge/${DEMO}.svg`, "SVG badge"],
+  ["GET /openapi.json", "/openapi.json", "This API, as OpenAPI 3.1"],
+] as const;
 const GATE_SNIPPET = `interface IRoskiGate {
     function TIER_PRO() external view returns (uint8);
     function isEligible(address who, uint8 tier) external view returns (bool);
 }
 
 contract MyApp {
-    IRoskiGate constant GATE = IRoskiGate(0x8414CB8445BBc122Becaff78a1DbF1314a21F416); // QIE testnet
+    IRoskiGate constant GATE = IRoskiGate(0xb3022B4736BD2AEC04F4662eB7661886C4B6F650); // QIE mainnet
     function join() external {
         require(GATE.isEligible(msg.sender, GATE.TIER_PRO()), "needs a Roski name");
     }
@@ -53,7 +68,7 @@ export default async function Docs() {
         <section aria-labelledby="quickstart" className="space-y-5">
           <H2 id="quickstart">Quickstart</H2>
           <p className="max-w-2xl text-sm leading-6 text-muted">Ask whether a contract has a passport. Unclaimed contracts answer <span className="font-mono">claimed: false</span> with HTTP 200 — never a 404 — so you can call this for any address.</p>
-          <Code label="curl" code={`curl -s ${API_URL}/resolve/0x<contract-address>`} />
+          <Code label="curl" code={`curl -s ${API_URL}/resolve/${DEMO}`} />
           <Code label="Response (envelope)" code={`{
   "data": { "address": "0x…", "claimed": true, "revoked": false, "owner": "0x…", "name": "my-app",
             "name_hash": "0x…", "attested": false, "owner_verified": true, "claimed_at": 1795844664, "token_id": "…" },
@@ -143,11 +158,24 @@ npx roski list --verified --limit 10`} />
           </dl>
         </section>
 
+        <section aria-labelledby="public-api" className="space-y-5">
+          <H2 id="public-api">Public API</H2>
+          <p className="max-w-2xl text-sm leading-6 text-muted">The read-only endpoints this site itself uses. They are served by the Roski API at <span className="font-mono text-text">{API_URL}</span>, not under this site&apos;s domain. Rate limit: 60 requests/min per IP, burst 20. Every example below is a real mainnet address.</p>
+          <ol className="divide-y divide-line border-y border-line">
+            {PUBLIC_ROUTES.map(([route, path, what]) => (
+              <li key={route} className="grid gap-2 py-4 md:grid-cols-[16rem_1fr]">
+                <div><p className="font-mono text-sm text-text">{route}</p><p className="mt-1 text-xs text-muted">{what}</p></div>
+                <div className="min-w-0"><Code label="curl" code={`curl -s "${API_URL}${path}"`} /></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section aria-labelledby="recipes" className="space-y-8">
           <H2 id="recipes">Recipes</H2>
           <div className="space-y-3">
             <h3 className="text-lg text-text">Show a badge in your README</h3>
-            <Code label="markdown" code={`[![Roski passport](${API_URL}/badge/0x<your-contract>.svg)](https://roski.xyz/check/0x<your-contract>)`} />
+            <Code label="markdown" code={`[![Roski passport](${API_URL}/badge/${DEMO}.svg)](${SITE_URL}/check/${DEMO})`} />
             <p className="text-sm text-muted">Three states: <span className="text-accent">claimed · name</span>, <span className="text-danger">revoked</span>, unclaimed. Cached 60 s in browsers, 300 s at the CDN.</p>
           </div>
           <div className="space-y-3">
@@ -171,8 +199,8 @@ else if (!p.owner_verified) warn("passport is self-declared");`} />
           <H2 id="contract">Contract</H2>
           <p className="max-w-2xl text-sm leading-6 text-muted"><span className="font-mono">BuildPassport</span> is a soulbound ERC-721 (ERC-5192 <span className="font-mono">locked</span> = true for every token). The token id is <span className="font-mono">uint256(uint160(contract))</span>. Revoking burns the token and frees the name; only the last holder can re-claim, which re-mints the same id.</p>
           <dl className="divide-y divide-line border-y border-line text-sm">
-            {([["QIE testnet (1983)", "0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598", "https://testnet.qie.digital/address/0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598"],
-               ["QIE mainnet (1990)", "not deployed yet", null]] as const).map(([k, v, href]) => (
+            {([["QIE mainnet (1990)", "0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7", "https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7"],
+               ["QIE testnet (1983)", "0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598", "https://testnet.qie.digital/address/0xdF5C43c7667a76EbEDAE202d2cA7C494f385b598"]] as const).map(([k, v, href]) => (
               <div key={k} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[12rem_1fr]"><dt className="text-muted">{k}</dt>
                 <dd className="break-all font-mono text-text">{href ? <a className="hover:text-accent" href={href} target="_blank" rel="noreferrer noopener">{v} ↗</a> : v}</dd></div>
             ))}
@@ -193,14 +221,13 @@ else if (!p.owner_verified) warn("passport is self-declared");`} />
             ))}
           </dl>
           <dl className="divide-y divide-line border-y border-line text-sm">
-            {([["RoskiGate · testnet", "0x8414CB8445BBc122Becaff78a1DbF1314a21F416", "https://testnet.qie.digital/address/0x8414CB8445BBc122Becaff78a1DbF1314a21F416"],
-               ["ValidatorNames · testnet", "0x520d57519B8743B6741e9781a25d6ec2cf889C91", "https://testnet.qie.digital/address/0x520d57519B8743B6741e9781a25d6ec2cf889C91"],
-               ["QIE mainnet (1990)", "not deployed yet", null]] as const).map(([k, v, href]) => (
+            {([["RoskiGate · mainnet", "0xb3022B4736BD2AEC04F4662eB7661886C4B6F650", "https://mainnet.qie.digital/address/0xb3022B4736BD2AEC04F4662eB7661886C4B6F650"],
+               ["ValidatorNames · mainnet", "0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6", "https://mainnet.qie.digital/address/0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6"]] as const).map(([k, v, href]) => (
               <div key={k} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[12rem_1fr]"><dt className="text-muted">{k}</dt>
                 <dd className="break-all font-mono text-text">{href ? <a className="hover:text-accent" href={href} target="_blank" rel="noreferrer noopener">{v} ↗</a> : v}</dd></div>
             ))}
           </dl>
-          <p className="max-w-2xl text-sm leading-6 text-muted">On testnet the QUSDC and QIE ID criteria are <strong className="text-text">skipped</strong> (deployed with <span className="font-mono">address(0)</span>: no testnet QUSDC or QIE ID resolver is known), so tiers 2 and 3 reduce to “named” there. An externally owned account that holds a passport is not itself named; the name belongs to the contract.</p>
+          <p className="max-w-2xl text-sm leading-6 text-muted">On mainnet the gate reads QUSDC <span className="font-mono">0x3F43…5DA5</span> (6 decimals; 25 QUSDC = 25,000,000 units) and the QIE ID reverse resolver <span className="font-mono">0x76ec…171e</span>. All three contracts are source-verified on the QIE explorer. An externally owned account that holds a passport is not itself named; the name belongs to the contract.</p>
         </section>
       </article>
     </div>
