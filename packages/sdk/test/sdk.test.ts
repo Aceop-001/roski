@@ -58,7 +58,7 @@ describe("@roski/sdk (§12)", () => {
       tx_count_explorer: 9, last_active_block: 5, last_active_at: 6, origin: "both" };
     const f = fakeFetch(() => ({ status: 200, body: { data: [item], meta: { ...meta, cursor: "c2" }, error: null } }));
     const r = await listContracts({ verified: true, limit: 10, sort: "name", q: "al" }, { fetch: f });
-    expect(r).toEqual({ items: [item], cursor: "c2" });
+    expect(r).toEqual({ items: [{ ...item, tier: null, tier_source: null }], cursor: "c2" });   // older API: directory fields default to null
     expect(f.urls[0]).toBe("https://roski-core-production.up.railway.app/api/v1/contracts?q=al&verified=1&sort=name&limit=10");
   });
 

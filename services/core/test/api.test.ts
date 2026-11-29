@@ -101,7 +101,8 @@ describe("GET /api/v1/contracts", () => {
     const r = body(await get("/api/v1/contracts?limit=10"));
     expect(r.data.map((x: any) => x.address)).toEqual([A, B, C, D]);   // activity desc, then address
     expect(r.data[0]).toEqual({ address: A, name: "Alpha", is_verified: true, identity_status: "unclaimed", ownership_verified: false,
-      tx_count_indexed: 11, tx_count_explorer: 500, last_active_block: 990, last_active_at: ts(990), origin: "seed_explorer" });
+      tx_count_indexed: 11, tx_count_explorer: 500, last_active_block: 990, last_active_at: ts(990), origin: "seed_explorer",
+      tier: null, tier_source: "derived" });   // directory fields are additive (D-030)
     expect(r.data[1]).toMatchObject({ address: B, name: "bravo", identity_status: "claimed", ownership_verified: true });
     expect(r.data[2]).toMatchObject({ address: C, name: "Gamma", identity_status: "revoked", ownership_verified: false });
     expect(r.meta.cursor).toBeNull();
@@ -260,14 +261,14 @@ describe("GET /api/v1/stats, /health, /openapi.json", () => {
     expect(r.statusCode).toBe(503); expect(body(r).error).toMatchObject({ code: "indexer_unavailable", retryable: true });
   });
 
-  it("openapi.json lists all 9 routes, generated from the Zod schemas", async () => {
+  it("openapi.json lists all 11 routes, generated from the Zod schemas", async () => {
     const r = await get("/api/v1/openapi.json");
     expect(r.statusCode).toBe(200);
     const doc = body(r);
     expect(doc.openapi).toMatch(/^3\./);
     expect(Object.keys(doc.paths).sort()).toEqual([
       "/api/v1/badge/{address}.svg", "/api/v1/check/{address}", "/api/v1/contracts", "/api/v1/contracts/{address}", "/api/v1/contracts/{address}/transactions",
-      "/api/v1/health", "/api/v1/openapi.json", "/api/v1/resolve/{address}", "/api/v1/stats"]);
+      "/api/v1/directory", "/api/v1/health", "/api/v1/openapi.json", "/api/v1/resolve/{address}", "/api/v1/stats", "/api/v1/summary"]);
     expect(doc.components.schemas.Resolve.properties.claimed.type).toBe("boolean");
     expect(r.headers["cache-control"]).toBe("public, max-age=3600");
   });

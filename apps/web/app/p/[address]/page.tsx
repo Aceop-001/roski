@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Seal } from "@/components/fx/seal";
 import { api } from "@/lib/api";
-import { EXPLORER_URL, explorerAddress, explorerTx, fmtInt, fmtQie, identityBadge, isAddress, relTime, shortAddr, sourceBadge } from "@/lib/format";
+import { EXPLORER_URL, directoryName, explorerAddress, explorerTx, fmtInt, fmtQie, identityBadge, isAddress, relTime, shortAddr, sourceBadge } from "@/lib/format";
+import { TierChip } from "@/components/tier-chip";
 import { Badge } from "@/components/badge";
 import { CopyButton } from "@/components/copy";
 import { Facts } from "@/components/facts";
@@ -45,9 +46,20 @@ export default async function Profile({ params }: Props) {
     <article className="pt-10 sm:pt-14">
       <header>
         <div className="flex flex-wrap gap-1.5">
+          <TierChip tier={d.tier} source={d.tier_source} />
           <Badge {...id} />{idn.ownership_verified && <Badge label="owner-verified" tone="accent" />}<Badge {...src} />
         </div>
-        <h1 className="display mt-4 break-words text-[clamp(40px,6vw,80px)]">{d.name ?? <span className="text-muted">Unnamed contract</span>}</h1>
+        <h1 className={`display mt-4 break-words text-[clamp(40px,6vw,80px)] ${d.tier === null || d.tier === 0 ? "text-muted" : ""}`}>
+          {directoryName(d.directory.name ?? d.name, d.tier_source) ?? <span className="text-muted">Unnamed contract</span>}
+        </h1>
+        <p className="mt-3 text-sm text-muted" data-testid="name-source">
+          {d.tier_source === "passport" ? <>Name claimed {idn.ownership_verified ? "by the contract's owner" : "with a self-declared passport"} on {date(idn.claimed_at)}.</>
+            : d.tier_source === "proposal" ? <>Name proposed {d.directory.proposer === address ? "by the contract itself" : <>by <span className="font-mono">{shortAddr(d.directory.proposer ?? "")}</span></>}
+                {d.directory.proposal_block ? <> in block <span className="font-mono">{fmtInt(d.directory.proposal_block)}</span></> : null} · not verified.</>
+            : d.tier_source === "derived" ? <>Name from the QIE explorer&apos;s published source · not a claim.</>
+            : <>No name yet.</>}
+          {(d.tier === 0 || d.tier === null) && <> <Link href={`/claim/${address}`} data-testid="claim-cta" className="text-accent underline underline-offset-4">Own this contract? Claim the name →</Link></>}
+        </p>
         <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-sm text-muted">
           <span className="break-all">{address}</span><CopyButton value={address} label="Copy address" />
           <a className="text-xs hover:text-text" href={explorerAddress(address, EXPLORER_URL)} rel="noreferrer noopener" target="_blank">Explorer ↗</a>

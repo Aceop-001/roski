@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const LINKS = [["/docs", "API & SDK"], ["/docs/architecture", "Architecture"], ["/docs/security", "Security"], ["/docs/legal", "Legal"], ["/status", "Status"]] as const;
+const LINKS = [["/directory", "Directory"], ["/docs", "API & SDK"], ["/docs/architecture", "Architecture"], ["/docs/security", "Security"], ["/docs/legal", "Legal"], ["/status", "Status"]] as const;
 
 export function Footer() {
   return (

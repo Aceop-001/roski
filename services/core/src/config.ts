@@ -18,4 +18,6 @@ export const config = {
   internalToken: process.env.ROSKI_INTERNAL_TOKEN || null,   // D-020; must be ≥ 32 random chars in production
   passportAddress: process.env.PASSPORT_ADDRESS || null,
   passportDeployBlock: process.env.PASSPORT_DEPLOY_BLOCK ? Number(process.env.PASSPORT_DEPLOY_BLOCK) : null,
+  directoryAddress: process.env.DIRECTORY_ADDRESS || null,
+  directoryDeployBlock: process.env.DIRECTORY_DEPLOY_BLOCK ? Number(process.env.DIRECTORY_DEPLOY_BLOCK) : null,
 };

@@ -5,6 +5,7 @@ import { ApiError } from "./errors.js";
 import { meta, type ApiDeps } from "./context.js";
 import { tokenBucket } from "./ratelimit.js";
 import { contractRoutes } from "./routes/contracts.js";
+import { directoryRoutes } from "./routes/directory.js";
 import { checkRoutes } from "./routes/check.js";
 import { resolveRoutes } from "./routes/resolve.js";
 import { badgeRoutes } from "./routes/badge.js";
@@ -45,6 +46,7 @@ export async function buildServer(deps: ApiDeps & { logger?: boolean }): Promise
     reply.code(404).send({ data: null, meta: meta(deps.db), error: { code: "not_found", message: `no route ${req.method} ${req.url}`, retryable: false } }));
 
   contractRoutes(app, deps);
+  directoryRoutes(app, deps);
   resolveRoutes(app, deps);
   checkRoutes(app, deps);
   badgeRoutes(app, deps);

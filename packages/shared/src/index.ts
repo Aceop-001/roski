@@ -23,6 +23,12 @@ export const envelope = <T extends z.ZodType>(data: T) =>
 
 export const IdentityStatus = z.enum(["unclaimed", "claimed", "revoked"]);
 
+/** Directory tier, as RoskiDirectory.tierOf: 3 attested · 2 owner-verified · 1 self-declared or self-proposed ·
+ *  0 proposed by someone else · null unnamed. */
+export const Tier = z.number().int().min(0).max(3).nullable();
+/** Where the directory name comes from. "derived" = the explorer's contract name, never a claim. */
+export const TierSource = z.enum(["passport", "proposal", "derived"]).nullable();
+
 export const ContractListItem = z.object({
   address: Address,
   name: z.string().nullable(),                  // passport name when claimed, else DB display_name (§10)
@@ -34,6 +40,8 @@ export const ContractListItem = z.object({
   last_active_block: z.number().int().nullable(),
   last_active_at: z.number().int().nullable(),  // unix s, from blocks; null when that block is pruned
   origin: z.enum(["seed_explorer", "indexer", "both"]),
+  tier: Tier.default(null),                     // RoskiDirectory tier; null = unnamed (default: older API builds)
+  tier_source: TierSource.default(null),
 });
 export type ContractListItem = z.infer<typeof ContractListItem>;
 
@@ -57,6 +65,11 @@ export const ContractProfile = ContractListItem.extend({
     revoked_at: z.number().int().nullable(),
     revocation_count: z.number().int(),
   }),
+  directory: z.object({
+    name: z.string().nullable(),
+    proposer: Address.nullable(),
+    proposal_block: z.number().int().nullable(),
+  }).default({ name: null, proposer: null, proposal_block: null }),
   provenance: z.object({
     origin: z.enum(["seed_explorer", "indexer", "both"]),
     name_source: z.enum(["passport", "token", "explorer", "none"]),
@@ -141,6 +154,32 @@ export const Stats = z.object({
 export type Stats = z.infer<typeof Stats>;
 
 export const Health = z.object({ status: z.enum(["ok", "degraded"]), lag_blocks: z.number().int().nullable() });
+
+export const DirectoryItem = z.object({
+  address: Address,
+  name: z.string().nullable(),
+  tier: Tier,
+  tier_source: TierSource,
+  proposer: Address.nullable(),                 // set only when tier_source is "proposal"
+  is_verified: z.boolean(),
+  tx_count_indexed: z.number().int(),
+  last_active_at: z.number().int().nullable(),
+});
+export type DirectoryItem = z.infer<typeof DirectoryItem>;
+
+export const Summary = z.object({
+  known: z.number().int(),                      // contracts in the registry
+  named: z.number().int(),                      // tier 0-3
+  owner_verified: z.number().int(),             // live passports whose owner() matched at claim
+  verified_source: z.number().int(),            // source published on the explorer
+});
+export type Summary = z.infer<typeof Summary>;
+
+export const DirectoryQuery = z.object({
+  filter: z.enum(["all", "named", "verified"]).default("named"),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().optional(),
+});
 
 export const ListQuery = z.object({
   q: z.string().max(80).optional(),

@@ -16,6 +16,7 @@ const listItem = (r: any) => ({
   address: r.address, name: r.api_name ?? null, is_verified: r.is_verified === 1, identity_status: r.identity_status,
   ownership_verified: r.ownership_verified === 1, tx_count_indexed: r.tx_count_indexed, tx_count_explorer: r.tx_count_explorer,
   last_active_block: r.last_seen_block, last_active_at: r.last_active_at ?? null, origin: r.origin,
+  tier: r.tier ?? null, tier_source: r.tier_source ?? null,
 });
 
 function requireIndexer(deps: ApiDeps) {
@@ -84,6 +85,8 @@ export function contractRoutes(app: FastifyInstance, deps: ApiDeps) {
           name: r.identity_status === "claimed" ? r.passport_name : null, attested: r.attested === 1,
           ownership_verified: r.ownership_verified === 1, claimed_at: r.claimed_at ?? null, revoked_at: r.revoked_at ?? null,
           revocation_count: r.revocation_count ?? 0 },
+        directory: { name: r.directory_name ?? null, proposer: r.tier_source === "proposal" ? r.proposal_proposer : null,
+          proposal_block: r.tier_source === "proposal" ? r.proposal_block : null },
         provenance: { origin: r.origin, name_source: r.name_source, seeded_at: r.seeded_at, compiler_version: r.compiler_version,
           verified_at: r.verified_at, is_proxy: r.is_proxy === null ? null : r.is_proxy === 1, creator: r.creator,
           creation_tx: r.creation_tx, creation_block: r.creation_block, creation_status: r.creation_status, first_seen_block: r.first_seen_block },

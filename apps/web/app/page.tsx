@@ -8,7 +8,6 @@ import { Freshness } from "@/components/freshness";
 import { ROSKI_CONTRACTS } from "@/lib/contracts";
 import { GlyphRain } from "@/components/fx/glyph-rain";
 import { ScanBox } from "@/components/fx/scan-box";
-import { MotionNumber } from "@/components/fx/motion-number";
 import { LiveBlock } from "@/components/fx/live-block";
 import { Spotlight } from "@/components/fx/spotlight";
 import { Beam } from "@/components/fx/beam";
@@ -30,8 +29,9 @@ const SAFETY = "Verified source code means the source was published. It does not
 
 export default async function Home() {
   const passport = ROSKI_CONTRACTS[0].address;
-  const [s, top, claimed, demo] = await Promise.all([
+  const [s, top, claimed, demo, sum] = await Promise.all([
     api.stats(), api.contracts("sort=activity&limit=6"), api.contracts("identity=claimed&sort=recent&limit=12"), api.resolve(passport),
+    api.summary(),
   ]);
   const latestItem = claimed.ok ? claimed.data[0] : undefined;
   const [seedTx, latestRes] = await Promise.all([
@@ -94,14 +94,17 @@ export default async function Home() {
 
       {/* Live figures */}
       <section aria-label="Live registry figures" className="grid gap-3 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        {s.ok ? (<>
-          {([["Contracts in the registry", s.data.contracts_total, "From the QIE explorer and our own indexer."],
-             ["With published source", s.data.contracts_verified, "Per the QIE explorer."],
-             ["With a Roski passport", s.data.contracts_with_passport, "Live, unrevoked passports on mainnet."]] as const).map(([l, v, n]) => (
+        {s.ok && sum.ok ? (<>
+          {/* Three numbers, three meanings; rendered static (no count-up) so the first paint is already correct. */}
+          {([["Known", sum.data.known, "Contracts in the registry, from the QIE explorer and our indexer.", "/directory?filter=all"],
+             ["Named", sum.data.named, "Have a passport or a proposed name in RoskiDirectory.", "/directory"],
+             ["Owner-verified", sum.data.owner_verified, "Passports whose owner() matched the claimant.", "/directory?filter=verified"]] as const).map(([l, v, n, h]) => (
             <Spotlight key={l} className="rounded-[18px] border border-line bg-surface p-5">
-              <p className="text-[13px] text-muted">{l}</p>
-              <p className="mt-3 text-[44px] font-bold leading-none tracking-[-0.04em] text-text"><MotionNumber value={v} /></p>
-              <p className="mt-3 text-[12px] text-muted">{n}</p>
+              <Link href={h} className="block">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{l}</p>
+                <p className="mt-3 text-[44px] font-bold leading-none tracking-[-0.04em] text-text tabular" data-testid={`summary-${l.toLowerCase()}`}>{v.toLocaleString("en-US")}</p>
+                <p className="mt-3 text-[12px] text-muted">{n}</p>
+              </Link>
             </Spotlight>
           ))}
           <Spotlight className="rounded-[18px] border border-text bg-text p-5 text-bg">

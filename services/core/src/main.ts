@@ -4,6 +4,7 @@ import { migrate } from "./db/migrate.js";
 import { config } from "./config.js";
 import { startIndexer } from "./indexer/run.js";
 import { syncPassports } from "./indexer/passports.js";
+import { syncDirectory } from "./indexer/directory.js";
 import { createRpc } from "./rpc/client.js";
 import { buildServer } from "./api/server.js";
 
@@ -22,6 +23,15 @@ if (config.passportAddress && config.passportDeployBlock !== null) {
     .finally(() => { if (!stopping) setTimeout(tick, 30_000); });
   void tick();
 } else console.log("core: PASSPORT_ADDRESS / PASSPORT_DEPLOY_BLOCK not set — passport sync off");
+if (config.directoryAddress && config.directoryDeployBlock !== null) {
+  const rpc = createRpc(config.rpcUrl);
+  const tick = () => syncDirectory(db, rpc, { directory: config.directoryAddress!, deployBlock: config.directoryDeployBlock!,
+      confirmations: config.confirmations })
+    .then((r) => r.applied && console.log(`directory: applied ${r.applied}, cursor ${r.cursor}`))
+    .catch((e) => console.error(`directory: ${(e as Error).message}`))     // next tick retries from the committed cursor
+    .finally(() => { if (!stopping) setTimeout(tick, 30_000); });
+  void tick();
+} else console.log("core: DIRECTORY_ADDRESS / DIRECTORY_DEPLOY_BLOCK not set — directory sync off");
 const app = await buildServer({ db, windowHours: config.windowHours, logger: true, internalToken: config.internalToken,
   passport: config.passportAddress, rpc: config.passportAddress ? createRpc(config.rpcUrl, { timeoutMs: 5000 }) : null });
 await app.listen({ port: config.port, host: "0.0.0.0" });

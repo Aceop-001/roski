@@ -6,7 +6,8 @@ import * as S from "@roski/shared";
 export function buildOpenApi() {
   const schema = (s: z.ZodType) => z.toJSONSchema(s, { io: "output", unrepresentable: "any" });
   const components = { Meta: S.Meta, ApiError: S.ApiErrorBody, ContractListItem: S.ContractListItem, ContractProfile: S.ContractProfile,
-    Tx: S.Tx, Resolve: S.Resolve, Check: S.Check, Stats: S.Stats, Health: S.Health };
+    Tx: S.Tx, Resolve: S.Resolve, Check: S.Check, Stats: S.Stats, Health: S.Health,
+    DirectoryItem: S.DirectoryItem, Summary: S.Summary };
   const env = (data: object) => ({ type: "object", required: ["data", "meta", "error"], properties: {
     data: data, meta: { $ref: "#/components/schemas/Meta" }, error: { anyOf: [{ $ref: "#/components/schemas/ApiError" }, { type: "null" }] } } });
   const ref = (n: string) => ({ $ref: `#/components/schemas/${n}` });
@@ -34,6 +35,12 @@ export function buildOpenApi() {
         responses: { 200: json(env(ref("Check"))), ...errors } } },
       "/api/v1/badge/{address}.svg": { get: { summary: "SVG badge: claimed | revoked | unclaimed", parameters: [addr],
         responses: { 200: { description: "SVG", content: { "image/svg+xml": { schema: { type: "string" } } } } } } },
+      "/api/v1/summary": { get: { summary: "Known, named (tier 0-3), owner-verified and verified-source counts",
+        responses: { 200: json(env(ref("Summary"))), ...errors } } },
+      "/api/v1/directory": { get: { summary: "Directory: every contract with its name, tier and name source (keyset cursor)",
+        parameters: [q("filter", { enum: ["all", "named", "verified"], default: "named" }), q("limit", { type: "integer", minimum: 1, maximum: 100 }),
+          q("cursor", { type: "string" })],
+        responses: { 200: json(env({ type: "array", items: ref("DirectoryItem") })), ...errors } } },
       "/api/v1/stats": { get: { summary: "Indexer + registry stats", responses: { 200: json(env(ref("Stats"))) } } },
       "/api/v1/health": { get: { summary: "Health (no envelope)", responses: { 200: json(ref("Health")), 503: json(ref("Health"), "indexer > 500 blocks behind") } } },
       "/api/v1/openapi.json": { get: { summary: "This document", responses: { 200: { description: "OpenAPI 3.1" } } } },

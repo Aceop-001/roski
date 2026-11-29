@@ -43,3 +43,18 @@ export const explorerAddress = (a: string, base: string) => `${trim(base)}/addre
 export const EXPLORER_URL = process.env["NEXT_PUBLIC_EXPLORER_URL"] ?? "https://mainnet.qie.digital";   // runtime on the server (D-016)
 
 export const fmtBlocks = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${fmtInt(n)} ${n === 1 ? "block" : "blocks"}`);
+
+export type TierSource = "passport" | "proposal" | "derived" | null;
+export type TierChip = { label: string; kind: "filled" | "outline-ok" | "outline-muted" | "plain" | "italic"; verified: boolean };
+
+/** Directory tier → chip. Only tiers 2 and 3 are verified; proposals and derived names never look like claims. */
+export function tierChip(tier: number | null, source: TierSource): TierChip {
+  if (tier === 3) return { label: "attested", kind: "filled", verified: true };
+  if (tier === 2) return { label: "owner-verified", kind: "outline-ok", verified: true };
+  if (tier === 1) return { label: "self-declared", kind: "outline-muted", verified: false };
+  if (tier === 0) return { label: "proposed", kind: "plain", verified: false };
+  return { label: source === "derived" ? "derived" : "unnamed", kind: "italic", verified: false };
+}
+
+/** Derived (explorer) names carry a "~" so they are never read as a claimed name. */
+export const directoryName = (name: string | null, source: TierSource) => (name && source === "derived" ? `~${name}` : name);
