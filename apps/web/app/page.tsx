@@ -6,12 +6,13 @@ import { Badge } from "@/components/badge";
 import { Code } from "@/components/code";
 import { Freshness } from "@/components/freshness";
 import { ROSKI_CONTRACTS } from "@/lib/contracts";
-import { GlyphRain } from "@/components/fx/glyph-rain";
 import { ScanBox } from "@/components/fx/scan-box";
 import { LiveBlock } from "@/components/fx/live-block";
 import { Spotlight } from "@/components/fx/spotlight";
 import { Beam } from "@/components/fx/beam";
-import { ScrollMarquee } from "@/components/fx/marquee";
+import { SectionHead, I } from "@/components/section-head";
+import { CheckForm } from "@/components/check-form";
+import { Mark } from "@/components/nav";
 import { Tabs } from "@/components/fx/tabs";
 import { Terminal } from "@/components/fx/terminal";
 import { Decrypt } from "@/components/fx/decrypt";
@@ -35,10 +36,7 @@ export default async function Home() {
     api.summary(), api.atlas(),
   ]);
   const latestItem = claimed.ok ? claimed.data[0] : undefined;
-  const [seedTx, latestRes] = await Promise.all([
-    top.ok && top.data[0] ? api.transactions(top.data[0].address, 40) : Promise.resolve(null),
-    latestItem ? api.resolve(latestItem.address) : Promise.resolve(null),
-  ]);
+  const latestRes = latestItem ? await api.resolve(latestItem.address) : null;
   const latest = latestItem && latestRes?.ok && latestRes.data.owner
     ? { address: latestItem.address as `0x${string}`, name: latestItem.name ?? "", owner: latestRes.data.owner as `0x${string}`, ownerVerified: latestRes.data.owner_verified } : null;
   const sec = await readSecurity(latest);
@@ -46,8 +44,6 @@ export default async function Home() {
   const guards = buildGuards(sec, latest, claimedList);
   const meta = s.ok ? s.meta : top.ok ? top.meta : null;
   const nowTs = s.ok && s.data.last_sync ? Math.floor(Date.parse(s.data.last_sync) / 1000) : undefined;
-  // glyph rain streams: real tx hashes from the indexed window, then registry addresses
-  const seeds = [...(seedTx?.ok ? seedTx.data.map((t) => t.hash) : []), ...(top.ok ? top.data.map((c) => c.address) : [])];
   const names = claimed.ok ? claimed.data.map((c) => c.name).filter((n): n is string => !!n) : [];
   // the CLI's exact `roski check` output, built from the live resolve answer
   const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -56,149 +52,148 @@ export default async function Home() {
       ? [`Passport found — “${demo.data.name}” held by ${short(demo.data.owner)} (${demo.data.owner_verified ? "owner() matched at claim" : "self-declared"})`, SAFETY]
       : ["No passport — nobody has claimed this contract on Roski. That says nothing about whether it is safe.", SAFETY];
 
+
   return (
     <div>
       {/* Hero: the scan is the point of the page */}
-      <section aria-labelledby="hero" className="relative -mx-4 overflow-hidden px-4 pb-14 pt-12 sm:-mx-6 sm:px-6 sm:pt-20">
-        <GlyphRain seeds={seeds} className="pointer-events-none absolute inset-0 h-full w-full [mask-image:linear-gradient(180deg,black,transparent_85%)]" />
-        <div className="relative">
-            <Link href="/status" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[13px] text-text hover:border-text">
-              <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-ok motion-safe:animate-ping" /><span className="relative h-2 w-2 rounded-full bg-ok" /></span>
-              Live on QIE mainnet · chain 1990
-            </Link>
-            <h1 id="hero" className="display mt-7 text-[clamp(46px,8.4vw,116px)]">
-              <span className="block overflow-hidden"><span className="hero-line block">Every QIE contract</span></span>
-              <span className="block overflow-hidden"><span className="hero-line hero-line-2 block">deserves a name</span></span>
-              <span className="block overflow-hidden"><span className="hero-line hero-line-3 block">you can verify.</span></span>
-            </h1>
-        </div>
-        <div className="relative mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
+      <section aria-labelledby="hero" className="relative -mx-4 px-4 pb-16 pt-14 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-10 lg:px-10">
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
+        <div className="relative grid gap-12 lg:grid-cols-[1.05fr_1fr] lg:items-center">
           <div>
-            <p className=" max-w-[52ch] text-[17px] leading-7 text-muted">
+            <Link href="/status" className="eyebrow hover:border-text">Live on QIE mainnet · chain 1990</Link>
+            <h1 id="hero" className="display h1 mt-7">
+              <span className="block overflow-hidden pb-[0.08em]"><span className="hero-line block">Every QIE contract</span></span>
+              <span className="block overflow-hidden pb-[0.12em]"><span className="hero-line hero-line-2 block">deserves a name you</span></span>
+              <span className="block overflow-hidden pb-[0.12em]"><span className="hero-line hero-line-3 block">can <I>verify.</I></span></span>
+            </h1>
+            <p className="lede mt-7 max-w-[48ch]">
               Roski gives a deployed contract an on-chain passport: a unique name, who claimed it, and whether the contract&apos;s own <span className="font-mono text-[15px] text-text">owner()</span> agreed.
             </p>
-            <ul aria-label="Roski contracts on QIE mainnet" className="mt-6 flex flex-wrap gap-2">
-              {ROSKI_CONTRACTS.map((c) => (
-                <li key={c.address}>
-                  <Link href={`/check/${c.address}`} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] hover:border-text">
-                    <span className="font-medium text-text">{c.name}</span><span className="font-mono text-xs text-muted">{shortAddr(c.address)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/check" className="btn-ink">Check a contract</Link>
+              <Link href="/atlas" className="btn-line">Open the atlas</Link>
+            </div>
+            <p className="mono-label mt-5">no wallet needed to check / free API / MIT licensed</p>
           </div>
           <ScanBox names={names} />
         </div>
+        {/* Roski's own contracts, as the strip of things it connects */}
+        <ul aria-label="Roski contracts on QIE mainnet" className="relative mt-16 grid gap-3 border-t border-line pt-6 sm:grid-cols-3">
+          {ROSKI_CONTRACTS.map((c) => (
+            <li key={c.address}>
+              <Link href={`/check/${c.address}`} className="group flex items-baseline justify-between gap-3 rounded-panel px-1 py-1.5">
+                <span className="text-[15px] font-medium text-text group-hover:text-accent">{c.name}</span>
+                <span className="font-mono text-[13px] text-faint">{shortAddr(c.address)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <div className="hatch -mx-4 sm:-mx-6" />
-
       {/* Live figures */}
-      <section aria-label="Live registry figures" className="grid gap-3 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        {s.ok && sum.ok ? (<>
-          {/* Three numbers, three meanings; rendered static (no count-up) so the first paint is already correct. */}
-          {([["Known", sum.data.known, "Contracts in the registry, from the QIE explorer and our indexer.", "/directory?filter=all"],
-             ["Named", sum.data.named, "Have a passport or a proposed name in RoskiDirectory.", "/directory"],
-             ["Owner-verified", sum.data.owner_verified, "Passports whose owner() matched the claimant.", "/directory?filter=verified"]] as const).map(([l, v, n, h]) => (
-            <Spotlight key={l} className="rounded-[18px] border border-line bg-surface p-5">
-              <Link href={h} className="block">
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{l}</p>
-                <p className="mt-3 text-[44px] font-bold leading-none tracking-[-0.04em] text-text tabular" data-testid={`summary-${l.toLowerCase()}`}>{v.toLocaleString("en-US")}</p>
-                <p className="mt-3 text-[12px] text-muted">{n}</p>
+      <section aria-labelledby="figures" className="pt-[var(--space-section)]">
+        <SectionHead id="figures" eyebrow="live registry"
+          title={<>Counted from the chain, <I>not</I> estimated.</>}
+          lede="Read from the Roski indexer on every request. If the API is down this section says so and shows nothing in place of the numbers." />
+        {s.ok && sum.ok ? (
+          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Three numbers, three meanings; rendered static (no count-up) so the first paint is already correct. */}
+            {([["known", sum.data.known, "contracts in the registry, from the QIE explorer and our indexer", "/directory?filter=all"],
+               ["named", sum.data.named, "have a passport or a proposed name in RoskiDirectory", "/directory"],
+               ["owner-verified", sum.data.owner_verified, "passports whose owner() matched the claimant", "/directory?filter=verified"]] as const).map(([l, v, n, h], i) => (
+              <Link key={l} href={h} className={`group block reveal ${i === 1 ? "reveal-2" : i === 2 ? "reveal-3" : ""}`}>
+                <p className="mono-label">{l}</p>
+                <p className="mt-4 text-[clamp(44px,5vw,64px)] font-semibold leading-none tracking-[-0.04em] text-text tabular group-hover:text-accent" data-testid={`summary-${l}`}>{v.toLocaleString("en-US")}</p>
+                <p className="mt-4 max-w-[30ch] font-mono text-[13px] leading-5 text-muted">{n}</p>
               </Link>
-            </Spotlight>
-          ))}
-          <Spotlight className="rounded-[18px] border border-text bg-text p-5 text-bg">
-            <p className="text-[13px] text-bg/70">Indexed through block</p>
-            <p className="mt-3 font-mono text-[28px] leading-none tracking-[-0.02em]"><LiveBlock initial={s.meta.indexed_block} /></p>
-            <p className="mt-3 text-[12px] text-bg/70">Updates every few seconds from our indexer.</p>
-          </Spotlight>
-        </>) : (
-          <p className="text-sm text-muted sm:col-span-4">Live figures are unavailable right now; nothing is shown in their place. <Link href="/status" className="underline underline-offset-4">See status</Link></p>
+            ))}
+            <div className="card reveal reveal-3 p-5">
+              <p className="mono-label">indexed through block</p>
+              <p className="mt-4 font-mono text-[26px] leading-none tracking-[-0.02em] text-accent"><LiveBlock initial={s.meta.indexed_block} /></p>
+              <p className="mt-4 font-mono text-[13px] leading-5 text-muted">updates every few seconds from the indexer</p>
+            </div>
+          </div>
+        ) : (
+          <p className="py-12 text-sm text-muted">Live figures are unavailable right now; nothing is shown in their place. <Link href="/status" className="underline underline-offset-4">See status</Link></p>
         )}
+      </section>
+
+      {/* Accent interlude: the one distinction the whole product exists for */}
+      <section aria-label="What a check tells you" className="interlude py-[var(--space-section)]">
+        <div className="interlude-panel flex min-h-[46vh] flex-col items-center justify-center px-6 py-16 text-center">
+          <div className="interlude-copy">
+            <p className="font-mono text-[13px] opacity-75">the distinction roski keeps</p>
+            <p className="display mx-auto mt-4 max-w-[22ch] text-[clamp(30px,4.4vw,56px)]">Published source is <I>not</I> a known owner.</p>
+            <p className="mx-auto mt-5 max-w-[52ch] text-[16px] leading-7 opacity-85">An explorer badge says the code was uploaded. Roski records who claimed the contract and whether its own owner() agreed. Neither one means it is safe.</p>
+          </div>
+        </div>
       </section>
 
       {/* Roski Atlas — the live relationship map */}
       {atlas.ok && (
-        <section aria-labelledby="atlas" className="border-t border-line py-16">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Roski Atlas</p>
-              <h2 id="atlas" className="display mt-2 text-[clamp(34px,4.2vw,56px)]">Every wallet and contract on QIE, mapped.</h2>
-              <p className="mt-3 max-w-[62ch] text-[15px] leading-7 text-muted">
-                {atlas.data.totals.contracts.toLocaleString("en-US")} contracts, {atlas.data.totals.wallets.toLocaleString("en-US")} wallets
-                and every call and deployment between them. Contracts are living cells, wallets are rectangles. Drag them, zoom in, follow a deployer to everything it shipped.
-              </p>
-            </div>
-            <Link href="/atlas" className="btn-ink">Open the full map →</Link>
-          </div>
-          <AtlasMap data={atlas.data} compact />
+        <section aria-labelledby="atlas">
+          <SectionHead id="atlas" eyebrow="roski atlas"
+            title={<>Every wallet and contract on QIE, <I>mapped.</I></>}
+            lede={<>{atlas.data.totals.contracts.toLocaleString("en-US")} contracts, {atlas.data.totals.wallets.toLocaleString("en-US")} wallets and every call and deployment between them. Contracts are living cells, wallets are rectangles. Drag them, zoom in, follow a deployer to everything it shipped.</>}
+            action={<Link href="/atlas" className="btn-line">Open the full map →</Link>} />
+          <div className="card reveal mt-10 overflow-hidden p-2 sm:p-3"><AtlasMap data={atlas.data} compact /></div>
         </section>
       )}
 
       {/* How a check works */}
-      <section aria-labelledby="how" className="border-t border-line py-16">
-        <div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:items-center">
-          <div>
-            <h2 id="how" className="display text-[clamp(34px,4.2vw,56px)]">How a check works</h2>
-            <p className="mt-4 max-w-[42ch] text-[15px] leading-7 text-muted">
-              A claim binds one name to one address with a signed message. At claim time Roski calls the contract&apos;s own <span className="font-mono text-[13px]">owner()</span>: a match is owner-verified, anything else is self-declared. A check reads both back and returns one verdict.
-            </p>
-          </div>
-          <div className="rounded-[22px] border border-line bg-surface p-4 sm:p-6"><Beam /></div>
-        </div>
+      <section aria-labelledby="how" className="pt-[var(--space-section)]">
+        <SectionHead id="how" eyebrow="how a check works"
+          title={<>One verdict, read <I>back</I> from chain.</>}
+          lede={<>A claim binds one name to one address with a signed message. At claim time Roski calls the contract&apos;s own <span className="font-mono text-[15px] text-text">owner()</span>: a match is owner-verified, anything else is self-declared. A check reads both back.</>} />
+        <div className="card reveal mt-10 p-4 sm:p-8"><Beam /></div>
       </section>
 
       {/* Signing security, read live from the passport contract */}
-      <section aria-labelledby="sec" className="border-t border-line py-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr]">
-          <div className="min-w-0">
-            <h2 id="sec" className="display text-[clamp(34px,4.2vw,56px)]">One signature, one claim</h2>
-            <p className="mt-4 max-w-[46ch] text-[15px] leading-7 text-muted">
-              Claiming a name takes one signed message and one transaction from the same wallet. This is the exact message a wallet shows for the next claim from the latest claimant, with real values from QIE mainnet.
-            </p>
-            {sec.ok ? (
-              <div className="mt-6 overflow-hidden rounded-[18px] border border-line bg-surface font-mono text-[12.5px] leading-6">
-                <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-sans text-[13px]"><span className="font-medium text-text">Signature request</span><span className="text-muted">EIP-712</span></div>
-                <pre tabIndex={0} aria-label="EIP-712 typed data the wallet displays" className="overflow-x-auto px-4 py-3 text-text">{[
-                  `domain   name             "${sec.domain.name}"`,
-                  `         version          "${sec.domain.version}"`,
-                  `         chainId          ${sec.domain.chainId}`,
-                  `         verifyingContract ${shortAddr(sec.domain.verifyingContract)}`,
-                  ...(latest ? [
-                  `message  contractAddr     ${shortAddr(latest.address)}   (${latest.name})`,
-                  `         claimant         ${shortAddr(latest.owner)}`,
-                  `         name             "<the name you type>"`,
-                  `         commitHash       <optional build commit>`,
-                  `         nonce            ${sec.nonce}`,
-                  `         deadline         now + 1800 s`] : []),
-                ].join("\n")}</pre>
-                <div className="border-t border-line px-4 py-3 text-[12px]">
-                  <span className="font-sans text-muted">Domain separator, recomputed here and checked against the contract: </span>
-                  <span className="break-all text-text"><Decrypt text={sec.separator} duration={1400} /></span>
-                </div>
+      <section aria-labelledby="sec" className="pt-[var(--space-section)]">
+        <SectionHead id="sec" eyebrow="signing security"
+          title={<>One signature, <I>one</I> claim.</>}
+          lede="Claiming a name takes one signed message and one transaction from the same wallet. Below is the exact message a wallet shows for the next claim from the latest claimant, with real values from QIE mainnet." />
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+          {sec.ok ? (
+            <div className="card reveal min-w-0 overflow-hidden font-mono text-[12.5px] leading-6">
+              <div className="flex items-center justify-between border-b border-line px-5 py-3 font-sans text-[14px]"><span className="font-medium text-text">Signature request</span><span className="font-mono text-[13px] text-faint">eip-712</span></div>
+              <pre tabIndex={0} aria-label="EIP-712 typed data the wallet displays" className="overflow-x-auto px-5 py-4 text-text">{[
+                `domain   name             "${sec.domain.name}"`,
+                `         version          "${sec.domain.version}"`,
+                `         chainId          ${sec.domain.chainId}`,
+                `         verifyingContract ${shortAddr(sec.domain.verifyingContract)}`,
+                ...(latest ? [
+                `message  contractAddr     ${shortAddr(latest.address)}   (${latest.name})`,
+                `         claimant         ${shortAddr(latest.owner)}`,
+                `         name             "<the name you type>"`,
+                `         commitHash       <optional build commit>`,
+                `         nonce            ${sec.nonce}`,
+                `         deadline         now + 1800 s`] : []),
+              ].join("\n")}</pre>
+              <div className="border-t border-line px-5 py-3 text-[12px]">
+                <span className="font-sans text-muted">Domain separator, recomputed here and checked against the contract: </span>
+                <span className="break-all text-text"><Decrypt text={sec.separator} duration={1400} /></span>
               </div>
-            ) : <p className="mt-6 text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
-          </div>
-          {sec.ok && <SecurityScan guards={guards} block={`#${Number(sec.block).toLocaleString("en-US")}`} />}
+            </div>
+          ) : <p className="text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
+          {sec.ok && <div className="reveal reveal-2 min-w-0"><SecurityScan guards={guards} block={`#${Number(sec.block).toLocaleString("en-US")}`} /></div>}
         </div>
       </section>
 
-      <ScrollMarquee words={["Claim", "Verify", "Resolve"]} className="-mx-4 border-y border-line py-6 text-[clamp(64px,11vw,160px)] text-text sm:-mx-6" />
-
       {/* Most active */}
-      <section aria-labelledby="active" className="py-16">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="active" className="display text-[clamp(34px,4.2vw,56px)]">Most active right now</h2>
-          <Link href="/explore" className="btn-line shrink-0">Open the registry</Link>
-        </div>
+      <section aria-labelledby="active" className="pt-[var(--space-section)]">
+        <SectionHead id="active" eyebrow="last 72 hours"
+          title={<>Most <I>active</I> right now.</>}
+          lede="Ranked by transactions in the indexed window. A name here is a claim, not an endorsement."
+          action={<Link href="/explore" className="btn-line">Open the registry</Link>} />
         {top.ok && top.data.length ? (
-          <ol className="mt-8 overflow-hidden rounded-[18px] border border-line bg-surface">
+          <ol className="card mt-10 overflow-hidden">
             {top.data.map((c, i) => (
               <li key={c.address} className={i ? "border-t border-line" : undefined}>
-                <Link href={`/p/${c.address}`} className="group grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 hover:bg-bg sm:px-6">
+                <Link href={`/p/${c.address}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-4 py-4 hover:bg-surface-2 sm:px-6">
+                  <span className="font-mono text-[13px] text-faint tabular">{String(i + 1).padStart(2, "0")}</span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-medium text-text group-hover:underline group-hover:underline-offset-4">{c.name ?? <span className="text-muted">Unnamed contract</span>}</span>
+                    <span className="block truncate text-[15px] font-medium text-text group-hover:text-accent">{c.name ?? <span className="text-muted">Unnamed contract</span>}</span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs text-muted">{shortAddr(c.address)}</span>
                       <Badge {...identityBadge(c.identity_status)} /><Badge {...sourceBadge(c.is_verified)} /></span>
                   </span>
@@ -212,21 +207,42 @@ export default async function Home() {
       </section>
 
       {/* Developers */}
-      <section aria-labelledby="dev" className="grid gap-10 border-t border-line py-16 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <h2 id="dev" className="display text-[clamp(34px,4.2vw,56px)]">One call from your code</h2>
-          <p className="mt-4 max-w-[44ch] text-[15px] leading-7 text-muted">
-            A REST API, a TypeScript SDK, a CLI and an SVG badge. Unclaimed contracts answer <span className="font-mono text-[13px]">claimed: false</span> with HTTP 200, so you can ask about any address.
-          </p>
-          <p className="mt-5 text-[13px] text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />. The CLI runs from a clone of the repo; it is not on npm yet.</p>
-          <Link href="/docs" className="btn-line mt-6">Read the docs</Link>
+      <section aria-labelledby="dev" className="pt-[var(--space-section)]">
+        <SectionHead id="dev" eyebrow="for developers"
+          title={<>One call from <I>your</I> code.</>}
+          lede={<>A REST API, a TypeScript SDK, a CLI and an SVG badge. Unclaimed contracts answer <span className="font-mono text-[15px] text-text">claimed: false</span> with HTTP 200, so you can ask about any address.</>}
+          action={<Link href="/docs" className="btn-line">Read the docs</Link>} />
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+          <p className="reveal max-w-[40ch] text-[15px] leading-7 text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />. The CLI runs from a clone of the repo; it is not on npm yet.</p>
+          <div className="reveal reveal-2 min-w-0">
+            <Tabs label="Ways to check a contract" tabs={[
+              { id: "cli", title: "CLI", body: <Terminal command={`npx roski check ${passport}`} output={termOut} /> },
+              { id: "sdk", title: "SDK", body: <Code label="TypeScript" code={'import { resolve } from "@roski/sdk";\n\nconst p = await resolve("' + passport + '");\nif (p.claimed) console.log(p.name, p.owner, p.owner_verified);'} /> },
+              { id: "api", title: "API", body: <Code label="curl" code={`curl -s ${API_URL}/resolve/${passport}`} /> },
+            ]} />
+          </div>
         </div>
-        <div className="min-w-0">
-          <Tabs label="Ways to check a contract" tabs={[
-            { id: "cli", title: "CLI", body: <Terminal command={`npx roski check ${passport}`} output={termOut} /> },
-            { id: "sdk", title: "SDK", body: <Code label="TypeScript" code={'import { resolve } from "@roski/sdk";\n\nconst p = await resolve("' + passport + '");\nif (p.claimed) console.log(p.name, p.owner, p.owner_verified);'} /> },
-            { id: "api", title: "API", body: <Code label="curl" code={`curl -s ${API_URL}/resolve/${passport}`} /> },
-          ]} />
+      </section>
+
+      {/* Closing: brand card beside the accent call to action */}
+      <section aria-labelledby="close" className="grid gap-4 pt-[var(--space-section)] lg:grid-cols-[5fr_7fr]">
+        <div className="card relative flex min-h-[300px] flex-col justify-between overflow-hidden p-7">
+          <svg aria-hidden="true" viewBox="0 0 26 26" className="pointer-events-none absolute -right-10 -top-8 h-64 w-64 text-text opacity-[.07]">
+            <rect x="1" y="1" width="24" height="24" rx="7" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="7.5" y="7.5" width="11" height="11" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+          <p className="flex items-center gap-2.5 text-[19px] font-semibold tracking-[-0.03em]"><Mark />Roski</p>
+          <div>
+            <p className="max-w-[30ch] text-[19px] leading-7 text-text">Names and owners for the contracts on QIE, with the proof kept on chain.</p>
+            <p className="mono-label mt-6 border-t border-line pt-4">{ROSKI_CONTRACTS.length} roski contracts on mainnet, source published</p>
+          </div>
+        </div>
+        <div className="interlude-panel on-accent flex flex-col justify-between p-7 sm:p-10">
+          <p className="font-mono text-[13px] opacity-75">before you send funds</p>
+          <div className="mt-6">
+            <h2 id="close" className="display text-[clamp(32px,4vw,50px)]">Check the contract you <I>trust</I> least.</h2>
+            <p className="mt-4 max-w-[52ch] text-[16px] leading-7 opacity-85">Paste any QIE address. You get one verdict: passport found, revoked, or none, plus whether the owner was verified.</p>
+            <div className="mt-8 max-w-xl"><CheckForm /></div>
+          </div>
         </div>
       </section>
 
