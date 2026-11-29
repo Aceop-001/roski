@@ -34,7 +34,21 @@ Checks: runtime bytecode of all three identical to the build artifacts after mas
 `verifysourcecode` API (GUIDs `…6b0b9592`, `…6b0b95ab`, `…6b0b95b8`), first attempt each; `getsourcecode` returns
 11,348 / 3,735 / 4,664 chars of source. Deployer balance after: 0.2955 QIE.
 
-**Roles:** OWNER HANDOVER PENDING — see P2.
+**Roles — handed over 2026-11-29.** Owner wallet `0x0FdEe24dbc6EDCa4316312C7461658F4A26e6007` (confirmed by the owner;
+it also funded the deployer). Only `BuildPassport` has roles; `ValidatorNames` and `RoskiGate` have none (`owner()` reverts).
+
+| Step | Tx | Block | Status | gasUsed |
+|---|---|---:|---|---:|
+| grant DEFAULT_ADMIN_ROLE → owner | [`0xe377f39423896e32ff328cc242a6698f8779e195b7f554a867f4604ecdfe1dac`](https://mainnet.qie.digital/tx/0xe377f39423896e32ff328cc242a6698f8779e195b7f554a867f4604ecdfe1dac) | 12248416 | 0x1 | 51,196 |
+| grant ATTESTOR_ROLE → owner | [`0xf7457588ce3572acfd2a0296896680bef0516b9d3191a880dd73605bdb747410`](https://mainnet.qie.digital/tx/0xf7457588ce3572acfd2a0296896680bef0516b9d3191a880dd73605bdb747410) | 12248418 | 0x1 | 51,568 |
+| grant PAUSER_ROLE → owner | [`0x0ed832e54f6106367409b00bbdcb04f671d6cb1e37fdd2c7e9781140f8603a5d`](https://mainnet.qie.digital/tx/0x0ed832e54f6106367409b00bbdcb04f671d6cb1e37fdd2c7e9781140f8603a5d) | 12248419 | 0x1 | 51,580 |
+| deployer renounces PAUSER_ROLE | [`0x99d037ab6fcc7e4ada2739f6a81c75e8ed41b241cba830ef0642619b678b4f0a`](https://mainnet.qie.digital/tx/0x99d037ab6fcc7e4ada2739f6a81c75e8ed41b241cba830ef0642619b678b4f0a) | 12248425 | 0x1 | 25,014 |
+| deployer renounces ATTESTOR_ROLE | [`0x776152fb825aa5f48626d96ff513b8c6981be8b1daaf14199251ff18de87bb49`](https://mainnet.qie.digital/tx/0x776152fb825aa5f48626d96ff513b8c6981be8b1daaf14199251ff18de87bb49) | 12248427 | 0x1 | 25,002 |
+| deployer renounces DEFAULT_ADMIN_ROLE | [`0xde068a045d4aab6cfabb9500667b28124dc57ce33812620434c760d51c804b61`](https://mainnet.qie.digital/tx/0xde068a045d4aab6cfabb9500667b28124dc57ce33812620434c760d51c804b61) | 12248429 | 0x1 | 24,630 |
+
+Read-back (`hasRole`, rpc1mainnet): DEFAULT_ADMIN / ATTESTOR / PAUSER — owner **true/true/true**, deployer
+**false/false/false**; every role's admin is `DEFAULT_ADMIN_ROLE`. The throwaway deployer now holds no authority over
+any Roski contract. It keeps 0.2953 QIE for the first claims (P4).
 
 ## RoskiGate (v3 P6) — QIE TESTNET — 2026-11-28
 

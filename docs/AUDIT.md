@@ -378,3 +378,23 @@ RoskiGate.describe(0x08e79d7d1ff50954aefbf49e8af581206a5bb1c0) = false false tru
 Deferred to the first claim (P4): `locked(id)`, transfer → `Soulbound`, `nameOf`/`resolve` round-trip — they need a
 minted id.
 Cut or deviation: D-026 (reverse resolver address, constructor order as built, rpc1mainnet, verification via curl).
+
+## Mainnet push P2 — Role handover — 2026-11-29T03:20Z
+Commit: `p2: role handover`
+Changed: `docs/{DEPLOYMENTS,AUDIT}.md`. Owner wallet confirmed by the owner in chat: `0x0FdEe24dbc6EDCa4316312C7461658F4A26e6007`.
+Acceptance:
+```
+grant DEFAULT_ADMIN_ROLE → owner         tx 0xe377f39423896e32ff328cc242a6698f8779e195b7f554a867f4604ecdfe1dac status 0x1 block 12248416 gasUsed 51196
+grant ATTESTOR_ROLE → owner              tx 0xf7457588ce3572acfd2a0296896680bef0516b9d3191a880dd73605bdb747410 status 0x1 block 12248418 gasUsed 51568
+grant PAUSER_ROLE → owner                tx 0x0ed832e54f6106367409b00bbdcb04f671d6cb1e37fdd2c7e9781140f8603a5d status 0x1 block 12248419 gasUsed 51580
+deployer renounces PAUSER_ROLE           tx 0x99d037ab6fcc7e4ada2739f6a81c75e8ed41b241cba830ef0642619b678b4f0a status 0x1 block 12248425 gasUsed 25014
+deployer renounces ATTESTOR_ROLE         tx 0x776152fb825aa5f48626d96ff513b8c6981be8b1daaf14199251ff18de87bb49 status 0x1 block 12248427 gasUsed 25002
+deployer renounces DEFAULT_ADMIN_ROLE    tx 0xde068a045d4aab6cfabb9500667b28124dc57ce33812620434c760d51c804b61 status 0x1 block 12248429 gasUsed 24630
+DEFAULT_ADMIN_ROLE: owner 0x0FdE…6007 = true · deployer 0x656d…9178 = false · admin-of-role = 0x00000000…
+ATTESTOR_ROLE: owner 0x0FdE…6007 = true · deployer 0x656d…9178 = false · admin-of-role = 0x00000000…
+PAUSER_ROLE: owner 0x0FdE…6007 = true · deployer 0x656d…9178 = false · admin-of-role = 0x00000000…
+ValidatorNames.owner(): execution reverted   (no roles by design)
+RoskiGate.owner(): execution reverted        (no roles by design)
+```
+Order: grant ×3 → read back (all true) → renounce pauser, attestor, admin last → read back.
+Cut or deviation: tag `mainnet-live` created locally only — this session's git proxy refuses tag writes (see P0).
