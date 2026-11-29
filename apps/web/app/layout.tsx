@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter-tight/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
+import { Ribbons } from "@/components/fx/ribbons";
 import { SITE_URL } from "@/lib/site";
 
 const DESCRIPTION = "A registry that gives a deployed QIE smart contract a verifiable name and owner.";
@@ -18,17 +20,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
-        {/* Theme before first paint: stored choice, else the system setting. No flash of the wrong theme. */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("roski-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}` }} />
+        {/* Theme before first paint: the stored choice, else dark (the site is designed dark-first). No flash of the wrong theme. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("roski-theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}` }} />
       </head>
       <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-bg">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">
           Skip to content
         </a>
+        <Ribbons />
         <Nav />
-        <main id="main" className="frame mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">{children}</main>
         <Footer />
       </body>
     </html>
