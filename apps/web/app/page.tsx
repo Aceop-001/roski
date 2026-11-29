@@ -16,6 +16,9 @@ import { ScrollMarquee } from "@/components/fx/marquee";
 import { Tabs } from "@/components/fx/tabs";
 import { Terminal } from "@/components/fx/terminal";
 import { Decrypt } from "@/components/fx/decrypt";
+import { SecurityScan } from "@/components/fx/security-scan";
+import { buildGuards } from "@/lib/guards";
+import { readSecurity } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -30,7 +33,16 @@ export default async function Home() {
   const [s, top, claimed, demo] = await Promise.all([
     api.stats(), api.contracts("sort=activity&limit=6"), api.contracts("identity=claimed&sort=recent&limit=12"), api.resolve(passport),
   ]);
-  const seedTx = top.ok && top.data[0] ? await api.transactions(top.data[0].address, 40) : null;
+  const latestItem = claimed.ok ? claimed.data[0] : undefined;
+  const [seedTx, latestRes] = await Promise.all([
+    top.ok && top.data[0] ? api.transactions(top.data[0].address, 40) : Promise.resolve(null),
+    latestItem ? api.resolve(latestItem.address) : Promise.resolve(null),
+  ]);
+  const latest = latestItem && latestRes?.ok && latestRes.data.owner
+    ? { address: latestItem.address as `0x${string}`, name: latestItem.name ?? "", owner: latestRes.data.owner as `0x${string}`, ownerVerified: latestRes.data.owner_verified } : null;
+  const sec = await readSecurity(latest);
+  const claimedList = claimed.ok ? claimed.data : [];
+  const guards = buildGuards(sec, latest, claimedList);
   const meta = s.ok ? s.meta : top.ok ? top.meta : null;
   const nowTs = s.ok && s.data.last_sync ? Math.floor(Date.parse(s.data.last_sync) / 1000) : undefined;
   // glyph rain streams: real tx hashes from the indexed window, then registry addresses
@@ -112,6 +124,41 @@ export default async function Home() {
             </p>
           </div>
           <div className="rounded-[22px] border border-line bg-surface p-4 sm:p-6"><Beam /></div>
+        </div>
+      </section>
+
+      {/* Signing security, read live from the passport contract */}
+      <section aria-labelledby="sec" className="border-t border-line py-16">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr]">
+          <div className="min-w-0">
+            <h2 id="sec" className="display text-[clamp(34px,4.2vw,56px)]">One signature, one claim</h2>
+            <p className="mt-4 max-w-[46ch] text-[15px] leading-7 text-muted">
+              Claiming a name takes one signed message and one transaction from the same wallet. This is the exact message a wallet shows for the next claim from the latest claimant, with real values from QIE mainnet.
+            </p>
+            {sec.ok ? (
+              <div className="mt-6 overflow-hidden rounded-[18px] border border-line bg-surface font-mono text-[12.5px] leading-6">
+                <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-sans text-[13px]"><span className="font-medium text-text">Signature request</span><span className="text-muted">EIP-712</span></div>
+                <pre tabIndex={0} aria-label="EIP-712 typed data the wallet displays" className="overflow-x-auto px-4 py-3 text-text">{[
+                  `domain   name             "${sec.domain.name}"`,
+                  `         version          "${sec.domain.version}"`,
+                  `         chainId          ${sec.domain.chainId}`,
+                  `         verifyingContract ${shortAddr(sec.domain.verifyingContract)}`,
+                  ...(latest ? [
+                  `message  contractAddr     ${shortAddr(latest.address)}   (${latest.name})`,
+                  `         claimant         ${shortAddr(latest.owner)}`,
+                  `         name             "<the name you type>"`,
+                  `         commitHash       <optional build commit>`,
+                  `         nonce            ${sec.nonce}`,
+                  `         deadline         now + 1800 s`] : []),
+                ].join("\n")}</pre>
+                <div className="border-t border-line px-4 py-3 text-[12px]">
+                  <span className="font-sans text-muted">Domain separator, recomputed here and checked against the contract: </span>
+                  <span className="break-all text-text"><Decrypt text={sec.separator} duration={1400} /></span>
+                </div>
+              </div>
+            ) : <p className="mt-6 text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
+          </div>
+          {sec.ok && <SecurityScan guards={guards} block={`#${Number(sec.block).toLocaleString("en-US")}`} />}
         </div>
       </section>
 

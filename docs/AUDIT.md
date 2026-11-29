@@ -487,3 +487,16 @@ Bugs found and fixed while building: hero headline cramped to 6 lines (moved ful
 mobile scan input collapsed (`flex-1` in a column); nav CTA wrapped on 390 px; one-shot laser looped (unlayered `.laser`
 beat the Tailwind utility); `aria-label` on spans (axe). A stale `next-server` process (not matched by
 `pkill -f "next start"`) produced two false 400s in testing — test harness, not the site.
+
+## Dark mode + live security + architecture/security/legal docs (D-028) — 2026-11-29T07:10Z
+Local production build against the LIVE API and QIE mainnet RPC.
+Tests (fresh this run): forge **91/91** · core **127/127** · web **30/30** · typecheck 0 · lint 0.
+E2E + axe **6/6** (`./e2e/run-local.sh`): axe now covers **10 pages × light + dark** at 390 and 1440 px — 0 critical,
+0 serious. First run failed on `/docs/security` (`scrollable-region-focusable`, evidence table scroller) → made the region
+focusable → green.
+Overflow at 390 px: 0 on all 8 top-level pages. The theme toggle first pushed the nav 21 px wide at 390 px → Status moved to
+the footer on mobile → 0.
+Lighthouse 13.6.0 mobile: `/docs/architecture` perf 98 · `/` perf 90; accessibility, best practices, SEO 100 on both.
+Live chain reads verified on the pages: EIP-712 domain separator matches the expected domain; owner nonce 3; `locked`
+true; deployer admin false, owner admin true; RoskiGate `proThreshold` 25000000, `qusdc` 0x3F43…5DA5, `qieIdResolver`
+0x76ec…171E (read via viem against rpc1mainnet).

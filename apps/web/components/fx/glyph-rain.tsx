@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { onVisibleFrames } from "./use-motion";
+import { ink, stamp } from "./theme";
 
 /**
  * (4) Glyph rain: columns of hex glyphs fall through the hero. The glyph streams are real transaction hashes and addresses
@@ -25,7 +26,7 @@ export function GlyphRain({ seeds, className }: { seeds: string[]; className?: s
         for (let k = 0; k < 14; k++) {
           const y = c.y - k * 15; if (y < -15 || y > h) continue;
           const ch = c.s[(Math.floor(c.y / 15) + k) % c.s.length]!;
-          ctx.fillStyle = k === 0 ? "rgba(200,52,43,.75)" : `rgba(11,11,12,${0.24 * (1 - k / 14)})`;
+          ctx.fillStyle = k === 0 ? stamp(0.8) : ink(0.24 * (1 - k / 14));
           ctx.fillText(ch, c.x, y);
         }
         if (!still) { c.y += c.v; if (c.y - 14 * 15 > h) { c.y = -20; c.s = src[(Math.random() * src.length) | 0]!; } }

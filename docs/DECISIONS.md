@@ -471,3 +471,21 @@ approved all 19 picks (from all 112 components, screenshotted in action) and a l
   deliberate endless loops).
 - **Remotion** (owner suggestion) renders video, not web UI; it is reserved for the submission demo video.
 - `components/home-motion.tsx` (pinned scroll + Lenis) removed as an orphan; the `lenis` package is left installed.
+
+## D-028 — Dark mode, live signing-security section, architecture/security/legal docs (2026-11-29)
+- **Dark mode overrides the mainnet-push "no dark-mode toggle" rule** at the owner's explicit request. Light stays the
+  default for first visits unless the OS prefers dark; the choice is kept in `localStorage` (`roski-theme`), set before
+  first paint by an inline head script so there is no flash.
+- **Dark palette** after the references' dark themes: neutral near-black #0A0A0A, cards #121212/#1B1B1B, hairline
+  #262626, inverted primary button. Stamp and verify colours are re-tuned to stay AA on black (#FF6B5E, #3FD99A).
+  Canvas/SVG effects read colours from CSS variables (`components/fx/theme.ts`) so they follow the theme live.
+- **"One signature, one claim"** (home) and **/docs/security** show eight signing guards; each result is read from QIE
+  mainnet at render (`lib/chain.ts`: EIP-712 domain separator vs expected, nonce, `locked`, role holders, totals). If the
+  read fails, the section is omitted rather than showing a stale or invented value.
+- **/docs/architecture** draws each concept as an original animated SVG (`Flow`, `Frontier`, `Sequence`) whose captions
+  carry live values from `/stats`, the registry and chain reads. The frontier animation is labelled a simulation of the
+  rule; the real checkpoint is printed beside it.
+- **/docs/legal** states only facts that hold in code and hosting: no cookies/analytics, server request logs, in-memory
+  rate-limit buckets, contracts MIT, no repository licence file yet, no third-party audit. No company or contact invented.
+- Writing the docs from source caught two wrong first drafts: claims are open to any wallet (owner() decides
+  owner-verified vs self-declared; it does not gate the claim), and soulbound blocks transfers, not approvals.

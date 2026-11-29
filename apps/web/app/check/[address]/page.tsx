@@ -74,8 +74,8 @@ export default async function Check({ params }: Props) {
           {v.kind === "found" && d.name ? <Seal name={d.name} verified={d.owner_verified} />
             : (
               <svg aria-hidden="true" width="168" height="168" viewBox="0 0 200 200" className="opacity-60">
-                {[0, 1, 2].map((i) => <rect key={i} x={14 + i * 14} y={14 + i * 14} width={172 - i * 28} height={172 - i * 28} rx={52 - i * 10} fill="none" stroke="#bdb9ae" strokeDasharray="4 5" />)}
-                <text x="100" y="106" textAnchor="middle" fontSize="12" fontFamily="JetBrains Mono Variable, monospace" fill="#6b6a66">{v.kind === "revoked" ? "seal revoked" : "no seal"}</text>
+                {[0, 1, 2].map((i) => <rect className="stroke-muted" key={i} x={14 + i * 14} y={14 + i * 14} width={172 - i * 28} height={172 - i * 28} rx={52 - i * 10} fill="none" strokeDasharray="4 5" />)}
+                <text className="fill-muted" x="100" y="106" textAnchor="middle" fontSize="12" fontFamily="JetBrains Mono Variable, monospace">{v.kind === "revoked" ? "seal revoked" : "no seal"}</text>
               </svg>
             )}
         </div>

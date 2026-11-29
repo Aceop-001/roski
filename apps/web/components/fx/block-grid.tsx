@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { onVisibleFrames } from "./use-motion";
+import { ink } from "./theme";
 
 /** (5) Block grid: a field of tiles that lift and darken in a ripple travelling out from the cursor. Decorative. */
 export function BlockGrid({ className }: { className?: string }) {
@@ -19,7 +20,7 @@ export function BlockGrid({ className }: { className?: string }) {
       for (let x = 0; x < w; x += S) for (let y = 0; y < h; y += S) {
         const d = Math.hypot(x + S / 2 - mx, y + S / 2 - my);
         const wave = still ? 0 : Math.max(0, Math.cos((d - (t - t0) * 0.35) / 22)) * Math.max(0, 1 - d / 260);
-        ctx.fillStyle = `rgba(11,11,12,${0.025 + wave * 0.11})`;
+        ctx.fillStyle = ink(0.03 + wave * 0.12);
         const inset = 3 - wave * 2.5;
         ctx.fillRect(x + inset, y + inset, S - inset * 2, S - inset * 2);
       }

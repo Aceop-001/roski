@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ink } from "./theme";
 
 /**
  * (8) Particle reveal: when `active` turns true (wallet connected), ink particles stream in and gather into the panel,
@@ -19,7 +20,7 @@ export function ParticleReveal({ active, children }: { active: boolean; children
     const loop = (t: number) => {
       const p = Math.min(1, (t - t0) / 900); ctx.clearRect(0, 0, w, h);
       for (const q of P) { const k = Math.min(1, Math.max(0, (t - t0 - q.d) / 600)); const e = 1 - Math.pow(1 - k, 3);
-        ctx.fillStyle = `rgba(11,11,12,${0.55 * (1 - p * 0.9)})`; ctx.fillRect(q.x + (q.tx - q.x) * e, q.y + (q.ty - q.y) * e, 1.6, 1.6); }
+        ctx.fillStyle = ink(0.55 * (1 - p * 0.9)); ctx.fillRect(q.x + (q.tx - q.x) * e, q.y + (q.ty - q.y) * e, 1.6, 1.6); }
       if (p > 0.55) setShown(true);
       if (p < 1) raf = requestAnimationFrame(loop); else ctx.clearRect(0, 0, w, h);
     };

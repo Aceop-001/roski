@@ -18,27 +18,27 @@ export function Beam() {
     <svg viewBox="0 0 760 240" role="img" aria-label="A check reads the contract's owner() and its passport, then returns one verdict to the API, SDK, CLI and badge" className="h-auto w-full">
       {EDGES.map(([a, b], i) => (
         <g key={i}>
-          <path d={curve(at(a), at(b))} fill="none" stroke="#e3e1da" strokeWidth="1.5" />
-          <path d={curve(at(a), at(b))} fill="none" stroke="#c8342b" strokeWidth="2" strokeLinecap="round" pathLength={100}
-                strokeDasharray="8 92" className="beam-run" style={{ animationDelay: `${i * 0.35}s` }} />
+          <path className="stroke-line" d={curve(at(a), at(b))} fill="none" strokeWidth="1.5" />
+          <path d={curve(at(a), at(b))} fill="none" strokeWidth="2" strokeLinecap="round" pathLength={100}
+                strokeDasharray="8 92" className="beam-run stroke-accent" style={{ animationDelay: `${i * 0.35}s` }} />
         </g>
       ))}
       {OUT.map((o, i) => {
         const y = 48 + i * 48;
         return (
           <g key={o}>
-            <path d={`M594 120 C 640 120, 640 ${y}, 676 ${y}`} fill="none" stroke="#e3e1da" strokeWidth="1.5" />
-            <path d={`M594 120 C 640 120, 640 ${y}, 676 ${y}`} fill="none" stroke="#0b0b0c" strokeWidth="2" strokeLinecap="round" pathLength={100}
-                  strokeDasharray="10 90" className="beam-run" style={{ animationDelay: `${1.2 + i * 0.2}s` }} />
-            <text x="684" y={y + 4} fontSize="12" fontFamily="Inter Tight Variable, sans-serif" fill="#0b0b0c">{o}</text>
+            <path className="stroke-line" d={`M594 120 C 640 120, 640 ${y}, 676 ${y}`} fill="none" strokeWidth="1.5" />
+            <path d={`M594 120 C 640 120, 640 ${y}, 676 ${y}`} fill="none" strokeWidth="2" strokeLinecap="round" pathLength={100}
+                  strokeDasharray="10 90" className="beam-run stroke-text" style={{ animationDelay: `${1.2 + i * 0.2}s` }} />
+            <text className="fill-text" x="684" y={y + 4} fontSize="12" fontFamily="Inter Tight Variable, sans-serif">{o}</text>
           </g>
         );
       })}
       {NODES.map((n) => (
         <g key={n.id}>
-          <rect x={n.x - 54} y={n.y - 26} width="108" height="52" rx="12" fill="#ffffff" stroke={n.id === "p" ? "#c8342b" : "#d6d3ca"} />
-          <text x={n.x} y={n.y - 3} textAnchor="middle" fontSize="13" fontWeight="650" fontFamily="Inter Tight Variable, sans-serif" fill="#0b0b0c">{n.t}</text>
-          <text x={n.x} y={n.y + 14} textAnchor="middle" fontSize="9.5" fontFamily="JetBrains Mono Variable, monospace" fill="#4a4a48">{n.s}</text>
+          <rect className={`fill-surface ${n.id === "p" ? "stroke-accent" : "stroke-line"}`} x={n.x - 54} y={n.y - 26} width="108" height="52" rx="12" />
+          <text className="fill-text" x={n.x} y={n.y - 3} textAnchor="middle" fontSize="13" fontWeight="650" fontFamily="Inter Tight Variable, sans-serif">{n.t}</text>
+          <text className="fill-muted" x={n.x} y={n.y + 14} textAnchor="middle" fontSize="9.5" fontFamily="JetBrains Mono Variable, monospace">{n.s}</text>
         </g>
       ))}
     </svg>

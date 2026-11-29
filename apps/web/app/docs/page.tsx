@@ -4,6 +4,7 @@ import Link from "next/link";
 import { api, API_URL } from "@/lib/api";
 import { endpointsOf } from "@/lib/openapi";
 import { Code } from "@/components/code";
+import { DocPages } from "@/components/doc-shell";
 import { SAFETY_NOTE } from "@/lib/verdict";
 import { SITE_URL } from "@/lib/site";
 
@@ -52,10 +53,13 @@ export default async function Docs() {
   const endpoints = oa.ok ? endpointsOf(oa.doc) : [];
   return (
     <div className="pt-10 sm:pt-14 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
-      <nav aria-label="On this page" className="hidden lg:block">
-        <ul className="sticky top-24 space-y-2 text-sm text-muted">
-          {SECTIONS.map(([id, l]) => <li key={id}><a href={`#${id}`} className="hover:text-text">{l}</a></li>)}
-        </ul>
+      <nav aria-label="Documentation" className="mb-8 lg:mb-0">
+        <div className="sticky top-24 space-y-6">
+          <DocPages current="/docs" />
+          <ul className="hidden space-y-2 border-l border-line pl-3 text-sm text-muted lg:block">
+            {SECTIONS.map(([id, l]) => <li key={id}><a href={`#${id}`} className="hover:text-text">{l}</a></li>)}
+          </ul>
+        </div>
       </nav>
       <article className="min-w-0 space-y-20">
         <header>
