@@ -63,6 +63,7 @@ export default async function Profile({ params }: Props) {
         <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-sm text-muted">
           <span className="break-all">{address}</span><CopyButton value={address} label="Copy address" />
           <a className="text-xs hover:text-text" href={explorerAddress(address, EXPLORER_URL)} rel="noreferrer noopener" target="_blank">Explorer ↗</a>
+          {pv.creator && <Link href={`/builder/${pv.creator}`} className="text-xs text-text underline underline-offset-4">View builder</Link>}
         </p>
       </header>
       <StaleBanner meta={c.meta} />

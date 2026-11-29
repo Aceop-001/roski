@@ -6,6 +6,7 @@ import { meta, type ApiDeps } from "./context.js";
 import { tokenBucket } from "./ratelimit.js";
 import { contractRoutes } from "./routes/contracts.js";
 import { directoryRoutes } from "./routes/directory.js";
+import { builderRoutes } from "./routes/builder.js";
 import { checkRoutes } from "./routes/check.js";
 import { resolveRoutes } from "./routes/resolve.js";
 import { badgeRoutes } from "./routes/badge.js";
@@ -47,6 +48,7 @@ export async function buildServer(deps: ApiDeps & { logger?: boolean }): Promise
 
   contractRoutes(app, deps);
   directoryRoutes(app, deps);
+  builderRoutes(app, deps);
   resolveRoutes(app, deps);
   checkRoutes(app, deps);
   badgeRoutes(app, deps);

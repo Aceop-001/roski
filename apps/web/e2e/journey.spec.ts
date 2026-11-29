@@ -66,7 +66,7 @@ test("explore → profile → check → claim (mocked wallet) → docs", async (
   // 5. Docs: every API route listed from the live OpenAPI document
   await page.goto("/docs");
   await expect(page.getByRole("heading", { name: "Build on Roski." })).toBeVisible();
-  await expect(page.locator("main").getByText(/^GET$/)).toHaveCount(11);   // 11 routes incl. /check (v3 P7), /summary + /directory (D-030)
+  await expect(page.locator("main").getByText(/^GET$/)).toHaveCount(12);   // 12 routes incl. /check (v3 P7), /summary + /directory (D-030), /builder (D-031)
   await noOverflow(page);
 });
 

@@ -38,6 +38,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           {stats.ok ? <><span className="font-mono text-text tabular">{fmtInt(stats.data.contracts_total)}</span> QIE contracts in our registry, </> : null}
           ranked by transactions we indexed in the last {stats.ok ? stats.data.window_hours : 72} h. Source published and passport ownership are separate checks.
         </p>
+        <p className="text-sm text-muted">Every contract has a deployer. <Link href="/directory?filter=all" className="text-text underline underline-offset-4">See builder profiles →</Link></p>
       </header>
       <StaleBanner meta={meta} />
 

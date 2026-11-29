@@ -7,7 +7,7 @@ export function buildOpenApi() {
   const schema = (s: z.ZodType) => z.toJSONSchema(s, { io: "output", unrepresentable: "any" });
   const components = { Meta: S.Meta, ApiError: S.ApiErrorBody, ContractListItem: S.ContractListItem, ContractProfile: S.ContractProfile,
     Tx: S.Tx, Resolve: S.Resolve, Check: S.Check, Stats: S.Stats, Health: S.Health,
-    DirectoryItem: S.DirectoryItem, Summary: S.Summary };
+    DirectoryItem: S.DirectoryItem, Summary: S.Summary, Builder: S.Builder };
   const env = (data: object) => ({ type: "object", required: ["data", "meta", "error"], properties: {
     data: data, meta: { $ref: "#/components/schemas/Meta" }, error: { anyOf: [{ $ref: "#/components/schemas/ApiError" }, { type: "null" }] } } });
   const ref = (n: string) => ({ $ref: `#/components/schemas/${n}` });
@@ -41,6 +41,8 @@ export function buildOpenApi() {
         parameters: [q("filter", { enum: ["all", "named", "verified"], default: "named" }), q("limit", { type: "integer", minimum: 1, maximum: 100 }),
           q("cursor", { type: "string" })],
         responses: { 200: json(env({ type: "array", items: ref("DirectoryItem") })), ...errors } } },
+      "/api/v1/builder/{address}": { get: { summary: "Builder profile: counts and up to 30 contracts deployed by this address (200 with zeros when none)",
+        parameters: [addr], responses: { 200: json(env(ref("Builder"))), ...errors } } },
       "/api/v1/stats": { get: { summary: "Indexer + registry stats", responses: { 200: json(env(ref("Stats"))) } } },
       "/api/v1/health": { get: { summary: "Health (no envelope)", responses: { 200: json(ref("Health")), 503: json(ref("Health"), "indexer > 500 blocks behind") } } },
       "/api/v1/openapi.json": { get: { summary: "This document", responses: { 200: { description: "OpenAPI 3.1" } } } },

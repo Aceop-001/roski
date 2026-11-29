@@ -161,6 +161,7 @@ export const DirectoryItem = z.object({
   tier: Tier,
   tier_source: TierSource,
   proposer: Address.nullable(),                 // set only when tier_source is "proposal"
+  creator: Address.nullable().default(null),    // deployer, when our indexer saw the deployment
   is_verified: z.boolean(),
   tx_count_indexed: z.number().int(),
   last_active_at: z.number().int().nullable(),
@@ -174,6 +175,26 @@ export const Summary = z.object({
   verified_source: z.number().int(),            // source published on the explorer
 });
 export type Summary = z.infer<typeof Summary>;
+
+export const BuilderTier = z.enum(["owner_verified", "self_declared", "unnamed"]);
+export const Builder = z.object({
+  address: Address,
+  display_name: z.string().nullable(),          // the builder address's own passport name, if it holds one
+  builder_tier: BuilderTier,
+  first_seen_block: z.number().int().nullable(),  // earliest creation block among its known contracts
+  first_seen: z.string().nullable(),            // that block's timestamp, read from chain; null if unavailable
+  contracts_deployed: z.number().int(),
+  source_verified: z.number().int(),
+  named: z.number().int(),                      // directory tier 0-3
+  owner_verified: z.number().int(),
+  total_transactions: z.number().int(),         // ours, indexed window
+  contracts: z.array(z.object({
+    address: Address, name: z.string().nullable(), tier: BuilderTier, source_verified: z.boolean(),
+    transactions: z.number().int(), href: z.string(),
+  })),
+  truncated: z.boolean(),                       // more than 30 contracts; the list holds the 30 most active
+});
+export type Builder = z.infer<typeof Builder>;
 
 export const DirectoryQuery = z.object({
   filter: z.enum(["all", "named", "verified"]).default("named"),

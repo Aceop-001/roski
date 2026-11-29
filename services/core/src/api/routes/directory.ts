@@ -8,7 +8,7 @@ const FILTERS = { all: "1 = 1", named: "tier IS NOT NULL", verified: "tier >= 2"
 
 export const directoryItem = (r: any) => ({
   address: r.address, name: r.directory_name ?? null, tier: r.tier ?? null, tier_source: r.tier_source ?? null,
-  proposer: r.tier_source === "proposal" ? r.proposal_proposer : null, is_verified: r.is_verified === 1,
+  proposer: r.tier_source === "proposal" ? r.proposal_proposer : null, creator: r.creator ?? null, is_verified: r.is_verified === 1,
   tx_count_indexed: r.tx_count_indexed, last_active_at: r.last_active_at ?? null,
 });
 

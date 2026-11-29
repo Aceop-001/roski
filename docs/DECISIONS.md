@@ -516,3 +516,18 @@ Owner brief "Nominate Tier v1.0", with three owner decisions after recon:
   `unused-return` that the try/catch form raised).
 - New response fields default to `null` in the shared schema so a web/SDK build never rejects an older API response
   during a staggered deploy.
+
+## D-031 — Builder Profiles and the Roski Lattice (2026-11-29)
+Owner brief "Builder Profiles", after recon and four owner decisions:
+- `first_seen`: the contracts table holds block numbers only, and block timestamps are kept for 72 h. The API returns
+  `first_seen_block` (earliest creation block) plus `first_seen` read once from chain and cached; null if the RPC fails.
+- Coverage disclosed: deployers are known only for contracts our indexer saw being deployed (80 of 334 at recon).
+- Tiers are passport-based: live passport + owner match → owner_verified, other live passport → self_declared, the
+  rest (proposals included) → unnamed.
+- `/directory` gains a small "by 0x…" builder link from a new additive `creator` field; no new column.
+- `display_name` is the builder address's own passport name, else null (Roski has no wallet names).
+- Responses keep the API's `{data, meta, error}` envelope (repo convention wins).
+- Geometry fixes to the brief, each with a test: plates fill from the top spoke (`spoke = (i + 4) % 6`) so a single
+  contract sits on the top spoke as the brief requires; plates rotate by θ + 90° so the long edge is tangential; outer
+  struts start at the inner plate's outer edge so no strut crosses a plate; the empty slots are drawn as a faint frame.
+- Invalid addresses are rejected before any streaming boundary, so the status is a real 404.

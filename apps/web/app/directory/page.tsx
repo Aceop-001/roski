@@ -69,6 +69,11 @@ export default async function Directory({ searchParams }: { searchParams: Promis
                     </span>
                     <span className="block font-mono text-xs text-muted">{shortAddr(c.address)}</span>
                   </Link>
+                  {c.creator && (
+                    <Link href={`/builder/${c.creator}`} className="col-span-2 -mt-1 font-mono text-[11px] text-muted underline-offset-4 hover:text-text hover:underline md:col-span-1 md:col-start-1 md:row-start-2">
+                      by {shortAddr(c.creator)}
+                    </Link>
+                  )}
                   <span className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-1">
                     <TierChip tier={c.tier} source={c.tier_source} />
                     {c.tier_source && <span className="text-[11px] text-muted">{c.tier_source === "derived" ? "explorer name" : c.tier_source}</span>}

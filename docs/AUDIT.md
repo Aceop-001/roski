@@ -515,3 +515,12 @@ asserts the null defaults), CLI 6/6. Typecheck 0, lint 0.
 E2E **14/14** against a local core on a copy of the mainnet DB (caught up to lag 1): 4 new directory specs; axe 0
 critical / 0 serious on 12 pages in light and dark. First run: axe `link-in-text-block` on the new claim link
 (colour-only) → underlined; journey route count 9 → 11.
+
+## Builder Profiles (D-031) — 2026-11-29
+Core **147/147** (9 new builder tests; ordering and truncation mutations each red, restored). Web **42/42** (10 new
+lattice geometry tests). SDK 7/7, CLI 6/6, forge 141/141. `npm run build` exit 0, typecheck 0, lint 0.
+E2E **20/20** (3 new builder specs: no circle/ellipse in the lattice, labelled focusable plates, dashed empty core,
+200 / 200 / 404). axe 0 critical / 0 serious on 13 pages, light and dark; first run caught plate label text missing from
+the link name and tier text below AA in dark mode → labels moved outside the links, text uses the theme's ok/warn.
+`/builder/[address]`: 218 KB transferred (shared framework JS + fonts; page chunk 2.45 kB); one client component
+(the lattice). No package.json or lockfile change.
