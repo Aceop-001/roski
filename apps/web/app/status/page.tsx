@@ -18,6 +18,9 @@ export default async function Status() {
     const lag = d.lag_blocks;
     return [
       { name: "API", state: "ok", value: "reachable", note: "This page was rendered from /api/v1/stats." },
+      { name: "Network", state: d.chain_id === 1990 ? "ok" : d.chain_id === null ? "warn" : "down",
+        value: d.chain_id === null ? "—" : `${d.chain_id === 1990 ? "QIE mainnet" : d.chain_id === 1983 ? "QIE testnet" : "chain"} · ${d.chain_id}`,
+        note: "Chain id returned by the RPC (eth_chainId) when the indexer started." },
       { name: "Indexer lag", state: lag === null ? "down" : lag < 12 ? "ok" : lag <= 500 ? "warn" : "down",
         value: fmtBlocks(lag), note: "Head minus indexed block. Under 12 is healthy; over 500 marks every response stale." },
       { name: "Indexed window", state: d.indexed_through === null ? "down" : "ok",

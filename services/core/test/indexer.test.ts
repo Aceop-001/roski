@@ -9,7 +9,7 @@ import { createRpc, RateLimited, RPC_BATCH_MAX } from "../src/rpc/client.js";
 import { AdaptivePool } from "../src/rpc/pool.js";
 import { fetchBatch, type BatchData } from "../src/indexer/blocks.js";
 import { commitBatch, commitGap, ReorgDetected } from "../src/indexer/commit.js";
-import { windowBlocksFor, initWindow } from "../src/indexer/run.js";
+import { windowBlocksFor, initWindow, startIndexer } from "../src/indexer/run.js";
 import { runFrontier } from "../src/indexer/frontier.js";
 import { rewind } from "../src/indexer/reorg.js";
 
@@ -387,5 +387,21 @@ describe("rolling window (v3 P3)", () => {
     db.prepare("DELETE FROM sync_state WHERE key = 'window_floor_block'").run();
     expect(initWindow(db, 2_000_000, 72)).toEqual({ windowStart: 1_000_000 - 71_681, created: false });
     expect(state("window_floor_block")).toBe(String(1_000_000 - 71_681));
+  });
+});
+
+describe("startIndexer boot (mainnet push P3)", () => {
+  const fakeRpc = (chain: string) => ({ call: async (m: string) => (m === "eth_chainId" ? chain : "0x3e8"), batch: async () => [] }) as any;
+
+  it("records the chain id confirmed by the RPC", async () => {
+    await startIndexer(db, { rpcUrl: "x", chainId: 1990, windowHours: 72, concurrency: 1, maxConcurrency: 1 },
+      { rpc: fakeRpc("0x7c6"), log: () => {}, stop: () => true });
+    expect(state("chain_id")).toBe("1990");
+  });
+
+  it("refuses a mismatched chain and records nothing", async () => {
+    await expect(startIndexer(db, { rpcUrl: "x", chainId: 1990, windowHours: 72, concurrency: 1, maxConcurrency: 1 },
+      { rpc: fakeRpc("0x7bf"), log: () => {}, stop: () => true })).rejects.toThrow(/chain id 1983, expected 1990/);
+    expect(state("chain_id")).toBeUndefined();
   });
 });

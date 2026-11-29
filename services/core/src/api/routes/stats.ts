@@ -12,7 +12,7 @@ export function statsRoutes(app: FastifyInstance, deps: ApiDeps) {
       return {
         head_block: head, indexed_through: through, lag_blocks: head !== null && through !== null ? head - through : null,
         window_start_block: ws, window_blocks: ws !== null && through !== null ? through - ws + 1 : null,
-        window_hours: deps.windowHours,
+        window_hours: deps.windowHours, chain_id: num("chain_id"),
         contracts_total: one("SELECT count(*) FROM contracts"),                         // always COUNT(*) of our table (§8)
         contracts_verified: one("SELECT count(*) FROM contracts WHERE is_verified = 1"),
         contracts_with_passport: one("SELECT count(*) FROM passports WHERE revoked_at IS NULL"),

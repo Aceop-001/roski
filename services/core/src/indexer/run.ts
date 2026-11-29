@@ -38,6 +38,7 @@ export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
 
   const chainId = Number(await rpc.call("eth_chainId", []));
   if (chainId !== cfg.chainId) throw new Error(`indexer: RPC chain id ${chainId}, expected ${cfg.chainId}`);
+  set.run("chain_id", String(chainId));                       // confirmed by the RPC, shown on /status
   let head = Number(await rpc.call("eth_blockNumber", []));
   set.run("head_block", String(head));                        // P0 finding: never serve the previous process's head
   const win = initWindow(db, head, cfg.windowHours);

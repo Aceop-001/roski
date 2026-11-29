@@ -126,6 +126,7 @@ export const Stats = z.object({
   window_start_block: z.number().int().nullable(),
   window_blocks: z.number().int().nullable(),          // indexed_through - window_start_block + 1 (v3 P3)
   window_hours: z.number(),
+  chain_id: z.number().int().nullable(),               // eth_chainId as confirmed by the indexer at boot
   contracts_total: z.number().int(),
   contracts_verified: z.number().int(),
   contracts_with_passport: z.number().int(),

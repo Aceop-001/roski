@@ -234,9 +234,14 @@ describe("GET /api/v1/badge/:address.svg", () => {
 describe("GET /api/v1/stats, /health, /openapi.json", () => {
   it("stats: every §10 field, counts from our tables", async () => {
     const r = body(await get("/api/v1/stats"));
-    expect(r.data).toEqual({ head_block: 1000, indexed_through: 995, lag_blocks: 5, window_start_block: 900, window_blocks: 96, window_hours: 72,
+    expect(r.data).toEqual({ head_block: 1000, indexed_through: 995, lag_blocks: 5, window_start_block: 900, window_blocks: 96, window_hours: 72, chain_id: null,
       contracts_total: 4, contracts_verified: 2, contracts_with_passport: 1, seed_status: "complete", seed_contract_count: 4,
       seed_completed_at: 1799990000, gaps: 0, reorgs_24h: 0, rpc_p95_ms: 537, last_sync: new Date((ts(995) + 1) * 1000).toISOString() });
+  });
+
+  it("stats: chain_id is the value the indexer confirmed with eth_chainId (null before the first boot)", async () => {
+    set("chain_id", "1990");
+    expect(body(await get("/api/v1/stats")).data.chain_id).toBe(1990);
   });
 
   it("health: 200 ok without envelope; 503 when the indexer is >500 behind or never ran", async () => {
