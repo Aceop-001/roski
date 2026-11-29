@@ -17,9 +17,10 @@ import { Mark } from "@/components/nav";
 import { Tabs } from "@/components/fx/tabs";
 import { Terminal } from "@/components/fx/terminal";
 import { Decrypt } from "@/components/fx/decrypt";
-import { SecurityScan } from "@/components/fx/security-scan";
+import { SigningDesk } from "@/components/fx/signing-desk";
 import { buildGuards } from "@/lib/guards";
 import { AtlasMap } from "@/components/atlas/atlas-map";
+import { GlideList } from "@/components/fx/glide-list";
 import { readSecurity } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
@@ -173,34 +174,33 @@ export default async function Home() {
 
       {/* Signing security, read live from the passport contract */}
       <section aria-labelledby="sec" className="pt-[var(--space-section)]">
-        <SectionHead id="sec" eyebrow="signing security"
-          title={<>One signature, <I>one</I> claim.</>}
-          lede="Claiming a name takes one signed message and one transaction from the same wallet. Below is the exact message a wallet shows for the next claim from the latest claimant, with real values from QIE mainnet." />
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-          {sec.ok ? (
-            <div className="card reveal min-w-0 overflow-hidden font-mono text-[12.5px] leading-6">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3 font-sans text-[14px]"><span className="font-medium text-text">Signature request</span><span className="font-mono text-[13px] text-faint">eip-712</span></div>
-              <pre tabIndex={0} aria-label="EIP-712 typed data the wallet displays" className="overflow-x-auto px-5 py-4 text-text">{[
-                `domain   name             "${sec.domain.name}"`,
-                `         version          "${sec.domain.version}"`,
-                `         chainId          ${sec.domain.chainId}`,
-                `         verifyingContract ${shortAddr(sec.domain.verifyingContract)}`,
-                ...(latest ? [
-                `message  contractAddr     ${shortAddr(latest.address)}   (${latest.name})`,
-                `         claimant         ${shortAddr(latest.owner)}`,
-                `         name             "<the name you type>"`,
-                `         commitHash       <optional build commit>`,
-                `         nonce            ${sec.nonce}`,
-                `         deadline         now + 1800 s`] : []),
-              ].join("\n")}</pre>
-              <div className="border-t border-line px-5 py-3 text-[12px]">
-                <span className="font-sans text-muted">Domain separator, recomputed here and checked against the contract: </span>
-                <span className="break-all text-text"><Decrypt text={sec.separator} duration={1400} /></span>
-              </div>
-            </div>
-          ) : <p className="text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
-          {sec.ok && <div className="reveal reveal-2 min-w-0"><SecurityScan guards={guards} block={`#${Number(sec.block).toLocaleString("en-US")}`} /></div>}
+        <div className="mb-10">
+          <SectionHead id="sec" eyebrow="signing security"
+            title={<>One signature, <I>one</I> claim.</>}
+            lede="Claiming a name takes one signed message and one transaction from the same wallet. This is the message a wallet shows for the next claim, filled with real values from QIE mainnet. Pick any protection to see which part of the message it guards." />
         </div>
+        {sec.ok ? (
+          <SigningDesk block={`#${Number(sec.block).toLocaleString("en-US")}`} separator={sec.separator}
+            domain={[
+              { key: "d.name", label: "name", value: `"${sec.domain.name}"` },
+              { key: "d.version", label: "version", value: `"${sec.domain.version}"` },
+              { key: "d.chainId", label: "chainId", value: String(sec.domain.chainId), note: "QIE mainnet" },
+              { key: "d.contract", label: "verifyingContract", value: shortAddr(sec.domain.verifyingContract), note: "BuildPassport" },
+            ]}
+            message={[
+              { key: "m.contract", label: "contractAddr", value: latest ? shortAddr(latest.address) : "0x…", note: latest ? `(${latest.name})` : undefined },
+              { key: "m.claimant", label: "claimant", value: latest ? shortAddr(latest.owner) : "your wallet" },
+              { key: "m.name", label: "name", value: '"the name you type"' },
+              { key: "m.commit", label: "commitHash", value: "optional build commit" },
+              { key: "m.nonce", label: "nonce", value: sec.nonce === null ? "—" : String(sec.nonce) },
+              { key: "m.deadline", label: "deadline", value: "now + 30 minutes" },
+            ]}
+            guards={guards.map((g, i) => ({ ...g, fields: [
+              ["d.name", "d.version", "d.chainId", "d.contract"],
+              ["d.name", "d.version", "d.chainId", "d.contract", "m.contract", "m.claimant", "m.name", "m.commit", "m.nonce", "m.deadline"],
+              ["m.nonce"], ["m.deadline"], ["m.claimant"], ["m.contract", "m.claimant"], ["m.contract"], ["d.contract"],
+            ][i] ?? [] }))} />
+        ) : <p className="text-sm text-muted">The live check couldn&apos;t run: {sec.reason}. Nothing is shown in its place.</p>}
       </section>
 
       {/* Most active */}
@@ -210,10 +210,10 @@ export default async function Home() {
           lede="Ranked by transactions in the indexed window. A name here is a claim, not an endorsement."
           action={<Link href="/explore" className="btn-line">Open the registry</Link>} />
         {top.ok && top.data.length ? (
-          <ol className="card mt-10 overflow-hidden">
+          <GlideList className="card mt-10 overflow-hidden p-1" label="Most active contracts">
             {top.data.map((c, i) => (
               <li key={c.address} className={i ? "border-t border-line" : undefined}>
-                <Link href={`/p/${c.address}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-4 py-4 hover:bg-surface-2 sm:px-6">
+                <Link href={`/p/${c.address}`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-4 py-4 sm:px-6">
                   <span className="font-mono text-[13px] text-faint tabular">{String(i + 1).padStart(2, "0")}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-[15px] font-medium text-text group-hover:text-accent">{c.name ?? <span className="text-muted">Unnamed contract</span>}</span>
@@ -225,7 +225,7 @@ export default async function Home() {
                 </Link>
               </li>
             ))}
-          </ol>
+          </GlideList>
         ) : <p className="mt-6 text-sm text-muted">No activity to show{top.ok ? " in the indexed window." : ` (${top.code}).`}</p>}
       </section>
 

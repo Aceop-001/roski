@@ -13,7 +13,7 @@ test("directory defaults to named rows and the filter switches to all contracts"
   await page.goto("/directory");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Directory");
   await expect(page.getByRole("link", { name: "Named", exact: true })).toHaveAttribute("aria-current", "true");
-  const named = page.locator("[data-testid=directory-rows] > li");
+  const named = page.locator("[data-testid=directory-rows] > li[data-tier]");
   await expect(named.first()).toBeVisible();
   expect(await page.locator("[data-testid=directory-rows] > li[data-tier=none]").count()).toBe(0);   // named only
   await page.getByRole("link", { name: "All contracts" }).click();
@@ -24,7 +24,7 @@ test("directory defaults to named rows and the filter switches to all contracts"
 test("tier chips map to their labels; derived names carry ~ and never a verified chip", async ({ page }) => {
   await page.goto("/directory?filter=all&limit=100");
   const labels: Record<string, RegExp> = { "3": /attested/i, "2": /owner-verified/i, "1": /self-declared/i, "0": /proposed/i, none: /derived|unnamed/i };
-  const rows = page.locator("[data-testid=directory-rows] > li");
+  const rows = page.locator("[data-testid=directory-rows] > li[data-tier]");
   const n = await rows.count();
   expect(n).toBeGreaterThan(0);
   for (let i = 0; i < n; i++) {
@@ -37,7 +37,7 @@ test("tier chips map to their labels; derived names carry ~ and never a verified
 
 test("claim CTA appears only on unnamed, derived and proposed rows, and on their contract page", async ({ page }) => {
   await page.goto("/directory?filter=all");
-  const rows = page.locator("[data-testid=directory-rows] > li");
+  const rows = page.locator("[data-testid=directory-rows] > li[data-tier]");
   const n = await rows.count();
   for (let i = 0; i < n; i++) {
     const tier = await rows.nth(i).getAttribute("data-tier");

@@ -42,14 +42,14 @@ export default async function Architecture() {
         <Figure caption={<>Live: head <span className="font-mono">#{live(st?.head_block)}</span>, lag <span className="font-mono">{live(st?.lag_blocks)}</span> blocks, <span className="font-mono">{live(st?.contracts_total)}</span> contracts, <span className="font-mono">{live(st?.contracts_with_passport)}</span> passports, RPC p95 <span className="font-mono">{live(st?.rpc_p95_ms)} ms</span>.</>}>
           <Flow title="System map" width={760} height={300}
             nodes={[
-              { id: "chain", x: 80, y: 80, label: "QIE mainnet", sub: `chain ${st?.chain_id ?? 1990}`, tone: "accent" },
-              { id: "explorer", x: 80, y: 220, label: "QIE explorer", sub: "seed + verified" },
-              { id: "core", x: 300, y: 150, w: 150, label: "Indexer + API", sub: `#${live(st?.indexed_through)}` },
-              { id: "db", x: 300, y: 260, label: "SQLite (WAL)", sub: "Railway volume" },
-              { id: "web", x: 530, y: 60, label: "Website", sub: "Next.js · Vercel" },
-              { id: "sdk", x: 530, y: 150, label: "SDK + CLI", sub: "from a clone" },
-              { id: "badge", x: 530, y: 240, label: "Badge + REST", sub: "/api/v1" },
-              { id: "you", x: 690, y: 150, w: 100, label: "You", sub: "read-only" },
+              { id: "chain", x: 80, y: 80, label: "QIE mainnet", about: "the chain itself; every block is read from it, nothing is written to it by the indexer.", sub: `chain ${st?.chain_id ?? 1990}`, tone: "accent" },
+              { id: "explorer", x: 80, y: 220, label: "QIE explorer", about: "seeds the registry with known contracts and tells us which have published source.", sub: "seed + verified" },
+              { id: "core", x: 300, y: 150, w: 150, label: "Indexer + API", about: "one process: follows blocks in order, keeps 72 hours of activity, and answers every API call.", sub: `#${live(st?.indexed_through)}` },
+              { id: "db", x: 300, y: 260, label: "SQLite (WAL)", about: "the indexer's database on a persistent Railway volume; it survives restarts.", sub: "Railway volume" },
+              { id: "web", x: 530, y: 60, label: "Website", about: "this site; it reads the API on the server, so your browser never talks to the indexer directly.", sub: "Next.js · Vercel" },
+              { id: "sdk", x: 530, y: 150, label: "SDK + CLI", about: "the same answers for code and terminals: resolve, check and list.", sub: "from a clone" },
+              { id: "badge", x: 530, y: 240, label: "Badge + REST", about: "embeddable SVG badges and the public JSON API.", sub: "/api/v1" },
+              { id: "you", x: 690, y: 150, w: 100, label: "You", about: "everything you see is read-only; claiming is done by your own wallet.", sub: "read-only" },
             ]}
             edges={[{ from: "chain", to: "core", label: "blocks" }, { from: "explorer", to: "core", label: "seed" }, { from: "core", to: "db" },
                     { from: "core", to: "web" }, { from: "core", to: "sdk" }, { from: "core", to: "badge" }, { from: "web", to: "you" }, { from: "sdk", to: "you" }, { from: "badge", to: "you" }]} />
@@ -78,10 +78,10 @@ export default async function Architecture() {
         <Figure caption={<>Live from the registry: {live(nClaimed)} claimed ({live(nVerified)} owner-verified), {live(nRevoked)} revoked.</>}>
           <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
             <Flow title="Passport lifecycle" width={600} height={200}
-              nodes={[{ id: "u", x: 70, y: 100, w: 110, label: "Unclaimed", sub: "no passport" },
-                      { id: "v", x: 280, y: 45, w: 150, label: "Owner-verified", sub: "owner() == claimant", tone: "accent" },
-                      { id: "s", x: 280, y: 155, w: 150, label: "Self-declared", sub: "owner() differs", tone: "accent" },
-                      { id: "r", x: 510, y: 100, w: 120, label: "Revoked", sub: "name freed" }]}
+              nodes={[{ id: "u", x: 70, y: 100, w: 110, label: "Unclaimed", about: "no passport yet; anyone who controls a wallet can claim a name for it.", sub: "no passport" },
+                      { id: "v", x: 280, y: 45, w: 150, label: "Owner-verified", about: "the contract's owner() matched the wallet that claimed it.", sub: "owner() == claimant", tone: "accent" },
+                      { id: "s", x: 280, y: 155, w: 150, label: "Self-declared", about: "claimed, but owner() didn't match (or doesn't exist); labelled honestly.", sub: "owner() differs", tone: "accent" },
+                      { id: "r", x: 510, y: 100, w: 120, label: "Revoked", about: "burned by the holder or the admin; the name is free again and only the last holder can re-claim.", sub: "name freed" }]}
               edges={[{ from: "u", to: "v", label: "claim" }, { from: "u", to: "s", label: "claim" }, { from: "v", to: "r" }, { from: "s", to: "r" }, { from: "r", to: "s", dashed: true, label: "re-claim" }]} />
             <div className="flex gap-3 justify-self-center"><Seal name="owner-verified" verified size={96} /><Seal name="self-declared" verified={false} size={96} /></div>
           </div>
@@ -97,11 +97,11 @@ export default async function Architecture() {
       <DocSection id="gate" title="RoskiGate tiers" lede="A read-only contract other protocols call: isEligible(who, tier). Every dependency call is a 30,000-gas staticcall; reverts, empty or malformed answers count as false, and the gate itself never reverts.">
         <Figure caption={<>Live wiring: passport {shortAddr(ROSKI_CONTRACTS[0].address)}, validators {shortAddr(ROSKI_CONTRACTS[1].address)}, gate {shortAddr(ROSKI_CONTRACTS[2].address)}, QUSDC 0x3F43…5DA5 (6 decimals), QIE ID reverse resolver 0x76ec…171e.</>}>
           <Flow title="RoskiGate tiers" width={760} height={250}
-            nodes={[{ id: "t1", x: 110, y: 70, w: 170, label: "Tier 1 · Named", sub: "passport or validator name" },
-                    { id: "t2", x: 380, y: 70, w: 170, label: "Tier 2 · Pro", sub: "named + ≥ 25 QUSDC", tone: "accent" },
-                    { id: "t3", x: 650, y: 70, w: 170, label: "Tier 3 · Protocol", sub: "Pro + QIE ID or validator", tone: "accent" },
-                    { id: "q", x: 380, y: 190, w: 150, label: "QUSDC.balanceOf", sub: "30k gas cap" },
-                    { id: "id", x: 650, y: 190, w: 150, label: "QIE ID resolve()", sub: "30k gas cap" }]}
+            nodes={[{ id: "t1", x: 110, y: 70, w: 170, label: "Tier 1 · Named", about: "has a Roski passport name or a validator name.", sub: "passport or validator name" },
+                    { id: "t2", x: 380, y: 70, w: 170, label: "Tier 2 · Pro", about: "Tier 1, and holds at least 25 QUSDC.", sub: "named + ≥ 25 QUSDC", tone: "accent" },
+                    { id: "t3", x: 650, y: 70, w: 170, label: "Tier 3 · Protocol", about: "Tier 2, and has a QIE ID or a validator name.", sub: "Pro + QIE ID or validator", tone: "accent" },
+                    { id: "q", x: 380, y: 190, w: 150, label: "QUSDC.balanceOf", about: "the balance read RoskiGate makes, capped at 30,000 gas.", sub: "30k gas cap" },
+                    { id: "id", x: 650, y: 190, w: 150, label: "QIE ID resolve()", about: "the QIE ID reverse lookup, capped at 30,000 gas.", sub: "30k gas cap" }]}
             edges={[{ from: "t1", to: "t2", label: "and" }, { from: "t2", to: "t3", label: "and" }, { from: "q", to: "t2" }, { from: "id", to: "t3" }]} />
         </Figure>
       </DocSection>
@@ -122,12 +122,12 @@ export default async function Architecture() {
           ? <>Read from chain at block <span className="font-mono">#{fmtInt(Number(sec.block))}</span>: deployer {shortAddr(ROSKI_ROLES.deployer)} admin = <span className="font-mono">{String(sec.deployerIsAdmin)}</span>; owner {shortAddr(ROSKI_ROLES.owner)} admin = <span className="font-mono">{String(sec.ownerIsAdmin)}</span>; {String(sec.totalClaims)} claims in total.</>
           : <>Live role read unavailable: {sec.reason}.</>}>
           <Flow title="Deployment and authority" width={760} height={250}
-            nodes={[{ id: "v", x: 100, y: 70, label: "Vercel", sub: "website" }, { id: "r", x: 100, y: 180, label: "Railway", sub: "API + indexer + volume" },
-                    { id: "bp", x: 400, y: 60, w: 150, label: "BuildPassport", sub: shortAddr(ROSKI_CONTRACTS[0].address), tone: "accent" },
-                    { id: "vn", x: 400, y: 125, w: 150, label: "ValidatorNames", sub: shortAddr(ROSKI_CONTRACTS[1].address) },
-                    { id: "g", x: 400, y: 190, w: 150, label: "RoskiGate", sub: shortAddr(ROSKI_CONTRACTS[2].address) },
-                    { id: "o", x: 660, y: 60, w: 150, label: "Owner wallet", sub: `${shortAddr(ROSKI_ROLES.owner)} · admin`, tone: "ok" },
-                    { id: "d", x: 660, y: 180, w: 150, label: "Deployer", sub: `${shortAddr(ROSKI_ROLES.deployer)} · no role` }]}
+            nodes={[{ id: "v", x: 100, y: 70, label: "Vercel", about: "hosts the website.", sub: "website" }, { id: "r", x: 100, y: 180, label: "Railway", about: "hosts the indexer, the API and its database volume.", sub: "API + indexer + volume" },
+                    { id: "bp", x: 400, y: 60, w: 150, label: "BuildPassport", about: "the soulbound passport contract; source verified on the explorer.", sub: shortAddr(ROSKI_CONTRACTS[0].address), tone: "accent" },
+                    { id: "vn", x: 400, y: 125, w: 150, label: "ValidatorNames", about: "lets a validator name its own signing key.", sub: shortAddr(ROSKI_CONTRACTS[1].address) },
+                    { id: "g", x: 400, y: 190, w: 150, label: "RoskiGate", about: "a read-only contract other protocols call to gate access by identity.", sub: shortAddr(ROSKI_CONTRACTS[2].address) },
+                    { id: "o", x: 660, y: 60, w: 150, label: "Owner wallet", about: "holds the admin, pauser and attestor roles.", sub: `${shortAddr(ROSKI_ROLES.owner)} · admin`, tone: "ok" },
+                    { id: "d", x: 660, y: 180, w: 150, label: "Deployer", about: "a throwaway key that deployed the contracts and then gave up every role.", sub: `${shortAddr(ROSKI_ROLES.deployer)} · no role` }]}
             edges={[{ from: "v", to: "r", label: "server-side reads" }, { from: "r", to: "bp", label: "events + reads" }, { from: "r", to: "vn" }, { from: "o", to: "bp", label: "admin · pause · attest" }, { from: "d", to: "g", dashed: true, label: "deployed, then renounced" }]} />
         </Figure>
       </DocSection>

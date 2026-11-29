@@ -563,3 +563,52 @@ own phase. Positions never change from the animation. Owner-verified = cell with
 self-declared = double membrane (amber), proposed = flagella, no Roski name = jelly with an inner bell; source not
 published = dotted membrane. The loop pauses when the map is off-screen or the tab is hidden, and draws once, still,
 under prefers-reduced-motion.
+
+## D-035 — Motion pass: dock navigation, spring cursor, gliding lists (2026-11-29)
+Owner references: ui-layouts Mac-Genie (dock), cursify Canvas Cursor, aurabulk leaderboards.
+- Home Atlas preview zooms with the plain wheel, like /atlas (the Ctrl/⌘ requirement and hint are removed, at the
+  owner's request). One-finger swipes on phones still scroll the page.
+- Navigation behaves like a desktop dock (`components/fx/dock.tsx`): links swell up to 16% by distance to the cursor
+  and settle back; an accent dot marks the current page. Fine pointers only; off under reduced motion.
+- Cursor (`components/fx/canvas-cursor.tsx`): Roski's own implementation of the spring-chain trail technique (16 strands
+  × 34 nodes, warm hue drifting around the stamp red; additive in dark, normal blend in light). The cursify source was
+  read for behaviour only — the repository carries no licence file, so none of its code is used. Draws only while the
+  strands move; fine pointers only; off under reduced motion.
+- Lists (`components/fx/glide-list.tsx`): rows rise in with a 32 ms stagger and one highlight glides between rows
+  (home "Most active", /explore, /directory). Stats count up (home, directory, atlas) with the real value in the DOM
+  for screen readers and tests.
+- aurabulk.xyz and cursify.ui-layouts.com do not resolve from the build sandbox; the leaderboard motion follows the
+  owner's description, not a viewed page.
+
+## D-036 — Signing desk, vital signs, explorable diagrams, segmented filters (2026-11-29)
+Owner request, built with the frontend-design guidance (one orchestrated moment, motion that answers the reader).
+- Home "One signature, one claim" is now the signing desk: the live EIP-712 message beside the eight protections;
+  selecting one lights the exact fields it guards. A single guided tour runs the first time the desk is seen; any
+  click hands control to the reader and the tour never restarts on its own (a first build restarted it after a click
+  that scrolled the desk into view — caught on screenshot, fixed).
+- /status leads with a heartbeat that beats on each block the indexer commits (polled every 4 s), lag against the 12 and
+  500 thresholds, and RPC latency samples labelled as taken while the page is open; the eight checks stay, each with a
+  light and a plain note.
+- Architecture and security diagrams are explorable (hover, tap or tab a box: its links light, a note explains it);
+  the claim sequence steps, plays and pauses; the frontier can pause and hold one batch to show the checkpoint waiting.
+- Explore and Directory filters use the Atlas's segmented control (links, so filters stay shareable).
+- axe caught unselected desk rows at 45 % opacity (contrast) and diagram aria-labels that differed from visible text;
+  both fixed (dimming removed; visible text is the accessible name).
+
+## D-037 — Builder Atlas and the drifting dot field (2026-11-29)
+- Every builder page with known deployments shows "This builder on the Atlas": the builder, every contract it
+  deployed and every wallet that called them (`lib/atlas-subgraph.ts`, tested), fully interactive, opening with the
+  builder selected.
+- Behind every Atlas map sits a braille dot field (`components/fx/ascii-field.tsx`) that drifts on its own: three wave
+  sources on slow independent paths; no pointer input. Roski's own implementation of the wave-interference technique
+  read in cursify's "delicate ASCII dots" (no licence file there, so no code reused). The first build cost the map
+  ~70 % of its frame rate (one fillStyle per glyph); batching into six opacity levels, 18 px cells and 12 fps brought it
+  to 44 fps vs 56 without the field in the same software-rendered test. Paused off-screen and in hidden tabs; a still
+  frame under reduced motion.
+
+## D-038 — Builder pages show only the Atlas; slower blue dot field (2026-11-29)
+Owner request. The Roski Lattice (D-031) is removed from builder pages along with its component, geometry module and
+10 tests (no other page used them); the builder's Atlas now sits directly under the stats, with a plain empty state
+when no deployments are known. The tier labels the contracts table needs live in `lib/builder-tier.ts`. The dot field
+behind every Atlas drifts at 30 % of its former speed and redraws at 20 fps for smaller, smoother steps, in blue
+(#60A5FA on dark, #2563EB on paper).

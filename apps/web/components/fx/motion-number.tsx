@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionOK } from "./use-motion";
 
 /** (11) Counts up to a real value the first time it scrolls into view; tabular digits, no layout shift. */
-export function MotionNumber({ value, className }: { value: number; className?: string }) {
+export function MotionNumber({ value, className, testId }: { value: number; className?: string; testId?: string }) {
   const ok = useMotionOK();
   const ref = useRef<HTMLSpanElement>(null);
   const [v, setV] = useState(value);
@@ -20,5 +20,5 @@ export function MotionNumber({ value, className }: { value: number; className?: 
     io.observe(ref.current);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [ok, value]);
-  return <span ref={ref} className={`tabular ${className ?? ""}`}><span className="sr-only">{value.toLocaleString("en-US")}</span><span aria-hidden="true">{v.toLocaleString("en-US")}</span></span>;
+  return <span ref={ref} className={`tabular ${className ?? ""}`}><span className="sr-only" data-testid={testId}>{value.toLocaleString("en-US")}</span><span aria-hidden="true">{v.toLocaleString("en-US")}</span></span>;
 }

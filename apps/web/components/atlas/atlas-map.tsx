@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Atlas, AtlasNode } from "@roski/shared";
 import { components, createSim, fitTransform, islandAnchors, radiusFor, type SimNode } from "@/lib/atlas-sim";
 import { breathe, cellKind, cellPhase, membrane, type CellKind } from "@/lib/atlas-cell";
+import { AsciiField } from "@/components/fx/ascii-field";
 
 type View = { k: number; x: number; y: number };
 type Options = { wallets: boolean; calls: boolean; deploys: boolean; isolated: boolean };
@@ -43,13 +44,12 @@ const alpha = (hex: string, a: number) => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 
-export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boolean }) {
+export function AtlasMap({ data, compact = false, initialSelected = null }: { data: Atlas; compact?: boolean; initialSelected?: string | null }) {
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const [opts, setOpts] = useState<Options>({ wallets: true, calls: true, deploys: true, isolated: false });
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialSelected);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [query, setQuery] = useState("");
-  const [hint, setHint] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {   // "/" jumps to the search, like the references' ⌘K field
     const onKey = (e: KeyboardEvent) => {
@@ -273,13 +273,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
       drag = null;
     };
     const leave = () => { st.current.hover = null; setHover(null); kick(); };
-    let hintTimer = 0;
-    const wheel = (e: WheelEvent) => {
-      if (compact && !e.ctrlKey && !e.metaKey) {   // inside a page: let the page scroll, zoom with Ctrl/⌘
-        setHint(true); clearTimeout(hintTimer); hintTimer = window.setTimeout(() => setHint(false), 1400); return;
-      }
-      e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
-    };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); };
     const dbl = (e: MouseEvent) => {   // double-click a shape to release it back to the layout
       const r = c.getBoundingClientRect(), n = hit(e.clientX - r.left, e.clientY - r.top);
       if (n) { st.current.sim?.unpin(n.id).reheat(0.3); kick(); }
@@ -292,7 +286,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
       c.removeEventListener("pointercancel", up); c.removeEventListener("pointerleave", leave); c.removeEventListener("wheel", wheel); c.removeEventListener("dblclick", dbl);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kick, zoomAt, compact]);
+  }, [kick, zoomAt]);
 
   const onKey = (e: React.KeyboardEvent) => {
     const s = st.current, step = 60;
@@ -355,8 +349,9 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
           </div>
         </div>
 
-        <div ref={wrap} className={`relative overflow-hidden rounded-[14px] border border-line bg-surface ${compact ? "h-[460px] sm:h-[540px]" : "h-[min(74vh,760px)] min-h-[480px]"}`}>
-          <canvas ref={canvas} tabIndex={0} onKeyDown={onKey} className={`block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-accent ${compact ? "touch-pan-y" : "touch-none"}`}
+        <div ref={wrap} className={`relative overflow-hidden rounded-panel border border-line bg-surface-a ${compact ? "h-[460px] sm:h-[540px]" : "h-[min(74vh,760px)] min-h-[480px]"}`}>
+          <AsciiField className="absolute inset-0 h-full w-full" />
+          <canvas ref={canvas} tabIndex={0} onKeyDown={onKey} className={`relative block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-accent ${compact ? "touch-pan-y" : "touch-none"}`}
                   role="img" aria-label={`Roski Atlas: ${graph.nodes.length} nodes and ${graph.links.length} links. Drag to pan, scroll or pinch to zoom, arrow keys and + / − on the keyboard, Escape to clear.`} />
 
           <ul className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-md border border-line bg-surface/90 px-2.5 py-1.5 text-[11px] text-muted" aria-label="Legend">
@@ -369,11 +364,6 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
             <li className="flex items-center gap-1.5"><Glyph kind="line" />called</li>
             <li>colour = cluster</li>
           </ul>
-          {hint && (
-            <p className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md border border-line bg-surface px-3 py-1.5 text-xs text-text">
-              Hold Ctrl (⌘ on Mac) and scroll to zoom
-            </p>
-          )}
           {hov && hover && (
             <div role="tooltip" className="pointer-events-none absolute z-10 max-w-[240px] rounded-md border border-line bg-surface px-3 py-2 text-xs text-text"
                  style={{ left: Math.min(hover.x + 14, (st.current.size.w || 400) - 250), top: hover.y + 14 }}>
@@ -391,7 +381,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
       </div>
 
       {!compact && (
-        <aside aria-label="Selected node" className="rounded-[14px] border border-line bg-surface p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
+        <aside aria-label="Selected node" className="rounded-panel border border-line bg-surface-a p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
           {!sel ? (
             <div className="text-sm text-muted">
               <p className="font-medium text-text">Click any cell or wallet</p>

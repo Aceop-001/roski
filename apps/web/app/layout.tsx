@@ -4,6 +4,7 @@ import "@fontsource-variable/jetbrains-mono/index.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
 import { Footer } from "@/components/footer";
+import { CanvasCursor } from "@/components/fx/canvas-cursor";
 import { Nav } from "@/components/nav";
 import { Ribbons } from "@/components/fx/ribbons";
 import { SITE_URL } from "@/lib/site";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Nav />
         <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">{children}</main>
         <Footer />
+        <CanvasCursor />
       </body>
     </html>
   );

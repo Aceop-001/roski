@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
 import { fmtInt, isAddress, shortAddr } from "@/lib/format";
-import { TIER_STYLE, type LatticeTier } from "@/lib/lattice";
-import { RoskiLattice } from "@/components/roski-lattice";
+import { TIER_LABEL } from "@/lib/builder-tier";
+import { AtlasMap } from "@/components/atlas/atlas-map";
+import { builderSubgraph } from "@/lib/atlas-subgraph";
 
 export const revalidate = 60;
 type Props = { params: Promise<{ address: string }> };
@@ -20,7 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description: `${d.contracts_deployed} contract${d.contracts_deployed === 1 ? "" : "s"} deployed, ${d.source_verified} with published source, ${d.named} named on Roski.` };
 }
 
-const TIERS: LatticeTier[] = ["owner_verified", "self_declared", "unnamed"];
 
 export default async function BuilderPage({ params }: Props) {
   const { address: raw } = await params;
@@ -40,20 +40,21 @@ export default async function BuilderPage({ params }: Props) {
   );
 }
 
-/** Same footprint as BuilderBody: title row, stats row, a 640 x 700 lattice box. No layout shift when data arrives. */
+/** Same footprint as BuilderBody: title row, stats row, the Atlas map box. No layout shift when data arrives. */
 function BuilderSkeleton({ address }: { address: string }) {
   return (
     <div aria-busy="true">
       <h1 className="display mt-2 font-mono text-[clamp(34px,5vw,60px)]" title={address}>{shortAddr(address)}</h1>
       <div className="shimmer mt-5 h-7 w-96 max-w-full" />
-      <div className="mx-auto mt-10 aspect-[640/700] w-full max-w-[640px] rounded-panel border border-line" />
+      <div className="mt-10 h-[min(74vh,760px)] min-h-[480px] w-full rounded-panel border border-line" />
     </div>
   );
 }
 
 async function BuilderBody({ address }: { address: string }) {
-  const b = await api.builder(address);
+  const [b, atlas] = await Promise.all([api.builder(address), api.atlas()]);
   const d = b.ok ? b.data : null;
+  const near = atlas.ok ? builderSubgraph(atlas.data, address) : null;
   const stat = (v: number | undefined) => (v === undefined ? "—" : fmtInt(v));
 
   return (
@@ -79,27 +80,20 @@ async function BuilderBody({ address }: { address: string }) {
           <Link href={`/builder/${address}`} className="mt-3 inline-block text-sm text-accent underline underline-offset-4">Try again</Link>
         </section>
       ) : (<>
-        <section aria-labelledby="lattice-h" className="mt-10">
-          <h2 id="lattice-h" className="sr-only">Lattice</h2>
-          {d.contracts_deployed === 0 ? (
-            <div className="rounded-panel border border-line p-4">
-              <RoskiLattice address={address} contracts={[]} builderTier={d.builder_tier} />
-              <p className="text-center text-sm text-muted">No contracts deployed by this address that Roski has seen.</p>
+        <section aria-labelledby="atlas-h" className="mt-10">
+          <h2 id="atlas-h" className="sr-only">This builder on the Atlas</h2>
+          {near && near.links.length > 0 ? (<>
+            <p className="mb-5 max-w-[66ch] text-[14.5px] leading-7 text-muted">
+              The builder, every contract it deployed, and every wallet that called them in our indexed window.
+              Drag, zoom and click anything to follow the connections. The full map is on <Link href="/atlas" className="text-text underline underline-offset-4">the Atlas</Link>.
+            </p>
+            <AtlasMap data={near} initialSelected={address} />
+          </>) : (
+            <div className="rounded-card border border-line bg-surface-a p-6">
+              <p className="text-text">No contracts deployed by this address that Roski has seen.</p>
+              <p className="mt-1 text-sm text-muted">Deployers are known only for contracts our indexer saw being deployed. <Link href="/atlas" className="text-text underline underline-offset-4">Explore the Atlas</Link> to find others.</p>
             </div>
-          ) : (
-            <RoskiLattice address={address} contracts={d.contracts} builderTier={d.builder_tier} />
           )}
-          <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Lattice — six spokes, five rings, thirty slots</p>
-          <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-muted" aria-label="Legend">
-            {TIERS.map((t) => (
-              <li key={t} className="flex items-center gap-2">
-                <span aria-hidden className="inline-block h-3 w-5 rounded-xs border" style={{ borderColor: TIER_STYLE[t].color, backgroundColor: `color-mix(in srgb, ${TIER_STYLE[t].color} 20%, transparent)` }} />
-                {TIER_STYLE[t].label}
-              </li>
-            ))}
-            <li className="flex items-center gap-2"><span aria-hidden className="inline-block h-3 w-5 rounded-xs border border-dashed border-muted" />Source not published</li>
-            <li>Plate width = transactions</li>
-          </ul>
         </section>
 
         {d.contracts.length > 0 && (
@@ -115,7 +109,7 @@ async function BuilderBody({ address }: { address: string }) {
                     <tr key={c.address}>
                       <td className="px-4 py-2.5 font-mono"><Link href={c.href} className="text-text underline-offset-4 hover:underline">{shortAddr(c.address)}</Link></td>
                       <td className="px-4 py-2.5">{c.name ?? "—"}</td>
-                      <td className={`px-4 py-2.5 ${c.tier === "owner_verified" ? "text-ok" : c.tier === "self_declared" ? "text-warn" : "text-muted"}`}>{TIER_STYLE[c.tier].label}</td>
+                      <td className={`px-4 py-2.5 ${c.tier === "owner_verified" ? "text-ok" : c.tier === "self_declared" ? "text-warn" : "text-muted"}`}>{TIER_LABEL[c.tier]}</td>
                       <td className="px-4 py-2.5 text-right font-mono tabular">{fmtInt(c.transactions)}</td>
                       <td className="px-4 py-2.5 text-muted">{c.source_verified ? "published" : "not published"}</td>
                     </tr>

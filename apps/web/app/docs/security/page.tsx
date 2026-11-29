@@ -68,11 +68,11 @@ export default async function Security() {
       <DocSection id="layers" title="Measures by layer" lede="Each layer only trusts what the layer below can prove.">
         <Figure caption={<>Contracts: BuildPassport {shortAddr(ROSKI_CONTRACTS[0].address)}, ValidatorNames {shortAddr(ROSKI_CONTRACTS[1].address)}, RoskiGate {shortAddr(ROSKI_CONTRACTS[2].address)} — all three source-verified on the QIE explorer.</>}>
           <Flow title="Security layers" width={760} height={250}
-            nodes={[{ id: "web", x: 100, y: 70, w: 150, label: "Website", sub: "no keys · no cookies" },
-                    { id: "w", x: 310, y: 70, w: 150, label: "Your wallet", sub: "keys never leave it", tone: "ok" },
-                    { id: "c", x: 530, y: 70, w: 170, label: "BuildPassport", sub: "EIP-712 · nonce · soulbound", tone: "accent" },
-                    { id: "api", x: 100, y: 190, w: 150, label: "API", sub: "read-only · rate-limited" },
-                    { id: "o", x: 530, y: 190, w: 150, label: "Your contract's owner()", sub: "staticcall · 30k gas cap" }]}
+            nodes={[{ id: "web", x: 100, y: 70, w: 150, label: "Website", about: "shows the message and asks your wallet to sign; it holds no keys and sets no cookies.", sub: "no keys · no cookies" },
+                    { id: "w", x: 310, y: 70, w: 150, label: "Your wallet", about: "signs and sends the claim itself; your keys never leave it.", sub: "keys never leave it", tone: "ok" },
+                    { id: "c", x: 530, y: 70, w: 170, label: "BuildPassport", about: "checks domain, nonce, deadline and signer, then mints a soulbound passport.", sub: "EIP-712 · nonce · soulbound", tone: "accent" },
+                    { id: "api", x: 100, y: 190, w: 150, label: "API", about: "read-only and rate-limited; it can't change anything on chain.", sub: "read-only · rate-limited" },
+                    { id: "o", x: 530, y: 190, w: 150, label: "Your contract's owner()", about: "asked once at claim time, with a 30,000-gas cap.", sub: "staticcall · 30k gas cap" }]}
             edges={[{ from: "web", to: "w", dashed: true, label: "asks to sign" }, { from: "w", to: "c", label: "signs + submits" }, { from: "c", to: "o" }, { from: "api", to: "web", label: "reads" }]} />
         </Figure>
         <div className="grid gap-3 md:grid-cols-3">
