@@ -39,7 +39,7 @@ Roski adds that missing layer:
 
 ## Live on QIE mainnet
 
-All four contracts are deployed on QIE mainnet (chain 1990) and source-verified on the QIE explorer.
+All five contracts are deployed on QIE mainnet (chain 1990) and source-verified on the QIE explorer.
 
 | Contract | Address | Role |
 |---|---|---|
@@ -47,6 +47,7 @@ All four contracts are deployed on QIE mainnet (chain 1990) and source-verified 
 | `ValidatorNames` | [`0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6`](https://mainnet.qie.digital/address/0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6) | Validators name their own signing key |
 | `RoskiGate` | [`0xb3022B4736BD2AEC04F4662eB7661886C4B6F650`](https://mainnet.qie.digital/address/0xb3022B4736BD2AEC04F4662eB7661886C4B6F650) | `isEligible(who, tier)` for identity-gated access |
 | `RoskiDirectory` | [`0x7830Eb514aB4154C77dC4d346376dB9B87CB0294`](https://mainnet.qie.digital/address/0x7830Eb514aB4154C77dC4d346376dB9B87CB0294) | Name proposals and one tier for every contract |
+| `RoskiEndorse` | [`0x2f5E5199F874356AD196226C4B96f1FFbd52A38b`](https://mainnet.qie.digital/address/0x2f5E5199F874356AD196226C4B96f1FFbd52A38b) | Any wallet can endorse a contract once, and revoke it |
 
 Every deployment, role transfer and claim transaction is listed in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
@@ -188,7 +189,7 @@ Copy `.env.example` to `.env` first. The indexer needs no private key; keys are 
 ```
 apps/web             Next.js website (explore, directory, check, claim, docs, status)
 services/core        Indexer, explorer seed, passport sync and REST API (Fastify + SQLite)
-packages/contracts   BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory (Solidity, Foundry)
+packages/contracts   BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory, RoskiEndorse (Solidity, Foundry)
 packages/shared      Zod schemas shared by the API, SDK and OpenAPI document
 packages/sdk         TypeScript client
 packages/cli         roski resolve | check | list
@@ -202,11 +203,11 @@ Tailwind 4 · wagmi. Hosted on Vercel (web) and Railway (API).
 
 | Suite | Command | Tests |
 |---|---|---:|
-| Contracts (unit, fuzz, gas) | `cd packages/contracts && forge test` | 118 |
-| Indexer and API | `npm test -w @roski/core` | 138 |
-| Website | `npm test -w @roski/web` | 32 |
+| Contracts (unit, fuzz, gas) | `cd packages/contracts && forge test` | 141 |
+| Indexer and API | `npm test -w @roski/core` | 147 |
+| Website | `npm test -w @roski/web` | 42 |
 | SDK / CLI | `npm test -w @roski/sdk` · `-w @roski/cli` | 7 / 6 |
-| End-to-end + accessibility | `cd apps/web && ./e2e/run-local.sh` | 14 |
+| End-to-end + accessibility | `cd apps/web && ./e2e/run-local.sh` | 20 |
 
 `BuildPassport` has 100% line coverage and Slither reports no high or medium findings on any contract. Results and
 methods are recorded in [`docs/AUDIT.md`](docs/AUDIT.md); there has been no third-party audit.

@@ -9,7 +9,7 @@ Sequence (owner rule, D-003): **local → QIE testnet → testnet acceptance →
 | 3. Testnet verification + acceptance | on-chain acceptance checks **pass** on both deployments; explorer source verification **pending** — the explorer has not indexed either creation tx (D-007) |
 | ValidatorNames (v3 P4) | local **done** · testnet **deployed** (below) · mainnet not started |
 | RoskiGate (v3 P6) | local **done** · testnet **deployed** (below) · mainnet not started |
-| 4. QIE mainnet | **deployed + source verified** 2026-11-29 (BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory) — below |
+| 4. QIE mainnet | **deployed + source verified** 2026-11-29 (BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory, RoskiEndorse) — below |
 
 ## QIE MAINNET (chain 1990) — 2026-11-29 — owner-directed (mainnet push prompt), deployer funded by the owner
 
@@ -91,6 +91,17 @@ On chain (`cast call`): `DemoTarget.owner()` = deployer · `resolve` → claimed
 false, revoked false · `nameOf` = `"roski-demo"` · `ownerOf(id)` = deployer · `locked(id)` = **true** · `totalClaims` = 1 ·
 `transferFrom` (eth_call) reverts `0xa4420a95` = `Soulbound()`. The passport is held by the throwaway deployer
 (soulbound, so it cannot move); the owner wallet holds the admin role and can revoke it.
+
+## RoskiEndorse — QIE MAINNET (chain 1990) — 2026-11-29 — owner-approved ("go")
+
+| Contract | Address | Deploy tx | Block | Status | gasUsed | Source |
+|---|---|---|---:|---|---:|---|
+| `RoskiEndorse` | [`0x2f5E5199F874356AD196226C4B96f1FFbd52A38b`](https://mainnet.qie.digital/address/0x2f5E5199F874356AD196226C4B96f1FFbd52A38b) | [`0xc832bf7e84abb74852d41694740917e27c958a152661dad308f146daa5e3ca69`](https://mainnet.qie.digital/tx/0xc832bf7e84abb74852d41694740917e27c958a152661dad308f146daa5e3ca69) | 12256147 | 0x1 | 259,674 | **Pass - Verified** |
+
+No constructor arguments, no roles, no admin. Deployed by `0x656d…9178` with `script/DeployRoskiEndorse.s.sol`
+(dry run first; balance before 0.2936 QIE). Runtime bytecode identical to a local solc 0.8.24 build of the submitted
+standard-JSON input (955 B). `endorsementCount(BuildPassport)` = 0. Verification GUID `…6b0c03f8`, first attempt.
+Not yet indexed or shown on the site (Phase 2 of the endorse brief).
 
 ## RoskiDirectory — QIE MAINNET (chain 1990) — 2026-11-29 — owner-approved (Nominate Tier)
 

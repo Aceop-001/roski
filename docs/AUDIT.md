@@ -524,3 +524,9 @@ E2E **20/20** (3 new builder specs: no circle/ellipse in the lattice, labelled f
 the link name and tier text below AA in dark mode → labels moved outside the links, text uses the theme's ok/warn.
 `/builder/[address]`: 218 KB transferred (shared framework JS + fonts; page chunk 2.45 kB); one client component
 (the lattice). No package.json or lockfile change.
+
+## RoskiEndorse (phase 1) — 2026-11-29
+forge **141/141** (23 new: endorse/revoke paths, event payloads, double/self reverts incl. a contract endorsing itself,
+re-endorse, two endorsers, one endorser on two targets, a fresh zero-balance address, non-payable, constant gas, 3
+fuzz). Mutations each red, restored: no self guard · no double guard · no revoke guard · revoke keeps flag · count not
+accumulated. Slither: 0 findings. Size 955 B runtime (limit 24,576). Mainnet: see DEPLOYMENTS.md.
