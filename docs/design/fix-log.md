@@ -67,6 +67,19 @@ Second reference capture: `Relay  GetLayers AI.mp4`, 1920×1366, 30 fps, 313 fra
 
 Measured in the app's CPU-composited browser at 1440×900: **54 fps idle, 50 fps scrolling**. The adaptive canvas settled at 0.6 resolution on this machine.
 
+## Fourth pass: pre-rendered, scroll-scrubbed background; motion system; glass; footer
+
+| # | Change | Where | Notes |
+|---|---|---|---|
+| 26 | **The background is now a pre-rendered video scrubbed by scroll** (it replaces the canvas field) | `components/fx/scroll-stream.tsx`, `public/bg/stream.mp4`, `public/bg/stream-0.webp` | The renderer is deterministic: Python/OpenCV, three translucent silk sheets with bright edges, 3-sample motion blur per frame, and a dimmer middle of the timeline. Output is 240 frames at 1280×720, 30 fps, H.264 with every frame a keyframe (3.7 MB), plus a 15.5 KB WebP of frame 0. The file is fetched once into memory as a blob, and scroll progress maps to frame centres with one seek in flight at a time. Measured: top = frame 0, 25 % = 2.0 s, bottom = last frame, scrolling up reverses, and the video lags the scroll by 0 frames typically and at most 1. Reduced motion: the still only (the video is never loaded) |
+| 27 | Shared motion system (`--ease-smooth`, `--ease-spring`, `--ease-glide`, `--t-fast/med/slide`), and every control eases its colour, border, glow and transform | `app/globals.css` | Named properties only, never `all` |
+| 28 | Swapped content cross-fades with a short slide and a 4 px motion blur (hero step readout, tab panels) | `hero-flow.tsx`, `tabs.tsx` | Off under reduced motion |
+| 29 | Button micro-motion: a label roll with motion blur on the primary and section actions, a hover glow ring | `nav.tsx`, `scan-box.tsx`, `app/page.tsx` | The duplicate label is CSS-generated with empty alt text, so screen readers read it once |
+| 30 | Glassmorphism is back (the background only changes on scroll): the hero card and the footer panel | `app/globals.css` | The 0.80 tint keeps the worst case at 10.64:1 for text, 7.17:1 for secondary text, and 4.6:1 for coral `--accent-glass` |
+| 31 | Footer: a glass panel, a facts row, links with drawn underlines, and a ghosted outlined wordmark | `components/footer.tsx` | The same links and copy |
+
+Measured while scrolling in the CPU-composited browser: **45 fps** (median frame 16.7 ms), the same with the video hidden.
+
 ## Checked, no change needed
 
 - The home page's live figures render static (no count-up), so the first paint is correct and nothing in the markup depends on randomness. The ribbon field is deterministic (a seeded PRNG), so the server and client render identically.
