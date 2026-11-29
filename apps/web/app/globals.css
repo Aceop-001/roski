@@ -165,6 +165,8 @@ body::after {
 
 /* ---------- Ribbon field (components/fx/ribbons.tsx) ---------- */
 .ribbons { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--ribbon-opacity); overflow: hidden; }
+/* On narrow screens the knot lands behind the H1: dim the field so body text keeps AA contrast. */
+@media (max-width: 767px) { .ribbons { opacity: calc(var(--ribbon-opacity) * .5); } }
 .ribbons svg { position: absolute; width: 140vw; height: 140vh; left: -20vw; top: -20vh; will-change: transform; }
 @keyframes drift-a { from { transform: translate3d(-2%, 0, 0) rotate(-1deg); } to { transform: translate3d(2%, -2%, 0) rotate(1.5deg); } }
 @keyframes drift-b { from { transform: translate3d(1%, 1%, 0) rotate(1deg); } to { transform: translate3d(-2%, -1%, 0) rotate(-1deg); } }
