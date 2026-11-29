@@ -57,8 +57,8 @@ describe("seedAddresses (§8)", () => {
   });
 
   it("persists the cursor with each page and resumes from it", async () => {
-    // fail page c2 three times -> failed, cursor points at c2, pages 1-2 committed
-    const r1 = await seedAddresses(db, fetcherFrom(pages(), { c2: 3 }), opts);
+    // fail page c2 six times (the default limit) -> failed, cursor points at c2, pages 1-2 committed
+    const r1 = await seedAddresses(db, fetcherFrom(pages(), { c2: 6 }), opts);
     expect(r1.status).toBe("failed");
     expect(state("seed_status")).toBe("failed");
     expect(JSON.parse(state("seed_cursor")!)).toEqual({ hash: "c2", items_count: 100 });
@@ -70,9 +70,16 @@ describe("seedAddresses (§8)", () => {
     expect(r2).toEqual({ status: "complete", pages: 1, contracts: 3 });
   });
 
-  it("retries a page: fewer than 3 consecutive failures still completes", async () => {
+  it("retries a page: fewer than 6 consecutive failures still completes", async () => {
     const r = await seedAddresses(db, fetcherFrom(pages(), { c1: 2 }), opts);
     expect(r.status).toBe("complete");
+  });
+
+  it("rides out a ~30 s explorer outage: 5 failures back off 1,2,4,8,16 s, then the page succeeds (mainnet push T1)", async () => {
+    const slept: number[] = [];
+    const r = await seedAddresses(db, fetcherFrom(pages(), { c1: 5 }), { ...opts, sleep: async (ms: number) => { slept.push(ms); } });
+    expect(r.status).toBe("complete");
+    expect(slept).toEqual([1000, 2000, 4000, 8000, 16000]);
   });
 
   it("cursor and rows commit atomically: a DB error on a page leaves neither", async () => {

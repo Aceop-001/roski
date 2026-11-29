@@ -13,10 +13,10 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * §8 seed walk. Resumes from sync_state.seed_cursor. Each page's upserts and the next cursor commit in ONE
- * transaction, so a crash can only cost a replay of one page. 3 consecutive failures -> seed_status='failed'.
+ * transaction, so a crash can only cost a replay of one page. 6 consecutive failures (backoff 1+2+4+8+16 s) -> seed_status='failed'.
  */
 export async function seedAddresses(db: Database.Database, fetchPage: PageFetcher, o: SeedOpts = {}) {
-  const now = o.now ?? unix, sleep = o.sleep ?? wait, log = o.log ?? console.log, maxFailures = o.maxFailures ?? 3;
+  const now = o.now ?? unix, sleep = o.sleep ?? wait, log = o.log ?? console.log, maxFailures = o.maxFailures ?? 6;
   const setState = db.prepare("INSERT INTO sync_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
   const getState = db.prepare("SELECT value FROM sync_state WHERE key=?").pluck();
   const upsert = db.prepare(`

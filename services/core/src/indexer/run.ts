@@ -13,6 +13,13 @@ const unix = () => Math.floor(Date.now() / 1000);
 const hex = (n: number) => "0x" + n.toString(16);
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+const STALL_MS = 10 * 60_000;                                 // watchdog: no progress this long while > 500 behind
+const RETRIES = 10;                                           // boot / head-poll attempts (backoff 1 s … 30 s, ≈ 4 min)
+
+/** Watchdog decision: behind by more than 500 blocks and no committed progress for 10 minutes. */
+export const isStalled = (s: { lag: number; lastProgressAt: number; now: number }) =>
+  s.lag > 500 && s.now - s.lastProgressAt >= STALL_MS;
+
 /** 72 h → 71,681 blocks at the measured 3.616 s block time (§2.1, §9.7). */
 export const windowBlocksFor = (hours: number) => Math.floor((hours * 3600) / BLOCK_TIME_S);
 
@@ -31,24 +38,38 @@ export function initWindow(db: Database.Database, head: number, hours: number) {
 }
 
 export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
-                                   o: { rpc?: Rpc; log?: (m: string) => void; stop?: () => boolean; pollMs?: number } = {}) {
+                                   o: { rpc?: Rpc; log?: (m: string) => void; stop?: () => boolean; pollMs?: number;
+                                        sleep?: (ms: number) => Promise<void>; now?: () => number; onFatal?: () => void } = {}) {
   const rpc = o.rpc ?? createRpc(cfg.rpcUrl), log = o.log ?? console.log, stop = o.stop ?? (() => false);
+  const sleep = o.sleep ?? wait, now = o.now ?? Date.now, onFatal = o.onFatal ?? (() => process.exit(1));
+  /** A 502 from the QIE gateway must not kill the process (Railway 2026-11-29 03:48): bounded retry, then throw. */
+  const retrying = async <T>(what: string, f: () => Promise<T>): Promise<T> => {
+    for (let attempt = 1; ; attempt++) {
+      try { return await f(); } catch (e) {
+        if (attempt >= RETRIES) throw e;
+        const ms = Math.min(1000 * 2 ** (attempt - 1), 30_000);
+        log(`indexer: ${what} failed (${attempt}/${RETRIES}): ${(e as Error).message} — retrying in ${ms / 1000} s`);
+        await sleep(ms);
+      }
+    }
+  };
   const set = db.prepare("INSERT INTO sync_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
   const get = (k: string) => db.prepare("SELECT value FROM sync_state WHERE key=?").pluck().get(k) as string | undefined;
 
-  const chainId = Number(await rpc.call("eth_chainId", []));
+  const chainId = Number(await retrying("eth_chainId", () => rpc.call("eth_chainId", [])));
   if (chainId !== cfg.chainId) throw new Error(`indexer: RPC chain id ${chainId}, expected ${cfg.chainId}`);
   set.run("chain_id", String(chainId));                       // confirmed by the RPC, shown on /status
-  let head = Number(await rpc.call("eth_blockNumber", []));
+  let head = Number(await retrying("eth_blockNumber", () => rpc.call("eth_blockNumber", [])));
   set.run("head_block", String(head));                        // P0 finding: never serve the previous process's head
   const win = initWindow(db, head, cfg.windowHours);
   if (win.created) log(`indexer: first boot, window_start_block=${win.windowStart} (${windowBlocksFor(cfg.windowHours)} blocks ≈ ${cfg.windowHours} h)`);
   const windowBlocks = windowBlocksFor(cfg.windowHours);
   const pool = new AdaptivePool({ start: cfg.concurrency, max: cfg.maxConcurrency });
   let lastLog = 0, lastThrough = Number(get("indexed_through") ?? get("window_start_block")), lastT = Date.now();
+  let progressMark = Number(get("indexed_through") ?? -1), lastProgressAt = now();
 
   while (!stop()) {
-    head = Number(await rpc.call("eth_blockNumber", []));
+    head = Number(await retrying("eth_blockNumber", () => rpc.call("eth_blockNumber", [])));
     set.run("head_block", String(head));
     const from = get("indexed_through") !== undefined ? Number(get("indexed_through")) + 1 : Number(get("window_start_block"));
     if (from <= head) {
@@ -76,6 +97,12 @@ export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
       }
     }
     const p = pool.p95(); if (p !== null) set.run("rpc_p95_ms", String(p));
-    await wait(o.pollMs ?? 3000);
+    const through = Number(get("indexed_through") ?? -1);
+    if (through > progressMark) { progressMark = through; lastProgressAt = now(); }
+    if (isStalled({ lag: head - through, lastProgressAt, now: now() })) {
+      log(`FATAL indexer_stalled: indexed_through ${through}, head ${head}, no progress for ${Math.round((now() - lastProgressAt) / 60_000)} min — exiting so the host restarts the process`);
+      onFatal(); return;
+    }
+    await sleep(o.pollMs ?? 3000);
   }
 }

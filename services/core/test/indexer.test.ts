@@ -9,7 +9,8 @@ import { createRpc, RateLimited, RPC_BATCH_MAX } from "../src/rpc/client.js";
 import { AdaptivePool } from "../src/rpc/pool.js";
 import { fetchBatch, type BatchData } from "../src/indexer/blocks.js";
 import { commitBatch, commitGap, ReorgDetected } from "../src/indexer/commit.js";
-import { windowBlocksFor, initWindow, startIndexer } from "../src/indexer/run.js";
+import { windowBlocksFor, initWindow, startIndexer, isStalled } from "../src/indexer/run.js";
+import { RpcError } from "../src/rpc/client.js";
 import { runFrontier } from "../src/indexer/frontier.js";
 import { rewind } from "../src/indexer/reorg.js";
 
@@ -403,5 +404,53 @@ describe("startIndexer boot (mainnet push P3)", () => {
     await expect(startIndexer(db, { rpcUrl: "x", chainId: 1990, windowHours: 72, concurrency: 1, maxConcurrency: 1 },
       { rpc: fakeRpc("0x7bf"), log: () => {}, stop: () => true })).rejects.toThrow(/chain id 1983, expected 1990/);
     expect(state("chain_id")).toBeUndefined();
+  });
+});
+
+describe("indexer survives transient RPC failures (mainnet push T1)", () => {
+  const cfg = { rpcUrl: "x", chainId: 1990, windowHours: 72, concurrency: 1, maxConcurrency: 1 };
+  const flaky = (fails: Record<string, number>) => ({
+    calls: [] as string[],
+    async call(m: string) {
+      this.calls.push(m);
+      if ((fails[m] ?? 0) > 0) { fails[m]--; throw new RpcError("rpc http 502"); }
+      return m === "eth_chainId" ? "0x7c6" : "0x3e8";
+    },
+    batch: async () => [],
+  }) as any;
+
+  it("boot retries eth_chainId / eth_blockNumber on 502 instead of crashing (Railway log 03:48:12)", async () => {
+    const rpc = flaky({ eth_chainId: 2, eth_blockNumber: 1 }), slept: number[] = [];
+    await startIndexer(db, cfg, { rpc, log: () => {}, stop: () => true, sleep: async (ms) => { slept.push(ms); } });
+    expect(state("chain_id")).toBe("1990");
+    expect(state("head_block")).toBe("1000");
+    expect(slept.length).toBe(3);
+  });
+
+  it("the loop's head poll retries on 502 and keeps going", async () => {
+    setState("indexed_through", "1000"); setState("window_start_block", "900");   // nothing to fetch: from 1001 > head 1000
+    const rpc = flaky({}); let n = 0;
+    const loopRpc = { ...rpc, call: async (m: string) => { if (m === "eth_blockNumber" && ++n === 2) throw new RpcError("rpc http 502"); return rpc.call(m); } };
+    let iterations = 0;
+    await startIndexer(db, cfg, { rpc: loopRpc as any, log: () => {}, stop: () => ++iterations > 2, sleep: async () => {}, pollMs: 0 });
+    expect(n).toBeGreaterThanOrEqual(3);                     // boot + failed poll + retried poll
+  });
+
+  it("a wrong chain is still refused, not retried", async () => {
+    const rpc = { call: async () => "0x7bf", batch: async () => [] } as any;
+    await expect(startIndexer(db, cfg, { rpc, log: () => {}, stop: () => true, sleep: async () => {} })).rejects.toThrow(/expected 1990/);
+  });
+});
+
+describe("isStalled watchdog (mainnet push T1)", () => {
+  const MIN = 60_000;
+  it("behind > 500 with no progress for 10 min -> stalled", () => {
+    expect(isStalled({ lag: 501, lastProgressAt: 0, now: 10 * MIN })).toBe(true);
+  });
+  it("a long but progressing backfill is not stalled", () => {
+    expect(isStalled({ lag: 60_000, lastProgressAt: 9 * MIN, now: 10 * MIN })).toBe(false);
+  });
+  it("caught up (lag <= 500) is never stalled", () => {
+    expect(isStalled({ lag: 500, lastProgressAt: 0, now: 60 * MIN })).toBe(false);
   });
 });
