@@ -1,170 +1,258 @@
 @import "tailwindcss";
 
-/* Roski — a registry office for contracts, drawn as a blueprint. Paper and ink; red is the seal and nothing else. */
-:root {
-  --bg: #faf9f6;        /* paper */
-  --surface: #ffffff;   /* sheets laid on the paper */
-  --surface-2: #f2f0ea;
-  --line: #e3e1da;      /* rule */
-  --text: #0b0b0c;      /* ink */
-  --muted: #4a4a48;     /* graphite — 8.9:1 on paper */
-  --accent: #c8342b;    /* stamp: a passport exists. Seals, identity badges, focus. 5.0:1 on paper */
-  --ok: #1f7a4d;        /* verify: source published, owner-verified, live — 5.6:1 */
-  --warn: #94590a;      /* look-alike / stale. Darker than the brief's #B4700E (3.9:1) to reach 5.5:1 */
-  --danger: #a3241c;    /* revoked, errors */
-  --ink-rgb: 11 11 12;  /* canvas effects draw with these (components/fx/theme.ts) */
-  --stamp-rgb: 200 52 43;
-  --sheen: rgba(250,249,246,.28);
-  --grain-blend: multiply; --grain-opacity: .035;
+/*
+ * Roski design tokens. Every colour, size, radius, shadow, easing and duration the UI uses is defined here once.
+ * Direction (docs/design/reference-analysis.md): a dark ribbon field, translucent hairline cards that hold real
+ * registry data, grotesk headings with one italic-serif word, lowercase mono for data. Red is the only accent:
+ * it is the seal (a passport exists, owner verified, live). Nothing in this file is green.
+ */
+
+/* ---------- Dark (default) ---------- */
+:root, :root[data-theme="dark"] {
+  --bg: #070606;
+  --surface: #110d0d;
+  --surface-2: #1b1514;
+  --surface-a: rgb(17 13 13 / .82);      /* translucent card over the ribbon field */
+  --line: rgb(255 255 255 / .08);
+  --line-strong: rgb(255 255 255 / .16);
+  --text: #efeae7;                        /* 16.9:1 on --bg */
+  --muted: #a79f9b;                       /* 7.6:1 */
+  --faint: #8a807c;                       /* 5.1:1, mono captions only */
+  --accent: #ff4a3d;                      /* vermilion seal, 5.9:1 on --bg */
+  --accent-2: #ff8a5c;                    /* light end of accent gradients */
+  --accent-ink: #120807;                  /* text on accent fills, 6.6:1 */
+  --ok: var(--accent);                    /* verified = the seal */
+  --warn: #f2b14c;
+  --danger: #ff6b9a;                      /* rose, always paired with a word */
+  --glow-1: 255 74 61;                    /* ember strands */
+  --glow-2: 122 162 196;                  /* steel strands: the cold streak that makes the warm one read */
+  --ink-rgb: 239 234 231;
+  --stamp-rgb: 255 74 61;
+  --sheen: rgb(255 255 255 / .28);
+  --grain-blend: screen; --grain-opacity: .04;
+  --ribbon-opacity: 1;
+  --card-hi: inset 0 1px 0 rgb(255 255 255 / .05);
+  color-scheme: dark;
 }
 
-/* Dark — after the references' dark themes: neutral near-black (#0A0A0A), cards one step up, hairline rules,
-   inverted primary button. Stamp red and verify green are re-tuned to glow on black (AA on #0A0A0A). */
-:root[data-theme="dark"] {
-  --bg: #0a0a0a;
-  --surface: #121212;
-  --surface-2: #1b1b1b;
-  --line: #262626;
-  --text: #f4f4f2;
-  --muted: #a3a3a0;    /* 8.0:1 */
-  --accent: #ff6b5e;   /* luminous stamp, 6.9:1 */
-  --ok: #3fd99a;       /* mint verify, 11:1 */
-  --warn: #f2b14c;
-  --danger: #ff7a70;
-  --ink-rgb: 244 244 242;
-  --stamp-rgb: 255 107 94;
-  --sheen: rgba(10,10,10,.18);
-  --grain-blend: screen; --grain-opacity: .05;
-  color-scheme: dark;
+/* ---------- Light ---------- */
+:root[data-theme="light"] {
+  --bg: #f7f4f1;
+  --surface: #ffffff;
+  --surface-2: #efe9e4;
+  --surface-a: rgb(255 255 255 / .86);
+  --line: rgb(20 10 8 / .10);
+  --line-strong: rgb(20 10 8 / .22);
+  --text: #140c0b;                        /* 17.6:1 */
+  --muted: #5b524f;                       /* 7.2:1 */
+  --faint: #6f6562;                       /* 5.3:1 */
+  --accent: #c42b20;                      /* 5.6:1 on --bg */
+  --accent-2: #e0603a;
+  --accent-ink: #ffffff;                  /* 5.9:1 on accent */
+  --ok: var(--accent);
+  --warn: #8f560a;
+  --danger: #b3215a;
+  --glow-1: 214 62 46;
+  --glow-2: 90 126 160;
+  --ink-rgb: 20 12 11;
+  --stamp-rgb: 196 43 32;
+  --sheen: rgb(255 255 255 / .3);
+  --grain-blend: multiply; --grain-opacity: .035;
+  --ribbon-opacity: .45;
+  --card-hi: 0 1px 2px rgb(20 10 8 / .04);
+  color-scheme: light;
+}
+
+/* ---------- Scale, radii, motion (theme independent) ---------- */
+:root {
+  --step--1: 13px;  --step-0: 15px;  --step-1: 17px;  --step-2: 22px;  --step-3: 28px;
+  --step-4: clamp(34px, 4.4vw, 52px);              /* H2 */
+  --step-5: clamp(40px, 5vw, 68px);                 /* H1 */
+  --space-section: clamp(80px, 11vw, 140px);
+  --r-chip: 999px; --r-panel: 14px; --r-card: 20px; --r-xl: 28px;
+  --shadow-cta: 0 18px 50px -18px rgb(var(--stamp-rgb) / .55);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-fast: 140ms; --dur-base: 240ms; --dur-reveal: 600ms; --dur-slow: 1000ms;
+  --stagger: 65ms;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-a: var(--surface-a);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --font-display: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
   --radius-xs: 2px;
   --radius-sm: 6px;
   --radius-md: 14px;
+  --radius-panel: var(--r-panel);
+  --radius-card: var(--r-card);
+  --radius-xl: var(--r-xl);
 }
 
-html { background: var(--bg); color-scheme: light; }
-html, body { transition: background-color 240ms ease, color 240ms ease; }
-body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-::selection { background: var(--text); color: var(--bg); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+html { background: var(--bg); }
+html, body { transition: background-color var(--dur-base) ease, color var(--dur-base) ease; }
+body { background: transparent; color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .tabular { font-variant-numeric: tabular-nums; }
-.display { font-family: var(--font-display); font-weight: 760; letter-spacing: -0.045em; line-height: 0.92; }
-a, button { transition: color 140ms, background-color 140ms, border-color 140ms, transform 140ms; }
+.display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+/* The one opinionated word in a heading. */
+.serif-i { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 1.07em; line-height: 0; }
+.h1 { font-size: var(--step-5); }
+.h2 { font-size: var(--step-4); }
+.lede { font-size: var(--step-1); line-height: 1.6; color: var(--muted); }
+.mono-label { font-family: var(--font-mono); font-size: var(--step--1); color: var(--faint); letter-spacing: .01em; }
+a, button { transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast), opacity var(--dur-fast); }
 
-/* Paper grain (19): one fixed SVG-noise sheet over everything, never intercepting input. */
+/* Grain: one fixed noise sheet, never intercepting input. */
 body::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: var(--grain-opacity); mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Blueprint frame: dashed guides on the content column's edges (desktop). */
-.frame { position: relative; }
-@media (min-width: 1024px) {
-  .frame::before, .frame::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--line); pointer-events: none;
-  }
-  .frame::before { left: 0; } .frame::after { right: 0; }
-}
-/* Hatched band between sections. */
-.hatch {
-  height: 28px; border-block: 1px solid var(--line);
-  background: repeating-linear-gradient(-45deg, transparent 0 7px, var(--line) 7px 8px);
+/* Hero dot grid, masked to fade out. */
+.dot-grid {
+  background-image: radial-gradient(rgb(var(--ink-rgb) / .14) 1px, transparent 1.2px); background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, black 20%, transparent 75%);
 }
 
-/* Ink button (18): ink fill, a paper sheen sweeps across on hover, presses down on click. */
+/* ---------- Surfaces ---------- */
+.card { border-radius: var(--r-card); border: 1px solid var(--line); background: var(--surface-a); box-shadow: var(--card-hi); }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: var(--r-chip); border: 1px solid var(--line-strong);
+  background: var(--surface-a); padding: .3rem .8rem; font-size: var(--step--1); color: var(--text);
+}
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+.rule { height: 1px; background: var(--line); border: 0; }
+
+/* ---------- Buttons ---------- */
+/* Primary: accent pill; a sheen crosses on hover, presses on click. */
 .btn-ink {
   position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: .5rem;
-  border-radius: 999px; background: var(--text); color: var(--bg); padding: .7rem 1.25rem; font-size: .9rem; font-weight: 600;
-  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 6px 18px -8px rgb(var(--ink-rgb) / .45);
+  border-radius: var(--r-chip); background: var(--accent); color: var(--accent-ink); padding: .7rem 1.25rem; font-size: .9rem; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), var(--shadow-cta);
 }
 .btn-ink::before {
   content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-110%);
   background: linear-gradient(100deg, transparent 20%, var(--sheen) 50%, transparent 80%);
-  transition: transform 520ms cubic-bezier(.22,1,.36,1);
+  transition: transform 520ms var(--ease-out);
 }
 .btn-ink:hover::before { transform: translateX(110%); }
 .btn-ink:active { transform: translateY(1px) scale(.985); }
+/* On an accent surface the primary inverts to ink. */
+.on-accent .btn-ink { background: var(--accent-ink); color: var(--accent); box-shadow: none; }
 .btn-line {
-  display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: var(--r-chip); border: 1px solid var(--line-strong); background: var(--surface-a);
   padding: .7rem 1.25rem; font-size: .9rem; font-weight: 600; color: var(--text);
 }
 .btn-line:hover { border-color: var(--text); }
 .btn-line:active { transform: translateY(1px) scale(.985); }
 
-/* Shimmer skeleton (17). */
+/* ---------- Ribbon field (components/fx/ribbons.tsx) ---------- */
+.ribbons { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--ribbon-opacity); overflow: hidden; }
+.ribbons svg { position: absolute; width: 140vw; height: 140vh; left: -20vw; top: -20vh; will-change: transform; }
+@keyframes drift-a { from { transform: translate3d(-2%, 0, 0) rotate(-1deg); } to { transform: translate3d(2%, -2%, 0) rotate(1.5deg); } }
+@keyframes drift-b { from { transform: translate3d(1%, 1%, 0) rotate(1deg); } to { transform: translate3d(-2%, -1%, 0) rotate(-1deg); } }
+.drift-a { animation: drift-a 28s var(--ease-in-out) infinite alternate; }
+.drift-b { animation: drift-b 36s var(--ease-in-out) infinite alternate; }
+@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+.twinkle { animation: twinkle 4.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.7s); }
+
+/* ---------- Reveal on scroll (transform + opacity only) ---------- */
+/* Pure CSS, scroll-driven where supported; elsewhere content is simply visible. Never hides text without JS. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .reveal-2 { animation-range: entry 8% entry 63%; }
+    .reveal-3 { animation-range: entry 16% entry 71%; }
+  }
+}
+
+/* Accent interlude: a tile that grows into a full-width accent panel, then gives the page back. */
+.interlude { position: relative; }
+.interlude-panel { border-radius: var(--r-xl); background: var(--accent); color: var(--accent-ink); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes interlude-grow { 0% { transform: scale(.18, .5); border-radius: 48px; } 35%, 70% { transform: none; } 100% { transform: scale(.9, .9); } }
+    @keyframes interlude-copy { 0%, 25% { opacity: 0; transform: translate3d(0, 10px, 0); } 40%, 75% { opacity: 1; transform: none; } 100% { opacity: .4; } }
+    .interlude-panel { animation: interlude-grow linear both; animation-timeline: view(); animation-range: entry 10% exit 40%; }
+    .interlude-copy { animation: interlude-copy linear both; animation-timeline: view(); animation-range: entry 10% exit 40%; }
+  }
+}
+
+/* ---------- Existing effects, retuned ---------- */
 @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 .shimmer {
   border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface) 45%, var(--surface-2) 90%);
   background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
 }
 
-/* Laser scan line (3): sweeps a panel while a lookup is in flight. */
 @keyframes laser { from { transform: translateY(-10%); } to { transform: translateY(1100%); } }
 .laser {
   position: absolute; left: 0; right: 0; top: 0; height: 9%; pointer-events: none;
   background: linear-gradient(180deg, transparent, rgb(var(--stamp-rgb) / .10) 60%, rgb(var(--stamp-rgb) / .6) 96%, transparent);
   animation: laser 1.6s cubic-bezier(.45,.05,.55,.95) infinite;
 }
-
 .laser-once { animation-iteration-count: 1; animation-fill-mode: both; }
 
-/* Glitch (9): RGB-split burst that settles to a clean read — used once, on a REVOKED verdict. */
+/* Glitch: RGB-split burst on a REVOKED verdict. Uses the steel glow and the danger rose, no green. */
 @keyframes glitch-a { 0%,100% { clip-path: inset(0 0 100% 0); transform: none; } 10% { clip-path: inset(10% 0 60% 0); transform: translate(-4px,-1px); }
   25% { clip-path: inset(55% 0 20% 0); transform: translate(5px,1px); } 40% { clip-path: inset(30% 0 45% 0); transform: translate(-3px,0); } 55% { clip-path: inset(0 0 100% 0); } }
 .glitch { position: relative; }
 .glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
-.glitch::before { color: #00a3ff; mix-blend-mode: var(--grain-blend); animation: glitch-a 900ms steps(1) 1 both; }
-.glitch::after { color: var(--accent); mix-blend-mode: var(--grain-blend); animation: glitch-a 900ms steps(1) 120ms 1 both reverse; }
+.glitch::before { color: rgb(var(--glow-2)); mix-blend-mode: var(--grain-blend); animation: glitch-a 900ms steps(1) 1 both; }
+.glitch::after { color: var(--danger); mix-blend-mode: var(--grain-blend); animation: glitch-a 900ms steps(1) 120ms 1 both reverse; }
 
-/* Seal stamp (6): drops, turns 4°, settles. */
 @keyframes stamp { 0% { opacity: 0; transform: scale(1.6) rotate(-14deg); } 60% { opacity: 1; transform: scale(.96) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
 .stamp-in { animation: stamp 420ms cubic-bezier(.2,.9,.25,1.2) both; }
 
-/* Spotlight (12): a soft light that follows the cursor across a card (vars set by Spotlight). */
+/* Spotlight: an ember light that follows the cursor across a card (vars set by Spotlight). */
 .spotlight { position: relative; isolation: isolate; }
 .spotlight::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity 200ms;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--ink-rgb) / .07), transparent 60%);
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity var(--dur-base);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--stamp-rgb) / .10), transparent 60%);
 }
 .spotlight:hover::before { opacity: 1; }
 
-/* Home hero lines (CSS so text is never hidden after first paint, D-021). */
+/* Hero lines (CSS so text is never hidden after first paint, D-021). */
 @keyframes hero-rise { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
-.hero-line { animation: hero-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-line { animation: hero-rise var(--dur-reveal) var(--ease-out) both; }
 .hero-line-2 { animation-delay: 90ms; }
 .hero-line-3 { animation-delay: 180ms; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-  .laser { display: none; }
-}
-
-/* Motion helpers for components/fx */
 @keyframes tick { from { transform: translateY(-70%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes beam-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .beam-run { animation: beam-run 2.4s cubic-bezier(.45,.05,.55,.95) infinite; }
 @keyframes wire-draw { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
-.wire-draw { stroke-dasharray: 900; animation: wire-draw 1.8s cubic-bezier(.22,1,.36,1) both; }
-@media (prefers-reduced-motion: reduce) { .beam-run { stroke-dasharray: none; } .wire-draw { stroke-dasharray: none; } }
+.wire-draw { stroke-dasharray: 900; animation: wire-draw 1.8s var(--ease-out) both; }
 
-/* Sequence diagram: each step lights up in turn (9.6 s loop). */
 @keyframes seq { 0% { opacity: .18; } 5%, 72% { opacity: 1; } 84%, 100% { opacity: .18; } }
 .seq-step { animation: seq 9.6s ease-in-out infinite; animation-delay: calc(var(--i) * .9s); }
-@media (prefers-reduced-motion: reduce) { .seq-step { opacity: 1; } }
 @keyframes window-slide { from { transform: translateX(0); } to { transform: translateX(-12px); } }
 .window-slide { animation: window-slide 1.2s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .laser { display: none; }
+  .beam-run, .wire-draw { stroke-dasharray: none; }
+  .seq-step { opacity: 1; }
+}
+
+/* Terminal: dark in both themes. */
+:root { --term-bg: #0b0807; --term-fg: #efe9e5; --term-prompt: #ff8a5c; }
