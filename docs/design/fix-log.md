@@ -47,6 +47,26 @@ Frame rates were measured in the app's browser pane at 1440×900. That pane comp
 - Idle hero with every animation running: **60 fps**, the same as with everything paused.
 - Scrolling at the reference's 12 px/frame for 5 s: **51 fps**, median frame 16.7 ms, with 37 of 257 frames over 20 ms. Most of that is the requested blur-to-sharp reveals and the atlas canvas entering view.
 
+## Third pass: canvas fibre field, reference hero card, micro-interactions, custom cursor
+
+Second reference capture: `Relay  GetLayers AI.mp4`, 1920×1366, 30 fps, 313 frames. A 120 fps study wasn't possible, because the source is 30 fps and interpolated frames would be invented motion. What it shows:
+- **f001–020:** the logo-tile intro. It was left out: nothing asked for it, and it delays first content.
+- **f020–075:** the hero card leans in 3D and its angle follows the pointer. Its source node pokes past the card's left edge, and its feed rows stream in.
+- **f040–060:** the ribbon draws in from the top-right corner down to the knot.
+
+| # | Change or issue | Where | Notes |
+|---|---|---|---|
+| 18 | The SVG ribbon and HTML glints were replaced by a **canvas fibre field** (140 strands, additive blending, 180 sparks, 3 aurora blobs, scroll-linked dimming between 25 % and 70 % of the page) | `components/fx/fiber-field.tsx` | Strands are batched into 4 strokes a frame. The aurora is CSS (composited). Scroll changes CSS opacity, never redraws. The field adapts its resolution, then its strand count, when frames run long. Reduced motion draws one still frame |
+| 19 | A backdrop blur behind the hero card would rerun every frame over the animated canvas | `app/globals.css` | The card is now near-opaque obsidian (#111312 at .94, border #232725), with no backdrop filter at all |
+| 20 | The hero card was rebuilt to the reference layout: header bar with a live/pause control, dot-grid canvas, vertical toolbar (select, zoom, re-centre + pulse), zoom badge, branch pills, a lag pill, and a real activity feed | `components/fx/hero-flow.tsx` | Roski content only: the docs' system map and live API data. The perpetual pulse has a pause (the header's "live"), as required for motion over 5 s |
+| 21 | The knot sat behind the opaque check box | `fiber-field.tsx` | It moved to the gap between the hero columns |
+| 22 | The toolbar overlapped the source node, and node labels truncated at a 560 px card | `app/page.tsx`, `app/globals.css` | Node placement and padding adjusted |
+| 23 | Faint text inside the card measured 4.32:1 over the brightest strand | `hero-flow.tsx` | It moved to `--text-2` (9.37:1 worst case) |
+| 24 | Micro-interactions: IntersectionObserver entrances (16 px, 550 ms, 60 ms stagger), cursor spotlight on cards, magnetic primary buttons, 0.97 press, input focus glow, inline check confirmation, breathing live dots | `components/fx/interactions.tsx`, `scan-box.tsx` | The spec's pricing slider, waterfall/region bars, sine wave and email form have no Roski counterpart, so they were not invented |
+| 25 | A custom dual-layer cursor replaced the spring-trail canvas cursor | `components/fx/cursor.tsx` | Dot plus a lerped ring (0.16), with link, surface, I-beam, press and leave states. Fine pointers only; off on touch and under reduced motion |
+
+Measured in the app's CPU-composited browser at 1440×900: **54 fps idle, 50 fps scrolling**. The adaptive canvas settled at 0.6 resolution on this machine.
+
 ## Checked, no change needed
 
 - The home page's live figures render static (no count-up), so the first paint is correct and nothing in the markup depends on randomness. The ribbon field is deterministic (a seeded PRNG), so the server and client render identically.
