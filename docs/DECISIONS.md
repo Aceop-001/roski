@@ -594,3 +594,14 @@ Owner request, built with the frontend-design guidance (one orchestrated moment,
 - Explore and Directory filters use the Atlas's segmented control (links, so filters stay shareable).
 - axe caught unselected desk rows at 45 % opacity (contrast) and diagram aria-labels that differed from visible text;
   both fixed (dimming removed; visible text is the accessible name).
+
+## D-037 — Builder Atlas and the drifting dot field (2026-11-29)
+- Every builder page with known deployments shows "This builder on the Atlas": the builder, every contract it
+  deployed and every wallet that called them (`lib/atlas-subgraph.ts`, tested), fully interactive, opening with the
+  builder selected.
+- Behind every Atlas map sits a braille dot field (`components/fx/ascii-field.tsx`) that drifts on its own: three wave
+  sources on slow independent paths; no pointer input. Roski's own implementation of the wave-interference technique
+  read in cursify's "delicate ASCII dots" (no licence file there, so no code reused). The first build cost the map
+  ~70 % of its frame rate (one fillStyle per glyph); batching into six opacity levels, 18 px cells and 12 fps brought it
+  to 44 fps vs 56 without the field in the same software-rendered test. Paused off-screen and in hidden tabs; a still
+  frame under reduced motion.

@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 import { fmtInt, isAddress, shortAddr } from "@/lib/format";
 import { TIER_STYLE, type LatticeTier } from "@/lib/lattice";
 import { RoskiLattice } from "@/components/roski-lattice";
+import { AtlasMap } from "@/components/atlas/atlas-map";
+import { builderSubgraph } from "@/lib/atlas-subgraph";
 
 export const revalidate = 60;
 type Props = { params: Promise<{ address: string }> };
@@ -52,8 +54,9 @@ function BuilderSkeleton({ address }: { address: string }) {
 }
 
 async function BuilderBody({ address }: { address: string }) {
-  const b = await api.builder(address);
+  const [b, atlas] = await Promise.all([api.builder(address), api.atlas()]);
   const d = b.ok ? b.data : null;
+  const near = atlas.ok ? builderSubgraph(atlas.data, address) : null;
   const stat = (v: number | undefined) => (v === undefined ? "—" : fmtInt(v));
 
   return (
@@ -101,6 +104,17 @@ async function BuilderBody({ address }: { address: string }) {
             <li>Plate width = transactions</li>
           </ul>
         </section>
+
+        {near && near.links.length > 0 && (
+          <section aria-labelledby="atlas-h" className="mt-14">
+            <h2 id="atlas-h" className="display text-[clamp(28px,3.4vw,42px)]">This builder on the Atlas</h2>
+            <p className="mb-5 mt-2 max-w-[64ch] text-[14.5px] leading-7 text-muted">
+              The builder, every contract it deployed, and every wallet that called them in our indexed window.
+              Drag, zoom and click anything to follow the connections. The full map is on <Link href="/atlas" className="text-text underline underline-offset-4">the Atlas</Link>.
+            </p>
+            <AtlasMap data={near} initialSelected={address} />
+          </section>
+        )}
 
         {d.contracts.length > 0 && (
           <section aria-labelledby="contracts-h" className="mt-12">
