@@ -50,6 +50,22 @@ Read-back (`hasRole`, rpc1mainnet): DEFAULT_ADMIN / ATTESTOR / PAUSER — owner 
 **false/false/false**; every role's admin is `DEFAULT_ADMIN_ROLE`. The throwaway deployer now holds no authority over
 any Roski contract. It keeps 0.2953 QIE for the first claims (P4).
 
+### First mainnet claim — Roski **demo** contract (owner-verified) — 2026-11-29
+
+A one-line `DemoTarget` contract (`owner()` returns the claimant) deployed and claimed by the Roski deployer with
+`script/ClaimOwnedDemo.s.sol`. It is a **Roski demo contract**, not a third-party project. Third-party names come only
+from their own owners (R6).
+
+| Step | Address | Tx | Block | Status | gasUsed |
+|---|---|---|---:|---|---:|
+| Deploy `DemoTarget` | [`0x96466aFf3fd5602cEA0563BeC105E049A56FEAE0`](https://mainnet.qie.digital/address/0x96466aFf3fd5602cEA0563BeC105E049A56FEAE0) | [`0x24d97034a686469f29f93fced3219c257fb0bc191bce128d89be39144bff912e`](https://mainnet.qie.digital/tx/0x24d97034a686469f29f93fced3219c257fb0bc191bce128d89be39144bff912e) | 12248953 | 0x1 | 108,366 |
+| `claim` → **`roski-demo`** | — | [`0x9a99a3f807b4ca5b9508b9754c7dac6a8fe3ba51a51dd17e8a6a86a6d4f83d9c`](https://mainnet.qie.digital/tx/0x9a99a3f807b4ca5b9508b9754c7dac6a8fe3ba51a51dd17e8a6a86a6d4f83d9c) | 12248954 | 0x1 | 270,263 |
+
+On chain (`cast call`): `DemoTarget.owner()` = deployer · `resolve` → claimed **true**, ownerVerified **true**, attested
+false, revoked false · `nameOf` = `"roski-demo"` · `ownerOf(id)` = deployer · `locked(id)` = **true** · `totalClaims` = 1 ·
+`transferFrom` (eth_call) reverts `0xa4420a95` = `Soulbound()`. The passport is held by the throwaway deployer
+(soulbound, so it cannot move); the owner wallet holds the admin role and can revoke it.
+
 ## RoskiGate (v3 P6) — QIE TESTNET — 2026-11-28
 
 Same burner deployer; no roles, so it keeps no authority. Constructor: `passport` = testnet BuildPassport

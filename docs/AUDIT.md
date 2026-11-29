@@ -398,3 +398,21 @@ RoskiGate.owner(): execution reverted        (no roles by design)
 ```
 Order: grant ×3 → read back (all true) → renounce pauser, attestor, admin last → read back.
 Cut or deviation: tag `mainnet-live` created locally only — this session's git proxy refuses tag writes (see P0).
+
+## Mainnet push P4 (on-chain part) — First mainnet claim — 2026-11-29T03:45Z
+Commit: `p4: first mainnet claim (owner-verified demo)` — run before the P3 gate passed (owner chose option B while the
+Railway seed was running); the URL half of the P4 gate is checked after P3.
+Changed: `packages/contracts/script/ClaimOwnedDemo.s.sol` (new script, reuses `DemoTarget` + the ClaimDemo signing code),
+broadcast `ClaimOwnedDemo.s.sol/1990`, `docs/{DEPLOYMENTS,AUDIT}.md`.
+Acceptance (on chain):
+```
+dry run: target 0x96466aFf3fd5602cEA0563BeC105E049A56FEAE0 · name roski-demo · Estimated total gas used 514201 (0.0010 QIE)
+CREATE DemoTarget 0x24d97034a686469f29f93fced3219c257fb0bc191bce128d89be39144bff912e status 0x1 block 12248953 gasUsed 108366
+CALL claim(...)    0x9a99a3f807b4ca5b9508b9754c7dac6a8fe3ba51a51dd17e8a6a86a6d4f83d9c status 0x1 block 12248954 gasUsed 270263
+DemoTarget.owner() = 0x656dCd8563Eea4AdD1A60939f666D5e3725B9178
+nameOf = "roski-demo"
+resolve = true 0x656dCd8563Eea4AdD1A60939f666D5e3725B9178 0xb8c06a5b…1a72 false true 1795923604 false
+ownerOf = 0x656dCd8563Eea4AdD1A60939f666D5e3725B9178 · locked = true · totalClaims = 1
+transferFrom (eth_call from holder) → 0xa4420a95 · Soulbound() selector = 0xa4420a95
+```
+These close the P1 post-deploy assertions that needed a minted id (locked, Soulbound transfer, nameOf/resolve).
