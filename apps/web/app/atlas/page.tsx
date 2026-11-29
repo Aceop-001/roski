@@ -18,8 +18,8 @@ export default async function AtlasPage() {
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Roski Atlas</p>
         <h1 className="display mt-2 text-[clamp(38px,5.5vw,72px)]">The QIE contract map</h1>
         <p className="mt-3 max-w-[70ch] text-[15px] leading-7 text-muted">
-          Every contract Roski knows, every wallet that called or deployed one, and the line between them. Bigger bubbles saw more
-          activity, colour marks a cluster of wallets and contracts linked together, and a green or amber ring is the contract&apos;s Roski tier. It shows who is connected to what — not who is trustworthy.
+          Every contract Roski knows, every wallet that called or deployed one, and the line between them. Contracts are pentagons and wallets are rectangles; bigger shapes saw more
+          activity, colour marks a cluster linked together, and a green or amber outline is the contract&apos;s Roski tier. It shows who is connected to what — not who is trustworthy.
         </p>
         {a.ok && (
           <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-sm" aria-label="Atlas totals">

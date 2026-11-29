@@ -547,3 +547,10 @@ Owner request: an interactive, zoomable relationship map of QIE ("like a bubble 
   of relationships, search, toggles for wallets / calls / deploys / unlinked contracts, keyboard pan and zoom. The home
   preview needs Ctrl/⌘ + scroll to zoom and lets a one-finger swipe scroll the page, so it never traps scrolling.
 - This page draws circles; the "no circles" rule belongs to the Builder Lattice only.
+
+## D-033 — Atlas: Roski's own shapes and controls (2026-11-29)
+Owner feedback: the round-bubble look was too close to an existing product. Contracts are now pentagons and wallets
+rounded rectangles with a slot mark; the on-map zoom/fit/release buttons are removed (scroll, pinch, drag, double-click
+and the keyboard remain; the map still fits itself when the layout settles). Controls follow the owner's reference
+sites: a rounded search field with an icon and a "/" shortcut, and a dark segmented multi-toggle whose active options
+are raised pills with a shape glyph. All copy now says nodes and shapes, not bubbles.

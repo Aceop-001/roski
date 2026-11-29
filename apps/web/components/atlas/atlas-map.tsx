@@ -9,6 +9,21 @@ type Options = { wallets: boolean; calls: boolean; deploys: boolean; isolated: b
 type Graph = { group: Map<string, number>; sizes: number[]; nodes: AtlasNode[]; links: Atlas["links"]; neighbours: Map<string, { id: string; kind: "call" | "deploy"; count: number; dir: "out" | "in" }[]> };
 type Colors = Record<"text" | "muted" | "ok" | "warn" | "accent" | "bg" | "line", string>;
 
+/** Contracts are pentagons, wallets are rounded rectangles: the Atlas's own vocabulary. */
+function shapePath(ctx: CanvasRenderingContext2D, kind: "contract" | "wallet", x: number, y: number, r: number) {
+  ctx.beginPath();
+  if (kind === "contract") {
+    const R = r * 1.14;   // same area as a circle of radius r
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      if (i === 0) ctx.moveTo(x + R * Math.cos(a), y + R * Math.sin(a)); else ctx.lineTo(x + R * Math.cos(a), y + R * Math.sin(a));
+    }
+    ctx.closePath();
+  } else {
+    const w = r * 2.1, h = r * 1.4;
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, Math.min(r * 0.32, 6));
+  }
+}
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const labelOf = (n: AtlasNode) => n.name ?? short(n.id);
 const radiusOf = (n: AtlasNode) => (n.kind === "wallet" ? radiusFor(n.tx + n.deployed * 4, 16) : radiusFor(n.tx + n.deployed * 4, 24));
@@ -34,6 +49,15 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [query, setQuery] = useState("");
   const [hint, setHint] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {   // "/" jumps to the search, like the references' ⌘K field
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { e.preventDefault(); search.current?.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const st = useRef({ view: { k: 1, x: 0, y: 0 } as View, raf: 0, dirty: true, reduced: false, colors: null as Colors | null,
     size: { w: 0, h: 0, dpr: 1 }, userMoved: false, fitted: false, sim: null as ReturnType<typeof createSim> | null, selected: null as string | null, hover: null as string | null,
     graph: null as unknown as Graph, byId: new Map<string, AtlasNode>() });
@@ -96,11 +120,11 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
     ctx.setLineDash([]); ctx.globalAlpha = 1;
     for (const p of sim.nodes) {
       const n = s.byId.get(p.id)!, a = dim(p.id), c0 = hue(p.id);
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      shapePath(ctx, n.kind, p.x, p.y, p.r);
       if (n.kind === "wallet") {
         ctx.globalAlpha = a; ctx.fillStyle = col.bg; ctx.fill();
         ctx.strokeStyle = c0; ctx.lineWidth = 1.6 / Math.sqrt(k); ctx.stroke();
-        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.6, p.r * 0.3), 0, Math.PI * 2); ctx.fillStyle = c0; ctx.fill();
+        const d = Math.max(1.4, p.r * 0.26); ctx.fillStyle = c0; ctx.fillRect(p.x - d * 1.4, p.y - d / 2, d * 2.8, d);   // a slot: a wallet
       } else {
         ctx.globalAlpha = 0.5 * a; ctx.fillStyle = c0; ctx.fill(); ctx.globalAlpha = a;
         const ring = n.tier === 2 || n.tier === 3 ? col.ok : n.tier === 1 ? col.warn : null;
@@ -108,7 +132,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
         ctx.strokeStyle = ring ?? c0; ctx.lineWidth = (ring ? 2.6 : 1.2) / Math.sqrt(k); ctx.stroke(); ctx.setLineDash([]);
       }
       ctx.globalAlpha = 1;
-      if (p.id === s.selected) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4 / k, 0, Math.PI * 2); ctx.strokeStyle = col.accent; ctx.lineWidth = 2 / k; ctx.stroke(); }
+      if (p.id === s.selected) { shapePath(ctx, n.kind, p.x, p.y, p.r + 4 / k); ctx.strokeStyle = col.accent; ctx.lineWidth = 2 / k; ctx.stroke(); }
     }
     // labels in screen space so text stays crisp at any zoom
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -251,7 +275,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
       }
       e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
     };
-    const dbl = (e: MouseEvent) => {   // double-click a bubble to release it back to the layout
+    const dbl = (e: MouseEvent) => {   // double-click a shape to release it back to the layout
       const r = c.getBoundingClientRect(), n = hit(e.clientX - r.left, e.clientY - r.top);
       if (n) { st.current.sim?.unpin(n.id).reheat(0.3); kick(); }
     };
@@ -289,52 +313,55 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
   const hov = hover ? byId.get(hover.id) : null;
   const isolatedCount = data.nodes.filter((n) => n.kind === "contract" && !data.links.some((l) => l.source === n.id || l.target === n.id)).length;
   const toggle = (k: keyof Options) => setOpts((o) => ({ ...o, [k]: !o[k] }));
-  const Btn = ({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) => (
-    <button type="button" onClick={onClick} aria-label={label} title={label}
-            className="grid h-9 w-9 place-items-center rounded-md border border-line bg-surface text-text hover:border-text">{children}</button>
-  );
 
   return (
     <div className={compact ? "" : "grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]"}>
       <div className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[12rem] flex-1">
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a contract or wallet…" aria-label="Find a contract or wallet"
-                   onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) { centreOn(matches[0].id); setQuery(""); } }}
-                   className="h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-text placeholder:text-muted focus:border-text" />
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <svg aria-hidden viewBox="0 0 20 20" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted">
+              <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M13.2 13.2 17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+            <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a contract or wallet" aria-label="Find a contract or wallet"
+                   onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) { centreOn(matches[0].id); setQuery(""); } if (e.key === "Escape") setQuery(""); }}
+                   className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-12 text-sm text-text shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.04)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-text focus:shadow-[0_0_0_4px_rgb(var(--ink-rgb)/0.06)]" />
+            <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">/</kbd>
             {matches.length > 0 && (
-              <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-line bg-surface text-sm shadow-[0_1px_0_var(--line)]">
+              <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1 text-sm">
                 {matches.map((m) => (
                   <li key={m.id}><button type="button" onClick={() => { centreOn(m.id); setQuery(""); }}
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-surface-2">
-                    <span className="truncate text-text">{labelOf(m)}</span><span className="font-mono text-[11px] text-muted">{m.kind}</span>
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-150 hover:bg-surface-2">
+                    <span className="flex min-w-0 items-center gap-2"><Glyph kind={m.kind === "contract" ? "pentagon" : "rect"} /><span className="truncate text-text">{labelOf(m)}</span></span>
+                    <span className="font-mono text-[11px] text-muted">{short(m.id)}</span>
                   </button></li>
                 ))}
               </ul>
             )}
           </div>
-          {([["wallets", "Wallets"], ["calls", "Calls"], ["deploys", "Deploys"], ["isolated", `Unlinked contracts (${isolatedCount})`]] as const).map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={opts[k]} onClick={() => toggle(k)}
-                    className={`h-9 rounded-full border px-3 text-xs ${opts[k] ? "border-text text-text" : "border-line text-muted hover:text-text"}`}>{l}</button>
-          ))}
+          <div role="group" aria-label="Show on the map" className="flex shrink-0 flex-wrap gap-0.5 rounded-full bg-text p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
+            {([["wallets", "Wallets", "rect"], ["calls", "Calls", "line"], ["deploys", "Deploys", "dash"], ["isolated", `Unlinked ${isolatedCount}`, "pentagon"]] as const).map(([k, l, g]) => (
+              <button key={k} type="button" aria-pressed={opts[k]} onClick={() => toggle(k)}
+                      className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform,box-shadow] duration-200 ease-out active:scale-[0.96] ${opts[k]
+                        ? "bg-bg text-text shadow-[0_1px_2px_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.6)]"
+                        : "text-bg/60 hover:bg-bg/10 hover:text-bg"}`}>
+                <Glyph kind={g} />{l}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div ref={wrap} className={`relative overflow-hidden rounded-[14px] border border-line bg-surface ${compact ? "h-[460px] sm:h-[540px]" : "h-[min(74vh,760px)] min-h-[480px]"}`}>
           <canvas ref={canvas} tabIndex={0} onKeyDown={onKey} className={`block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-accent ${compact ? "touch-pan-y" : "touch-none"}`}
-                  role="img" aria-label={`Roski Atlas: ${graph.nodes.length} bubbles and ${graph.links.length} links. Drag to pan, scroll or pinch to zoom, arrow keys and + / − on the keyboard, Escape to clear.`} />
-          <div className="absolute right-3 top-3 flex flex-col gap-1.5">
-            <Btn onClick={() => zoomAt(1.3, st.current.size.w / 2, st.current.size.h / 2)} label="Zoom in">+</Btn>
-            <Btn onClick={() => zoomAt(1 / 1.3, st.current.size.w / 2, st.current.size.h / 2)} label="Zoom out">−</Btn>
-            <Btn onClick={fit} label="Fit the whole map">⤢</Btn>
-            <Btn onClick={() => { const s = st.current; s.sim?.nodes.forEach((n) => { n.fx = null; n.fy = null; }); s.sim?.reheat(0.8); kick(); }} label="Release dragged bubbles">↺</Btn>
-          </div>
+                  role="img" aria-label={`Roski Atlas: ${graph.nodes.length} nodes and ${graph.links.length} links. Drag to pan, scroll or pinch to zoom, arrow keys and + / − on the keyboard, Escape to clear.`} />
+
           <ul className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-md border border-line bg-surface/90 px-2.5 py-1.5 text-[11px] text-muted" aria-label="Legend">
-            <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full bg-[hsl(212_60%_55%/0.6)]" />contract · colour = cluster</li>
-            <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-[hsl(212_60%_55%)]" />wallet</li>
-            <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-ok" />owner-verified</li>
-            <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-warn" />self-declared</li>
-            <li className="flex items-center gap-1.5"><span className="inline-block w-4 border-t border-dashed border-text/60" />deployed</li>
-            <li className="flex items-center gap-1.5"><span className="inline-block w-4 border-t-2 border-[hsl(212_60%_55%/0.6)]" />called</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="pentagon" />contract</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="rect" />wallet</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="pentagon" tone="ok" />owner-verified</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="pentagon" tone="warn" />self-declared</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="dash" />deployed</li>
+            <li className="flex items-center gap-1.5"><Glyph kind="line" />called</li>
+            <li>colour = cluster</li>
           </ul>
           {hint && (
             <p className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md border border-line bg-surface px-3 py-1.5 text-xs text-text">
@@ -351,17 +378,17 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
           )}
         </div>
         <p className="mt-2 text-[12px] text-muted">
-          {graph.nodes.length.toLocaleString("en-US")} bubbles · {graph.links.length.toLocaleString("en-US")} links. Calls are from our last {data.window.hours} h
+          {graph.nodes.length.toLocaleString("en-US")} nodes · {graph.links.length.toLocaleString("en-US")} links. Calls are from our last {data.window.hours} h
           of indexed blocks (#{data.window.start_block.toLocaleString("en-US")}–#{data.window.end_block.toLocaleString("en-US")}); deploys are those our indexer saw.
-          Bubble size is activity, not a rating. Drag bubbles, scroll or pinch to zoom, click for details.
+          Size is activity, not a rating. Drag shapes or the background, scroll or pinch to zoom, double-click a shape to release it, click for details.
         </p>
       </div>
 
       {!compact && (
-        <aside aria-label="Selected bubble" className="rounded-[14px] border border-line bg-surface p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
+        <aside aria-label="Selected node" className="rounded-[14px] border border-line bg-surface p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
           {!sel ? (
             <div className="text-sm text-muted">
-              <p className="font-medium text-text">Click any bubble</p>
+              <p className="font-medium text-text">Click any pentagon or wallet</p>
               <p className="mt-2">to see who deployed it, which wallets called it and what else those wallets touched. Use the search to jump to a name or address.</p>
             </div>
           ) : (
@@ -399,5 +426,18 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
         </aside>
       )}
     </div>
+  );
+}
+
+/** Tiny legend / control glyphs matching the map's shapes. */
+function Glyph({ kind, tone }: { kind: "pentagon" | "rect" | "line" | "dash"; tone?: "ok" | "warn" }) {
+  const stroke = tone === "ok" ? "var(--ok)" : tone === "warn" ? "var(--warn)" : "currentColor";
+  return (
+    <svg aria-hidden viewBox="0 0 14 14" className="h-3.5 w-3.5 shrink-0">
+      {kind === "pentagon" && <path d="M7 1.4 12.6 5.4 10.5 12H3.5L1.4 5.4Z" fill={tone ? "none" : "currentColor"} fillOpacity={0.35} stroke={stroke} strokeWidth={tone ? 1.8 : 1.2} strokeLinejoin="round" />}
+      {kind === "rect" && <><rect x="1.5" y="3.5" width="11" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" /><rect x="4.5" y="6.4" width="5" height="1.4" fill="currentColor" /></>}
+      {kind === "line" && <path d="M1 7h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}
+      {kind === "dash" && <path d="M1 7h12" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.5 2" />}
+    </svg>
   );
 }

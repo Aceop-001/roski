@@ -5,25 +5,26 @@ test("Roski Atlas renders, finds a contract, opens its relationships, and filter
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/atlas");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The QIE contract map");
-  const canvas = page.getByRole("img", { name: /Roski Atlas: \d+ bubbles and \d+ links/ });
+  const canvas = page.getByRole("img", { name: /Roski Atlas: \d+ nodes and \d+ links/ });
   await expect(canvas).toBeVisible();
-  const before = Number((await canvas.getAttribute("aria-label"))!.match(/(\d+) bubbles/)![1]);
+  const before = Number((await canvas.getAttribute("aria-label"))!.match(/(\d+) nodes/)![1]);
   expect(before).toBeGreaterThan(0);
 
   await page.getByLabel("Find a contract or wallet").fill("buildpass");
   await page.getByRole("button", { name: /buildpassport/ }).click();
-  const panel = page.getByRole("complementary", { name: "Selected bubble" });
+  const panel = page.getByRole("complementary", { name: "Selected node" });
   await expect(panel).toContainText("buildpassport");
   await expect(panel).toContainText(/Relationships \(\d+\)/);
   await expect(panel.getByRole("link", { name: "Contract page →" })).toHaveAttribute("href", "/p/0x3c70e3ae2fc985bd41d47249a4668c8bc612b8c7");
 
   await page.getByRole("button", { name: "Wallets", exact: true }).click();
   await expect(page.getByRole("button", { name: "Wallets", exact: true })).toHaveAttribute("aria-pressed", "false");
-  const after = Number((await canvas.getAttribute("aria-label"))!.match(/(\d+) bubbles/)![1]);
+  const after = Number((await canvas.getAttribute("aria-label"))!.match(/(\d+) nodes/)![1]);
   expect(after).toBeLessThan(before);
 
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  await page.getByRole("button", { name: "Fit the whole map" }).click();
+  await expect(page.getByRole("button", { name: /Zoom|Fit/ })).toHaveCount(0);   // no on-map zoom buttons
+  await page.keyboard.press("/");
+  await expect(page.getByLabel("Find a contract or wallet")).toBeFocused();
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
