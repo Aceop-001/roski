@@ -605,3 +605,10 @@ Owner request, built with the frontend-design guidance (one orchestrated moment,
   ~70 % of its frame rate (one fillStyle per glyph); batching into six opacity levels, 18 px cells and 12 fps brought it
   to 44 fps vs 56 without the field in the same software-rendered test. Paused off-screen and in hidden tabs; a still
   frame under reduced motion.
+
+## D-038 — Builder pages show only the Atlas; slower blue dot field (2026-11-29)
+Owner request. The Roski Lattice (D-031) is removed from builder pages along with its component, geometry module and
+10 tests (no other page used them); the builder's Atlas now sits directly under the stats, with a plain empty state
+when no deployments are known. The tier labels the contracts table needs live in `lib/builder-tier.ts`. The dot field
+behind every Atlas drifts at 30 % of its former speed and redraws at 20 fps for smaller, smoother steps, in blue
+(#60A5FA on dark, #2563EB on paper).

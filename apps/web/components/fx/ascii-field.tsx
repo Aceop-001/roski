@@ -8,7 +8,8 @@ import { useEffect, useRef } from "react";
  * wave-interference ASCII technique.
  */
 const CELL = 18;          // px per character cell
-const FPS = 12;           // the field drifts slowly; 12 fps keeps it smooth and cheap
+const FPS = 20;           // small steps per frame read as smooth; the field is batched, so 20 fps stays cheap
+const PACE = 0.3;         // waves move at 30 % of their natural speed: a slow, calm drift
 const LEVELS = 6;         // opacity steps: one fillStyle per step instead of one per glyph
 
 /** Braille glyphs ordered from sparse to dense (by number of raised dots). */
@@ -25,8 +26,9 @@ export function AsciiField({ className = "" }: { className?: string }) {
     if (!c) return;
     const ctx = c.getContext("2d")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, ink = "11 11 12";
-    const readInk = () => { ink = getComputedStyle(document.documentElement).getPropertyValue("--ink-rgb").trim() || ink; };
+    let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, ink = "37 99 235";
+    // blue: a bright sky blue on dark, a deeper blue on paper
+    const readInk = () => { ink = document.documentElement.dataset.theme === "dark" ? "96 165 250" : "37 99 235"; };
 
     const size = () => {
       const r = c.getBoundingClientRect();
@@ -41,7 +43,7 @@ export function AsciiField({ className = "" }: { className?: string }) {
       { ax: 0.3, ay: 0.4, fx: 0.059, fy: 0.041, px: 4.2, py: 3.0, k: 0.37, s: 0.95 },
     ];
     function draw(t: number) {
-      const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), time = t / 1000;
+      const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), time = (t / 1000) * PACE;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.font = `${CELL * 0.82}px ui-monospace, "JetBrains Mono Variable", monospace`;
@@ -62,7 +64,7 @@ export function AsciiField({ className = "" }: { className?: string }) {
       }
       buckets.forEach((cells, i) => {
         if (!cells.length) return;
-        ctx.fillStyle = `rgb(${ink} / ${(0.05 + ((i + 0.5) / LEVELS) * 0.16).toFixed(3)})`;
+        ctx.fillStyle = `rgb(${ink} / ${(0.06 + ((i + 0.5) / LEVELS) * 0.2).toFixed(3)})`;
         for (const c of cells) ctx.fillText(c.g, c.x, c.y);
       });
     }
