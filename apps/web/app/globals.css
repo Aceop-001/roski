@@ -337,6 +337,13 @@ body::after {
 @keyframes window-slide { from { transform: translateX(0); } to { transform: translateX(-12px); } }
 .window-slide { animation: window-slide 1.2s linear infinite; }
 
+/* Leaderboard motion (GlideList): rows rise in with a stagger; one highlight glides between rows. */
+@keyframes row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.glide > li:not([data-glide-hl]) { position: relative; z-index: 1; animation: row-in 460ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 32ms); }
+.glide-hl { position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none; list-style: none; border-radius: var(--r-panel);
+  background: rgb(var(--ink-rgb) / 0.045); transition: transform 260ms var(--ease-out), height 260ms var(--ease-out), opacity 200ms ease; }
+.glide > li[data-glide-hl] + li { border-top-width: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .laser { display: none; }

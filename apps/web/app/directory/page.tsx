@@ -3,6 +3,9 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { directoryName, fmtInt, relTime, shortAddr } from "@/lib/format";
 import { TierChip } from "@/components/tier-chip";
+import { Segmented } from "@/components/segmented";
+import { GlideList } from "@/components/fx/glide-list";
+import { MotionNumber } from "@/components/fx/motion-number";
 import { Freshness } from "@/components/freshness";
 import { EmptyState, ErrorState } from "@/components/state";
 
@@ -30,7 +33,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
           <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-3" aria-label="Directory totals">
             {([["Known", sum.data.known], ["Named", sum.data.named], ["Owner-verified", sum.data.owner_verified]] as const).map(([l, v]) => (
               <div key={l} className="flex items-baseline gap-2">
-                <dd className="font-mono text-2xl text-text tabular">{fmtInt(v)}</dd>
+                <dd className="font-mono text-2xl text-text"><MotionNumber value={v} /></dd>
                 <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{l}</dt>
               </div>
             ))}
@@ -38,12 +41,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
         )}
       </header>
 
-      <nav aria-label="Filter" className="mt-8 flex flex-wrap gap-2">
-        {FILTERS.map(([f, label]) => (
-          <Link key={f} href={href(f)} aria-current={filter === f ? "true" : undefined}
-                className={`rounded-full border px-3 py-1 text-xs ${filter === f ? "border-accent text-accent" : "border-line text-muted hover:border-muted hover:text-text"}`}>{label}</Link>
-        ))}
-      </nav>
+      <div className="mt-8"><Segmented label="Filter" items={FILTERS.map(([f, label]) => ({ href: href(f), label, active: filter === f }))} /></div>
 
       <section aria-label="Contracts" className="mt-6">
         {!list.ok ? (
@@ -57,7 +55,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
             <span>Name · address</span><span>Tier · source</span><span className="text-right">Txs ({stats.ok ? stats.data.window_hours : 72} h)</span>
             <span className="text-right">Last active</span><span />
           </div>
-          <ol className="divide-y divide-line" data-testid="directory-rows">
+          <GlideList className="divide-y divide-line" label="Directory" testId="directory-rows">
             {list.data.map((c) => {
               const name = directoryName(c.name, c.tier_source);
               const claimable = c.tier === 0 || c.tier === null;
@@ -86,7 +84,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
                 </li>
               );
             })}
-          </ol>
+          </GlideList>
           <p className="mt-4 text-[12.5px] text-muted">
             Proposed names are community suggestions, not claims. Only owner-verified names are attested on-chain. Names marked ~ come from the
             QIE explorer and are not claims either.

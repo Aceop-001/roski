@@ -7,6 +7,8 @@ import { Badge } from "@/components/badge";
 import { Freshness, StaleBanner } from "@/components/freshness";
 import { EmptyState, ErrorState } from "@/components/state";
 import { SearchBox } from "@/components/search";
+import { GlideList } from "@/components/fx/glide-list";
+import { Segmented } from "@/components/segmented";
 
 export const metadata: Metadata = { title: "Explore" };
 export const dynamic = "force-dynamic";
@@ -14,14 +16,6 @@ export const dynamic = "force-dynamic";
 const SORTS = [["activity", "Most active"], ["recent", "Recently active"], ["created", "Newest"], ["name", "Name"]] as const;
 const IDS = [[undefined, "All"], ["claimed", "Passport"], ["unclaimed", "No passport"], ["revoked", "Revoked"]] as const;
 
-function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link href={href} aria-current={active ? "true" : undefined}
-          className={`rounded-full border px-3 py-1 text-xs ${active ? "border-accent text-accent" : "border-line text-muted hover:border-muted hover:text-text"}`}>
-      {children}
-    </Link>
-  );
-}
 
 export default async function Explore({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const p: ExploreParams = exploreParams(await searchParams);
@@ -45,16 +39,14 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
       <section aria-label="Filters" className="mt-8 flex flex-col gap-4">
         <SearchBox initial={p.q ?? ""} hrefFor={{ base: exploreHref(p, { q: undefined }), empty: "/explore" }} />
         <div className="flex flex-wrap items-center gap-2">
-          {IDS.map(([id, label]) => <Chip key={label} href={exploreHref(p, { identity: id })} active={p.identity === id}>{label}</Chip>)}
-          <span className="mx-1 hidden h-4 w-px bg-line sm:block" aria-hidden />
-          <Chip href={exploreHref(p, { verified: p.verified ? undefined : "1" })} active={!!p.verified}>Source published</Chip>
+          <Segmented label="Passport" items={IDS.map(([id, label]) => ({ href: exploreHref(p, { identity: id }), label, active: p.identity === id }))} />
+          <Segmented label="Source" items={[
+            { href: exploreHref(p, { verified: undefined }), label: "Any source", active: !p.verified },
+            { href: exploreHref(p, { verified: "1" }), label: "Source published", active: !!p.verified }]} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted" role="group" aria-label="Sort">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
           <span>Sort</span>
-          {SORTS.map(([s, label]) => (
-            <Link key={s} href={exploreHref(p, { sort: s })} aria-current={p.sort === s ? "true" : undefined}
-                  className={p.sort === s ? "text-text underline decoration-accent underline-offset-4" : "hover:text-text"}>{label}</Link>
-          ))}
+          <Segmented size="sm" label="Sort" items={SORTS.map(([srt, label]) => ({ href: exploreHref(p, { sort: srt }), label, active: p.sort === srt }))} />
         </div>
       </section>
 
@@ -75,12 +67,12 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
               <span className="text-right" title="Lifetime count reported by the QIE explorer — a third-party figure">Explorer txs</span>
               <span className="text-right">Last active</span>
             </div>
-            <ol className="divide-y divide-line">
+            <GlideList className="divide-y divide-line" label="Contracts">
               {list.data.map((c) => {
                 const id = identityBadge(c.identity_status), src = sourceBadge(c.is_verified);
                 return (
                   <li key={c.address}>
-                    <Link href={`/p/${c.address}`} className="grid grid-cols-2 gap-x-4 gap-y-2 py-4 hover:bg-surface md:grid-cols-[minmax(0,2.2fr)_1.3fr_0.8fr_0.9fr_1fr] md:items-center md:px-2">
+                    <Link href={`/p/${c.address}`} className="grid grid-cols-2 gap-x-4 gap-y-2 py-4 md:grid-cols-[minmax(0,2.2fr)_1.3fr_0.8fr_0.9fr_1fr] md:items-center md:px-2">
                       <span className="col-span-2 min-w-0 md:col-span-1">
                         <span className="block truncate text-[15px] text-text">{c.name ?? <span className="text-muted">Unnamed contract</span>}</span>
                         <span className="block font-mono text-xs text-muted">{shortAddr(c.address)}</span>
@@ -101,7 +93,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
                   </li>
                 );
               })}
-            </ol>
+            </GlideList>
             <nav aria-label="Pagination" className="mt-6 flex items-center justify-between text-sm">
               {p.cursor ? <Link href={exploreHref(p, {})} className="text-muted hover:text-text">← First page</Link> : <span />}
               {list.meta.cursor ? <Link href={exploreHref(p, { cursor: list.meta.cursor }, { keepCursor: true })} className="rounded-sm border border-line px-4 py-2 text-text hover:border-accent">Next page →</Link> : <span className="text-xs text-muted">End of results</span>}

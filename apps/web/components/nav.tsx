@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
+import { DockLinks } from "./fx/dock";
 
 const LINKS = [["/atlas", "Atlas"], ["/explore", "Explore"], ["/directory", "Directory"], ["/docs", "Docs"]] as const;
+// links that stay in the bar on a phone; the rest are reached from the footer and the pages themselves
+const ON_MOBILE = new Set(["/atlas", "/explore"]);
 
 /** Roski mark: the seal, an accent tile holding a smaller inset square. Also used, enlarged, in the closing card. */
 export function Mark({ size = 26 }: { size?: number }) {
@@ -19,18 +22,14 @@ export function Nav() {
     <header className="sticky top-0 z-40 bg-bg/70 backdrop-blur-md supports-[backdrop-filter]:bg-bg/55">
       <nav aria-label="Primary" className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-6 lg:px-10">
         <Link href="/" className="flex items-center gap-2.5 text-[19px] font-semibold tracking-[-0.03em] text-text"><Mark />Roski</Link>
-        <ul className="hidden items-center justify-center gap-1 text-[15px] text-muted md:flex">
-          {LINKS.map(([href, label]) => (
-            <li key={href}><Link href={href} className="rounded-full px-3 py-1.5 hover:text-text">{label}</Link></li>
-          ))}
-        </ul>
-        <ul className="col-start-3 flex items-center gap-2">
+        <div className="flex justify-center">
+          <DockLinks items={LINKS.map(([href, label]) => ({ href, label, mobile: ON_MOBILE.has(href) }))} />
+        </div>
+        <ul className="flex items-center gap-2">
+          {/* no status dot: this pill is static and checks nothing, so it names the chain and links to the live status page */}
           <li className="hidden lg:block">
-            <Link href="/status" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 font-mono text-[13px] text-text hover:border-text">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />qie mainnet · 1990
-            </Link>
+            <Link href="/status" className="inline-flex items-center rounded-full border border-line-strong px-3 py-1.5 font-mono text-[13px] text-text hover:border-text">qie mainnet · 1990</Link>
           </li>
-          <li className="md:hidden"><Link href="/explore" className="rounded-full px-2 py-1.5 text-sm text-muted hover:text-text">Explore</Link></li>
           <li><ThemeToggle /></li>
           <li><Link href="/check" className="btn-ink !px-4 !py-2 whitespace-nowrap"><span className="sm:hidden">Check</span><span className="hidden sm:inline">Check a contract</span></Link></li>
         </ul>
