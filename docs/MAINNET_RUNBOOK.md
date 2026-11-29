@@ -1,0 +1,48 @@
+# Mainnet runbook — QIE mainnet (chain 1990)
+
+Owner directive: `ROSKI_MAINNET_PUSH_CLAUDE_CODE_PROMPT.md` (2026-11-29). Deployer `0x656dCd8563Eea4AdD1A60939f666D5e3725B9178`
+(throwaway key in the git-ignored `.env`, never printed). Funded 0.3 QIE by the owner, tx
+`0xe635c2a392fd3def6ee8fa52e385fd94d71d2e21f48002627fe4ed17e5f63eca` (block 12,248,262).
+
+`ROSKI_MAINNET_APPROVED=true` is set **inline on each mainnet command only**, never exported in a shared shell or file.
+All contracts are immutable (no proxy). "Rollback" for a contract therefore means: stop using that address, record it
+as abandoned in `docs/DEPLOYMENTS.md`, fix, redeploy. Nothing can be edited in place.
+
+## Addresses
+
+| Contract | Address | Deploy tx | Block | Verified |
+|---|---|---|---:|---|
+| BuildPassport | | | | |
+| ValidatorNames | | | | |
+| RoskiGate | | | | |
+
+## External dependencies (probed read-only 2026-11-29)
+
+| What | Address | Probe |
+|---|---|---|
+| QUSDC | `0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5` | `symbol` "QUSDC", `decimals` 6 |
+| QIE ID reverse resolver | `0x76ec8ed377cc0d36d1b48027ac7892ec6799171e` | `resolve(address)` → string, e.g. `"kenz.qie"` for `0x08e7…b1c0` — matches `RoskiGate._hasText` |
+| QIE ID resolver proxy | `0x26ccb3fabd6db18834987134d715ba2346ce7223` | `resolve(address)` reverts — **not** usable by RoskiGate |
+
+## Steps
+
+Shell prelude for every step: `set -a; . ./.env; set +a; R=https://mainnet.qie.digital/api/eth-rpc; cd packages/contracts`
+
+| # | Step | Command | Rollback |
+|---|---|---|---|
+| 0 | Preflight | `cast chain-id --rpc-url $R` (1990) · `cast balance $DEPLOYER_ADDRESS --rpc-url $R` | none (read-only) |
+| 1a | Dry run, BuildPassport | `ROSKI_MAINNET_APPROVED=true forge script script/Deploy.s.sol:Deploy --rpc-url $R --sender $DEPLOYER_ADDRESS --slow -vvv` | none (no broadcast) |
+| 1b | Deploy BuildPassport | same + `--private-key "$DEPLOYER_KEY" --broadcast` | abandon address, redeploy |
+| 1c | Deploy ValidatorNames | `ROSKI_MAINNET_APPROVED=true forge script script/DeployValidatorNames.s.sol --rpc-url $R --private-key "$DEPLOYER_KEY" --broadcast --slow` | abandon address, redeploy |
+| 1d | Deploy RoskiGate | `ROSKI_MAINNET_APPROVED=true PASSPORT_ADDRESS=… VALIDATORS_ADDRESS=… QUSDC_ADDRESS=0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5 QIE_ID_RESOLVER=0x76ec8ed377cc0d36d1b48027ac7892ec6799171e forge script script/DeployRoskiGate.s.sol --rpc-url $R --private-key "$DEPLOYER_KEY" --broadcast --slow` | abandon address, redeploy |
+| 1e | Per contract: receipt + code + bytecode match | `cast receipt <tx> status` · `cast code <addr>` vs `out/*.json` deployedBytecode (immutables masked) | — |
+| 1f | Verify source (≤ 40 min, 2 tries each) | `POST https://mainnet.qie.digital/api` `verifysourcecode` (standard-JSON input from forge build-info — reproduces bytecode, D-007), poll `checkverifystatus` | record `UNVERIFIED` + exact error |
+| 1g | Post-deploy reads | `supportsInterface(0xb45a3c0e)` · `locked(id)` · transfer reverts `Soulbound` · `nameOf`/`resolve` after the first claim | — |
+| 2 | Role handover | owner wallet: `grantRole` ×3 → read back `hasRole` → deployer `renounceRole` ×3 → read back. No owner wallet: keep deployer, write `OWNER HANDOVER PENDING` | re-grant from the owner wallet (deployer can't after renouncing) |
+| 3 | Hosting | Railway (core + volume) · Vercel (web) · domain — owner accounts required | redeploy previous image |
+| 4 | First claims | only contracts the deployer/owner controls (R6) | `revoke(addr)` |
+
+## Gas estimate (testnet receipts × 0.975 gwei)
+
+BuildPassport 2,930,581 + ValidatorNames 1,087,561 + RoskiGate 435,164 = 4,453,306 gas ≈ **0.0043 QIE**. Three first
+claims ≈ 0.7 M gas ≈ 0.0007 QIE. Balance 0.3 QIE.
