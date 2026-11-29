@@ -55,13 +55,14 @@ export default async function Home() {
   // hero system map: the nodes and edges of /docs/architecture (System map); details quote that page and the docs
   const st = s.ok ? s.data : null;
   const flowNodes: HeroNode[] = [
-    { id: "chain", x: 80, y: 80, label: "QIE mainnet", sub: `chain ${st?.chain_id ?? 1990}`, tone: "accent",
+    // layout after the reference card: the source sits at mid-height and pokes past the card's left edge
+    { id: "chain", x: 40, y: 170, label: "QIE mainnet", sub: `chain ${st?.chain_id ?? 1990}`, tone: "accent",
       detail: "Passports live on chain. The indexer reads their events, and every check also reads the passport live with resolve()." },
-    { id: "explorer", x: 80, y: 220, label: "QIE explorer", sub: "seed + verified",
+    { id: "explorer", x: 120, y: 256, label: "QIE explorer", sub: "seed + verified",
       detail: "Seeds the registry with known contracts and reports which ones have published source code." },
-    { id: "core", x: 300, y: 150, w: 150, label: "Indexer + API", sub: st ? `#${fmtInt(st.indexed_through)}` : "indexer",
+    { id: "core", x: 310, y: 150, w: 150, label: "Indexer + API", sub: st ? `#${fmtInt(st.indexed_through)}` : "indexer",
       detail: "One process indexes QIE mainnet into SQLite and serves the API. Blocks arrive in batches of five; the checkpoint only moves over a contiguous run." },
-    { id: "db", x: 300, y: 260, label: "SQLite (WAL)", sub: "Railway volume",
+    { id: "db", x: 310, y: 262, label: "SQLite (WAL)", sub: "Railway volume",
       detail: "Holds exactly the last 72 hours of activity. Each commit moves the window start and prunes older blocks in the same transaction." },
     { id: "web", x: 530, y: 60, label: "Website", sub: "Next.js · Vercel", detail: "This site. It reads the same API as everyone else." },
     { id: "sdk", x: 530, y: 150, label: "SDK + CLI", sub: "from a clone", detail: "A TypeScript SDK and a CLI over the API. The CLI runs from a clone of the repo; it is not on npm yet." },
@@ -95,7 +96,15 @@ export default async function Home() {
             <p className="mono-label on-field mt-5 !text-muted">no wallet needed to check / free API / MIT licensed / <Link href="/atlas" className="text-muted underline underline-offset-4 hover:text-text">open the atlas</Link></p>
           </div>
           <div className="min-w-0">
-            <HeroFlow title="How Roski reads QIE" nodes={flowNodes} edges={FLOW_EDGES}
+            <HeroFlow title="How Roski reads QIE" meta={`${flowNodes.length} steps / 3 readers`} nodes={flowNodes} edges={FLOW_EDGES}
+              live={s.ok} status={s.ok ? { node: "core", text: `lag ${fmtInt(s.data.lag_blocks)} blocks` } : undefined}
+              runs={top.ok ? top.data.slice(0, 3).map((c) => ({
+                id: c.address,
+                time: c.last_active_at ? new Date(c.last_active_at * 1000).toISOString().slice(11, 19) : "—",
+                label: c.name ?? shortAddr(c.address),
+                right: `${c.tx_count_indexed.toLocaleString("en-US")} txs`,
+                href: `/p/${c.address}`,
+              })) : []}
               caption={s.ok
                 ? <>Live: head <span className="font-mono text-text">#{fmtInt(s.data.head_block)}</span>, lag <span className="font-mono text-text">{fmtInt(s.data.lag_blocks)}</span> blocks, <span className="font-mono text-text">{fmtInt(s.data.contracts_total)}</span> contracts, <span className="font-mono text-text">{fmtInt(s.data.contracts_with_passport)}</span> passports. Drag the map, or hover a step.</>
                 : <>The live figures are unavailable right now. Hover a step to read what it does.</>} />
