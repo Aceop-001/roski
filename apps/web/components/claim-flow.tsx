@@ -2,8 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, keccak256, toBytes, zeroHash } from "viem";
-import { useAccount, useConnect, useDisconnect, usePublicClient, useSignTypedData, useSwitchChain, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
+import { useAccount, useConnect, useDisconnect, usePublicClient, useSignTypedData, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
 import { WalletProvider, type ClaimNetwork } from "@/lib/wallet";
+import { addOrSwitchChain, chainParams, type Eip1193 } from "@/lib/qie-chain";
 import { OWNER_ABI, PASSPORT_ABI, claimErrorMessage, claimTypedData, previewBlocker, validateName } from "@/lib/claim";
 
 type Preview = { blocker: string | null; ownerVerified: boolean | null; ownerAddr: string | null; paused: boolean; loading: boolean; error: string | null };
@@ -30,7 +31,27 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
   const { address, chainId, isConnected } = useAccount();
   const { connect, connectors, isPending: connecting, error: connectError } = useConnect();
   const { disconnect } = useDisconnect();
-  const { switchChain, isPending: switching } = useSwitchChain();
+  const injectedWallet = () => (typeof window === "undefined" ? undefined : (window as unknown as { ethereum?: Eip1193 }).ethereum);
+  const params = chainParams(network);
+  const [walletChain, setWalletChain] = useState<number | null>(null);   // read before connecting; needs no permission
+  const [switching, setSwitching] = useState(false);
+  const [chainError, setChainError] = useState<string | null>(null);
+  const readWalletChain = async () => {
+    const w = injectedWallet(); if (!w) return;
+    try { setWalletChain(Number(await w.request({ method: "eth_chainId" }))); } catch { setWalletChain(null); }
+  };
+  useEffect(() => { void readWalletChain(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const addNetwork = async () => {
+    const w = injectedWallet(); if (!w) return;
+    setSwitching(true); setChainError(null);
+    try { await addOrSwitchChain(w, params); await readWalletChain(); }
+    catch (e) { setChainError((e as { code?: number }).code === 4001 ? "You cancelled the request in your wallet." : explain(e)); }
+    finally { setSwitching(false); }
+  };
+  const addButton = (
+    <button type="button" disabled={switching} onClick={addNetwork}
+            className="rounded-sm bg-accent px-4 py-2 text-sm font-medium text-bg disabled:opacity-50">{switching ? "Waiting for wallet…" : `Add ${params.chainName}`}</button>
+  );
   const pub = usePublicClient({ chainId: network.chainId });
   const { signTypedDataAsync } = useSignTypedData();
   const { writeContractAsync } = useWriteContract();
@@ -105,6 +126,13 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
       <div className="mt-6 rounded-md border border-line bg-surface p-5 sm:p-6">
         {!isConnected ? (
           <div>
+            {walletChain !== null && walletChain !== network.chainId && (
+              <div className="mb-5 border-b border-line pb-5">
+                <p className="text-sm text-text">Your wallet is on chain {walletChain}. Passports live on {params.chainName} ({network.chainId}).</p>
+                <div className="mt-3">{addButton}</div>
+                {chainError && <p role="alert" className="mt-3 text-sm text-danger">{chainError}</p>}
+              </div>
+            )}
             <p className="text-sm text-muted">Connect the wallet that deployed or controls this contract. Roski uses your browser wallet only — no keys leave it.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {connectors.length === 0 && <p className="text-sm text-warn">No browser wallet detected. Install MetaMask or OKX Wallet, then reload.</p>}
@@ -119,9 +147,9 @@ function Flow({ network, target, initialName }: { network: ClaimNetwork; target:
           </div>
         ) : wrongChain ? (
           <div>
-            <p className="text-sm text-text">Your wallet is on chain {chainId}. The passport lives on {network.chainName} ({network.chainId}).</p>
-            <button type="button" disabled={switching} onClick={() => switchChain({ chainId: network.chainId })}
-                    className="mt-4 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-bg disabled:opacity-50">{switching ? "Switching…" : `Switch to ${network.chainName}`}</button>
+            <p className="text-sm text-text">Your wallet is on chain {chainId}. The passport lives on {params.chainName} ({network.chainId}).</p>
+            <div className="mt-4">{addButton}</div>
+            {chainError && <p role="alert" className="mt-3 text-sm text-danger">{chainError}</p>}
           </div>
         ) : done ? (
           <div>
