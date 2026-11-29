@@ -18,6 +18,8 @@ import { Decrypt } from "@/components/fx/decrypt";
 import { SecurityScan } from "@/components/fx/security-scan";
 import { buildGuards } from "@/lib/guards";
 import { AtlasMap } from "@/components/atlas/atlas-map";
+import { GlideList } from "@/components/fx/glide-list";
+import { MotionNumber } from "@/components/fx/motion-number";
 import { readSecurity } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
@@ -103,7 +105,7 @@ export default async function Home() {
             <Spotlight key={l} className="rounded-[18px] border border-line bg-surface p-5">
               <Link href={h} className="block">
                 <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{l}</p>
-                <p className="mt-3 text-[44px] font-bold leading-none tracking-[-0.04em] text-text tabular" data-testid={`summary-${l.toLowerCase()}`}>{v.toLocaleString("en-US")}</p>
+                <p className="mt-3 text-[44px] font-bold leading-none tracking-[-0.04em] text-text tabular"><MotionNumber value={v} testId={`summary-${l.toLowerCase()}`} /></p>
                 <p className="mt-3 text-[12px] text-muted">{n}</p>
               </Link>
             </Spotlight>
@@ -193,10 +195,10 @@ export default async function Home() {
           <Link href="/explore" className="btn-line shrink-0">Open the registry</Link>
         </div>
         {top.ok && top.data.length ? (
-          <ol className="mt-8 overflow-hidden rounded-[18px] border border-line bg-surface">
+          <GlideList className="mt-8 overflow-hidden rounded-[18px] border border-line bg-surface p-1" label="Most active contracts">
             {top.data.map((c, i) => (
               <li key={c.address} className={i ? "border-t border-line" : undefined}>
-                <Link href={`/p/${c.address}`} className="group grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 hover:bg-bg sm:px-6">
+                <Link href={`/p/${c.address}`} className="group grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 sm:px-6">
                   <span className="min-w-0">
                     <span className="block truncate text-[15px] font-medium text-text group-hover:underline group-hover:underline-offset-4">{c.name ?? <span className="text-muted">Unnamed contract</span>}</span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs text-muted">{shortAddr(c.address)}</span>
@@ -207,7 +209,7 @@ export default async function Home() {
                 </Link>
               </li>
             ))}
-          </ol>
+          </GlideList>
         ) : <p className="mt-6 text-sm text-muted">No activity to show{top.ok ? " in the indexed window." : ` (${top.code}).`}</p>}
       </section>
 

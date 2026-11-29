@@ -7,6 +7,7 @@ import { Badge } from "@/components/badge";
 import { Freshness, StaleBanner } from "@/components/freshness";
 import { EmptyState, ErrorState } from "@/components/state";
 import { SearchBox } from "@/components/search";
+import { GlideList } from "@/components/fx/glide-list";
 
 export const metadata: Metadata = { title: "Explore" };
 export const dynamic = "force-dynamic";
@@ -75,12 +76,12 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
               <span className="text-right" title="Lifetime count reported by the QIE explorer — a third-party figure">Explorer txs</span>
               <span className="text-right">Last active</span>
             </div>
-            <ol className="divide-y divide-line">
+            <GlideList className="divide-y divide-line" label="Contracts">
               {list.data.map((c) => {
                 const id = identityBadge(c.identity_status), src = sourceBadge(c.is_verified);
                 return (
                   <li key={c.address}>
-                    <Link href={`/p/${c.address}`} className="grid grid-cols-2 gap-x-4 gap-y-2 py-4 hover:bg-surface md:grid-cols-[minmax(0,2.2fr)_1.3fr_0.8fr_0.9fr_1fr] md:items-center md:px-2">
+                    <Link href={`/p/${c.address}`} className="grid grid-cols-2 gap-x-4 gap-y-2 py-4 md:grid-cols-[minmax(0,2.2fr)_1.3fr_0.8fr_0.9fr_1fr] md:items-center md:px-2">
                       <span className="col-span-2 min-w-0 md:col-span-1">
                         <span className="block truncate text-[15px] text-text">{c.name ?? <span className="text-muted">Unnamed contract</span>}</span>
                         <span className="block font-mono text-xs text-muted">{shortAddr(c.address)}</span>
@@ -101,7 +102,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
                   </li>
                 );
               })}
-            </ol>
+            </GlideList>
             <nav aria-label="Pagination" className="mt-6 flex items-center justify-between text-sm">
               {p.cursor ? <Link href={exploreHref(p, {})} className="text-muted hover:text-text">← First page</Link> : <span />}
               {list.meta.cursor ? <Link href={exploreHref(p, { cursor: list.meta.cursor }, { keepCursor: true })} className="rounded-sm border border-line px-4 py-2 text-text hover:border-accent">Next page →</Link> : <span className="text-xs text-muted">End of results</span>}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { fmtInt } from "@/lib/format";
 import { AtlasMap } from "@/components/atlas/atlas-map";
+import { MotionNumber } from "@/components/fx/motion-number";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default async function AtlasPage() {
           <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-sm" aria-label="Atlas totals">
             {([["Contracts", a.data.totals.contracts], ["Wallets", a.data.totals.wallets], ["Call links", a.data.totals.call_links],
                ["Deploy links", a.data.totals.deploy_links], ["Calls in window", a.data.totals.calls]] as const).map(([l, v]) => (
-              <div key={l} className="flex items-baseline gap-2"><dd className="font-mono text-lg text-text tabular">{fmtInt(v)}</dd><dt className="text-muted">{l}</dt></div>
+              <div key={l} className="flex items-baseline gap-2"><dd className="font-mono text-lg text-text"><MotionNumber value={v} /></dd><dt className="text-muted">{l}</dt></div>
             ))}
           </dl>
         )}

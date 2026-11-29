@@ -563,3 +563,19 @@ own phase. Positions never change from the animation. Owner-verified = cell with
 self-declared = double membrane (amber), proposed = flagella, no Roski name = jelly with an inner bell; source not
 published = dotted membrane. The loop pauses when the map is off-screen or the tab is hidden, and draws once, still,
 under prefers-reduced-motion.
+
+## D-035 — Motion pass: dock navigation, spring cursor, gliding lists (2026-11-29)
+Owner references: ui-layouts Mac-Genie (dock), cursify Canvas Cursor, aurabulk leaderboards.
+- Home Atlas preview zooms with the plain wheel, like /atlas (the Ctrl/⌘ requirement and hint are removed, at the
+  owner's request). One-finger swipes on phones still scroll the page.
+- Navigation behaves like a desktop dock (`components/fx/dock.tsx`): links swell up to 16% by distance to the cursor
+  and settle back; an accent dot marks the current page. Fine pointers only; off under reduced motion.
+- Cursor (`components/fx/canvas-cursor.tsx`): Roski's own implementation of the spring-chain trail technique (16 strands
+  × 34 nodes, warm hue drifting around the stamp red; additive in dark, normal blend in light). The cursify source was
+  read for behaviour only — the repository carries no licence file, so none of its code is used. Draws only while the
+  strands move; fine pointers only; off under reduced motion.
+- Lists (`components/fx/glide-list.tsx`): rows rise in with a 32 ms stagger and one highlight glides between rows
+  (home "Most active", /explore, /directory). Stats count up (home, directory, atlas) with the real value in the DOM
+  for screen readers and tests.
+- aurabulk.xyz and cursify.ui-layouts.com do not resolve from the build sandbox; the leaderboard motion follows the
+  owner's description, not a viewed page.

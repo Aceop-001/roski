@@ -49,7 +49,6 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [query, setQuery] = useState("");
-  const [hint, setHint] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {   // "/" jumps to the search, like the references' ⌘K field
     const onKey = (e: KeyboardEvent) => {
@@ -273,13 +272,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
       drag = null;
     };
     const leave = () => { st.current.hover = null; setHover(null); kick(); };
-    let hintTimer = 0;
-    const wheel = (e: WheelEvent) => {
-      if (compact && !e.ctrlKey && !e.metaKey) {   // inside a page: let the page scroll, zoom with Ctrl/⌘
-        setHint(true); clearTimeout(hintTimer); hintTimer = window.setTimeout(() => setHint(false), 1400); return;
-      }
-      e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
-    };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); };
     const dbl = (e: MouseEvent) => {   // double-click a shape to release it back to the layout
       const r = c.getBoundingClientRect(), n = hit(e.clientX - r.left, e.clientY - r.top);
       if (n) { st.current.sim?.unpin(n.id).reheat(0.3); kick(); }
@@ -292,7 +285,7 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
       c.removeEventListener("pointercancel", up); c.removeEventListener("pointerleave", leave); c.removeEventListener("wheel", wheel); c.removeEventListener("dblclick", dbl);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kick, zoomAt, compact]);
+  }, [kick, zoomAt]);
 
   const onKey = (e: React.KeyboardEvent) => {
     const s = st.current, step = 60;
@@ -369,11 +362,6 @@ export function AtlasMap({ data, compact = false }: { data: Atlas; compact?: boo
             <li className="flex items-center gap-1.5"><Glyph kind="line" />called</li>
             <li>colour = cluster</li>
           </ul>
-          {hint && (
-            <p className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md border border-line bg-surface px-3 py-1.5 text-xs text-text">
-              Hold Ctrl (⌘ on Mac) and scroll to zoom
-            </p>
-          )}
           {hov && hover && (
             <div role="tooltip" className="pointer-events-none absolute z-10 max-w-[240px] rounded-md border border-line bg-surface px-3 py-2 text-xs text-text"
                  style={{ left: Math.min(hover.x + 14, (st.current.size.w || 400) - 250), top: hover.y + 14 }}>
