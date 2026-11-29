@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api, API_URL } from "@/lib/api";
-import { identityBadge, relTime, shortAddr, sourceBadge } from "@/lib/format";
+import { fmtInt, identityBadge, relTime, shortAddr, sourceBadge } from "@/lib/format";
+import { HeroFlow, type HeroEdge, type HeroNode } from "@/components/fx/hero-flow";
+import { CountUp } from "@/components/fx/count-up";
 import { Badge } from "@/components/badge";
 import { Code } from "@/components/code";
 import { Freshness } from "@/components/freshness";
 import { ROSKI_CONTRACTS } from "@/lib/contracts";
 import { ScanBox } from "@/components/fx/scan-box";
 import { LiveBlock } from "@/components/fx/live-block";
-import { Spotlight } from "@/components/fx/spotlight";
 import { Beam } from "@/components/fx/beam";
 import { SectionHead, I } from "@/components/section-head";
 import { CheckForm } from "@/components/check-form";
@@ -26,6 +27,9 @@ export const metadata: Metadata = {
   title: { absolute: "Roski — verifiable names for QIE contracts" },
   description: "A registry that gives every deployed QIE smart contract a verifiable name and owner: live activity, on-chain passports, an API, SDK and CLI.",
 };
+
+const FLOW_EDGES: HeroEdge[] = [{ from: "chain", to: "core", label: "blocks" }, { from: "explorer", to: "core", label: "seed" }, { from: "core", to: "db" },
+  { from: "core", to: "web" }, { from: "core", to: "sdk" }, { from: "core", to: "badge" }, { from: "web", to: "you" }, { from: "sdk", to: "you" }, { from: "badge", to: "you" }];
 
 const SAFETY = "Verified source code means the source was published. It does not mean the owner controls this contract or that it is safe.";
 
@@ -47,6 +51,22 @@ export default async function Home() {
   const names = claimed.ok ? claimed.data.map((c) => c.name).filter((n): n is string => !!n) : [];
   // the CLI's exact `roski check` output, built from the live resolve answer
   const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+  // hero system map: the nodes and edges of /docs/architecture (System map); details quote that page and the docs
+  const st = s.ok ? s.data : null;
+  const flowNodes: HeroNode[] = [
+    { id: "chain", x: 80, y: 80, label: "QIE mainnet", sub: `chain ${st?.chain_id ?? 1990}`, tone: "accent",
+      detail: "Passports live on chain. The indexer reads their events, and every check also reads the passport live with resolve()." },
+    { id: "explorer", x: 80, y: 220, label: "QIE explorer", sub: "seed + verified",
+      detail: "Seeds the registry with known contracts and reports which ones have published source code." },
+    { id: "core", x: 300, y: 150, w: 150, label: "Indexer + API", sub: st ? `#${fmtInt(st.indexed_through)}` : "indexer",
+      detail: "One process indexes QIE mainnet into SQLite and serves the API. Blocks arrive in batches of five; the checkpoint only moves over a contiguous run." },
+    { id: "db", x: 300, y: 260, label: "SQLite (WAL)", sub: "Railway volume",
+      detail: "Holds exactly the last 72 hours of activity. Each commit moves the window start and prunes older blocks in the same transaction." },
+    { id: "web", x: 530, y: 60, label: "Website", sub: "Next.js · Vercel", detail: "This site. It reads the same API as everyone else." },
+    { id: "sdk", x: 530, y: 150, label: "SDK + CLI", sub: "from a clone", detail: "A TypeScript SDK and a CLI over the API. The CLI runs from a clone of the repo; it is not on npm yet." },
+    { id: "badge", x: 530, y: 240, label: "Badge + REST", sub: "/api/v1", detail: "A public REST API and an SVG badge. Unclaimed contracts answer claimed: false with HTTP 200." },
+    { id: "you", x: 690, y: 150, w: 100, label: "You", sub: "read-only", detail: "Checking a contract needs no wallet. Only claiming a name takes a signature." },
+  ];
   const termOut = !demo.ok ? [`error: ${demo.message}`]
     : demo.data.claimed && demo.data.owner
       ? [`Passport found — “${demo.data.name}” held by ${short(demo.data.owner)} (${demo.data.owner_verified ? "owner() matched at claim" : "self-declared"})`, SAFETY]
@@ -60,7 +80,7 @@ export default async function Home() {
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
         <div className="relative grid gap-12 lg:grid-cols-[1.05fr_1fr] lg:items-center">
           <div>
-            <Link href="/status" className="eyebrow hover:border-text">Live on QIE mainnet · chain 1990</Link>
+            <Link href="/status" className="eyebrow hover:border-text" data-live={s.ok ? "" : undefined}>{s.ok ? "Live on QIE mainnet" : "QIE mainnet"} · chain 1990</Link>
             <h1 id="hero" className="display h1 mt-7">
               <span className="block overflow-hidden pb-[0.08em]"><span className="hero-line block">Every QIE contract</span></span>
               <span className="block overflow-hidden pb-[0.12em]"><span className="hero-line hero-line-2 block">deserves a name you</span></span>
@@ -69,13 +89,16 @@ export default async function Home() {
             <p className="lede mt-7 max-w-[48ch]">
               Roski gives a deployed contract an on-chain passport: a unique name, who claimed it, and whether the contract&apos;s own <span className="font-mono text-[15px] text-text">owner()</span> agreed.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/check" className="btn-ink">Check a contract</Link>
-              <Link href="/atlas" className="btn-line">Open the atlas</Link>
-            </div>
-            <p className="mono-label mt-5">no wallet needed to check / free API / MIT licensed</p>
+            {/* The contract check sits where the reference puts its call to action: the first thing to do here */}
+            <div className="mt-8 max-w-xl"><ScanBox names={names} /></div>
+            <p className="mono-label mt-5">no wallet needed to check / free API / MIT licensed / <Link href="/atlas" className="text-muted underline underline-offset-4 hover:text-text">open the atlas</Link></p>
           </div>
-          <ScanBox names={names} />
+          <div className="min-w-0">
+            <HeroFlow title="How Roski reads QIE" nodes={flowNodes} edges={FLOW_EDGES}
+              caption={s.ok
+                ? <>Live: head <span className="font-mono text-text">#{fmtInt(s.data.head_block)}</span>, lag <span className="font-mono text-text">{fmtInt(s.data.lag_blocks)}</span> blocks, <span className="font-mono text-text">{fmtInt(s.data.contracts_total)}</span> contracts, <span className="font-mono text-text">{fmtInt(s.data.contracts_with_passport)}</span> passports. Drag the map, or hover a step.</>
+                : <>The live figures are unavailable right now. Hover a step to read what it does.</>} />
+          </div>
         </div>
         {/* Roski's own contracts, as the strip of things it connects */}
         <ul aria-label="Roski contracts on QIE mainnet" className="relative mt-16 grid gap-3 border-t border-line pt-6 sm:grid-cols-3">
@@ -97,13 +120,13 @@ export default async function Home() {
           lede="Read from the Roski indexer on every request. If the API is down this section says so and shows nothing in place of the numbers." />
         {s.ok && sum.ok ? (
           <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Three numbers, three meanings; rendered static (no count-up) so the first paint is already correct. */}
+            {/* Three numbers, three meanings. The server renders the real values; CountUp only replays them on screen. */}
             {([["known", sum.data.known, "contracts in the registry, from the QIE explorer and our indexer", "/directory?filter=all"],
                ["named", sum.data.named, "have a passport or a proposed name in RoskiDirectory", "/directory"],
                ["owner-verified", sum.data.owner_verified, "passports whose owner() matched the claimant", "/directory?filter=verified"]] as const).map(([l, v, n, h], i) => (
               <Link key={l} href={h} className={`group block reveal ${i === 1 ? "reveal-2" : i === 2 ? "reveal-3" : ""}`}>
                 <p className="mono-label">{l}</p>
-                <p className="mt-4 text-[clamp(44px,5vw,64px)] font-semibold leading-none tracking-[-0.04em] text-text tabular group-hover:text-accent" data-testid={`summary-${l}`}>{v.toLocaleString("en-US")}</p>
+                <p className="mt-4 text-[clamp(44px,5vw,64px)] font-semibold leading-none tracking-[-0.04em] text-text tabular group-hover:text-accent"><CountUp value={v} delay={i * 150} testId={`summary-${l}`} /></p>
                 <p className="mt-4 max-w-[30ch] font-mono text-[13px] leading-5 text-muted">{n}</p>
               </Link>
             ))}
