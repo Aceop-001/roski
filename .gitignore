@@ -21,3 +21,5 @@ apps/web/playwright-report/
 
 # local-chain (anvil) rehearsal runs; testnet/mainnet broadcasts are kept as deployment evidence
 packages/contracts/broadcast/*/31337/
+packages/contracts/script/demo/.forge-last.log
+packages/contracts/script/demo/.rehearsal-rows.tsv

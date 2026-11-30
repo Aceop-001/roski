@@ -1,0 +1,64 @@
+Roski team demo anvil rehearsal
+chainId 31337
+commitHash 0x5b1263fed42168cee9938e0cd58a210d780d56d0000000000000000000000000
+commitHash encoding: 20-byte git SHA-1 left-aligned in bytes32 (bytes32(bytes20(sha))); low 12 bytes are zero.
+gasUsed is the transaction receipt gas, including the 21,000 intrinsic.
+No private keys are recorded.
+
+wallet contract                 name                     expected         actual               deploy      claim
+0      FermatsLittleTheorem     fermat-little-theorem    owner-verified   owner-verified       179652     270928
+0      SuvatDisplacement        suvat-displacement       owner-verified   owner-verified       220513     218764
+0      IsoWeekDate              iso-week-date            self-declared    self-declared        450168     217564
+0      GregorianCalendar        gregorian-leap-year      self-declared    self-declared        218309     219110
+0      Luhn                     luhn-checksum            self-declared    self-declared        294874     217474
+1      WilsonsTheorem           wilsons-theorem          owner-verified   owner-verified       156666     252211
+1      SuvatSpeed               suvat-speed              owner-verified   owner-verified       298098     216991
+1      Base58                   base58-alphabet          self-declared    self-declared        443446     218143
+1      Popcount                 popcount-256             self-declared    self-declared        228687     217483
+1      ByteReverse              byte-reverse             self-declared    self-declared        250317     217271
+2      EulersTotient            euler-totient            owner-verified   owner-verified       203690     251683
+2      NewtonGravitation        newton-gravitation       owner-verified   owner-verified       218803     218819
+2      RomanNumerals            roman-numerals           self-declared    self-declared        571022     217765
+2      Temperature              celsius-fahrenheit       self-declared    self-declared        261005     218819
+2      LengthUnits              metre-foot-inch          self-declared    self-declared        203580     218080
+3      ChineseRemainder         crt-two-moduli           owner-verified   owner-verified       295794     251989
+3      OhmsLaw                  ohms-law                 owner-verified   owner-verified       175698     216239
+3      MassUnits                kilogram-pound           self-declared    self-declared        182604     217809
+3      BinaryUnits              binary-byte-units        self-declared    self-declared        172258     218596
+3      AngleUnits               degree-radian            self-declared    self-declared        195340     217529
+4      PythagoreanTriple        euclid-pythagorean       owner-verified   owner-verified       170794     252997
+4      HookesLaw                hookes-law               owner-verified   owner-verified       263221     216733
+4      IPv4Address              ipv4-address             self-declared    self-declared        540725     217297
+4      Eip55                    eip55-checksum           self-declared    self-declared        460070     217852
+4      UnixTime                 unix-civil-time          self-declared    self-declared        505338     218068
+5      LagrangeFourSquare       lagrange-four-square     owner-verified   owner-verified       302942     253570
+5      IdealGas                 ideal-gas-law            owner-verified   owner-verified       329477     217608
+5      Crc32                    crc32-ieee               self-declared    self-declared        159114     216853
+5      Adler32                  adler32-checksum         self-declared    self-declared        167948     218365
+5      HexCodec                 hex-codec                self-declared    self-declared        393090     216485
+6      BezoutCoefficients       bezout-coefficients      owner-verified   owner-verified       357193     253277
+6      ElasticCollision         elastic-collision-1d     owner-verified   owner-verified       235025     219418
+6      BasisPoints              basis-points             self-declared    self-declared        165974     217249
+6      WadLerp                  wad-lerp                 self-declared    self-declared        218225     216184
+6      BitFlags                 bit-flags                self-declared    self-declared        214227     216497
+7      PicksTheorem             picks-theorem            owner-verified   owner-verified       184454     251717
+7      KeplersThirdLaw          kepler-third-law         owner-verified   owner-verified       275574     218293
+7      UuidFormat               uuid-rfc4122             self-declared    self-declared        318636     217511
+7      Semver                   semver-core              self-declared    self-declared        369508     216979
+7      JulianDay                julian-day-number        self-declared    self-declared        268935     218596
+8      GoldbachPair             goldbach-pair            owner-verified   owner-verified       215129     251707
+8      MassEnergy               mass-energy              owner-verified   owner-verified       150652     217023
+8      IbanMod97                iban-mod97               self-declared    self-declared        302888     216820
+8      Ean13                    ean13-check              self-declared    self-declared        250569     217066
+8      Utf8Validator            utf8-validator           self-declared    self-declared        349023     217825
+9      AmGmMeans                am-gm-means              owner-verified   owner-verified       428201     251314
+9      ProjectileRange          projectile-range         owner-verified   owner-verified       418767     218325
+9      SafeArithmetic           safe-arithmetic          self-declared    self-declared        230805     218011
+9      GrayCode                 binary-gray-code         self-declared    self-declared        156892     218338
+9      Soundex                  soundex-phonetic         self-declared    self-declared        395280     218269
+
+entries 50
+totalGas 25268714
+gasPriceGwei 1.125
+estimatedQie 0.028427303250
+estimatedWei 28427303250000000
