@@ -62,7 +62,7 @@ export default async function Status() {
         <h2 id="checks" className="text-[13px] font-medium text-muted">Checks</h2>
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
           {rows.map((r) => (
-            <li key={r.name} className="rounded-[18px] border border-line bg-surface p-4 transition-[border-color] duration-200 hover:border-text/40">
+            <li key={r.name} className="rounded-card border border-line bg-surface-a p-4 transition-[border-color] duration-200 hover:border-text/40">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2.5 text-[15px] font-medium text-text">
                   <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${LIGHT[r.state]}`} />{r.name}

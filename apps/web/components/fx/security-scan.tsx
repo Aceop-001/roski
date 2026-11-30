@@ -29,7 +29,7 @@ export function SecurityScan({ guards, block }: { guards: Guard[]; block: string
     if (li) setLineTop(li.offsetTop + li.offsetHeight - 40);
   }, [shown, guards.length]);
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-line bg-surface">
+    <div className="relative overflow-hidden rounded-card border border-line bg-surface-a">
       <div className="flex items-center justify-between border-b border-line px-5 py-3 text-[13px]">
         <span className="font-medium text-text">{scanning ? "Checking the passport contract…" : "Checked on QIE mainnet"}</span>
         <span className="font-mono text-xs text-muted">block {block}</span>

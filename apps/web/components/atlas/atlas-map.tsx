@@ -29,15 +29,15 @@ function shapePath(ctx: CanvasRenderingContext2D, kind: "contract" | "wallet", x
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const labelOf = (n: AtlasNode) => n.name ?? short(n.id);
 const radiusOf = (n: AtlasNode) => (n.kind === "wallet" ? radiusFor(n.tx + n.deployed * 4, 16) : radiusFor(n.tx + n.deployed * 4, 24));
-/** Cluster hues: blues, violets and magentas — kept clear of the tier green and amber used on the rings. */
-const HUES = [212, 265, 330, 192, 14, 240, 292, 350, 226, 308];
+/** Cluster hues: blues, teals-to-steel and violets only, kept clear of the red tier colour, the rose danger and the amber. */
+const HUES = [212, 228, 196, 244, 186, 220, 204, 236, 190, 252];
 const clusterColour = (g: number, size: number, dark: boolean) =>
   size <= 1 ? (dark ? "#8a8a88" : "#7a7a78") : `hsl(${HUES[g % HUES.length]} ${dark ? 62 : 58}% ${dark ? 64 : 46}%)`;
 
 function readColors(): Colors {
   const cs = getComputedStyle(document.documentElement), v = (k: string, d: string) => cs.getPropertyValue(k).trim() || d;
-  return { text: v("--text", "#0b0b0c"), muted: v("--muted", "#4a4a48"), ok: v("--ok", "#1f7a4d"), warn: v("--warn", "#94590a"),
-    accent: v("--accent", "#c8342b"), bg: v("--bg", "#faf9f6"), line: v("--line", "#e3e1da") };
+  return { text: v("--text", "#efeae7"), muted: v("--muted", "#a79f9b"), ok: v("--ok", "#ff4a3d"), warn: v("--warn", "#f2b14c"),
+    accent: v("--accent", "#ff4a3d"), bg: v("--bg", "#070606"), line: v("--line", "#2a2423") };
 }
 const alpha = (hex: string, a: number) => {
   const h = hex.replace("#", ""), n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
@@ -349,7 +349,7 @@ export function AtlasMap({ data, compact = false, initialSelected = null }: { da
           </div>
         </div>
 
-        <div ref={wrap} className={`relative overflow-hidden rounded-[14px] border border-line bg-surface ${compact ? "h-[460px] sm:h-[540px]" : "h-[min(74vh,760px)] min-h-[480px]"}`}>
+        <div ref={wrap} className={`relative overflow-hidden rounded-panel border border-line bg-surface-a ${compact ? "h-[460px] sm:h-[540px]" : "h-[min(74vh,760px)] min-h-[480px]"}`}>
           <AsciiField className="absolute inset-0 h-full w-full" />
           <canvas ref={canvas} tabIndex={0} onKeyDown={onKey} className={`relative block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-accent ${compact ? "touch-pan-y" : "touch-none"}`}
                   role="img" aria-label={`Roski Atlas: ${graph.nodes.length} nodes and ${graph.links.length} links. Drag to pan, scroll or pinch to zoom, arrow keys and + / − on the keyboard, Escape to clear.`} />
@@ -381,7 +381,7 @@ export function AtlasMap({ data, compact = false, initialSelected = null }: { da
       </div>
 
       {!compact && (
-        <aside aria-label="Selected node" className="rounded-[14px] border border-line bg-surface p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
+        <aside aria-label="Selected node" className="rounded-panel border border-line bg-surface-a p-4 lg:max-h-[min(74vh,760px)] lg:overflow-y-auto">
           {!sel ? (
             <div className="text-sm text-muted">
               <p className="font-medium text-text">Click any cell or wallet</p>

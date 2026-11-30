@@ -45,18 +45,18 @@ export default async function Security() {
       </header>
 
       <DocSection id="scope" title="What Roski claims" lede="Roski answers one question: who named this contract, and does its owner() agree. It does not audit code and it does not rate risk.">
-        <p className="max-w-[68ch] rounded-[14px] border border-warn/40 bg-warn/5 p-4 text-[14px] leading-6 text-text">{SAFETY_NOTE}</p>
+        <p className="max-w-[68ch] rounded-panel border border-warn/40 bg-warn/5 p-4 text-[14px] leading-6 text-text">{SAFETY_NOTE}</p>
       </DocSection>
 
       <DocSection id="live" title="Live checks" lede="The same eight guards as the home page, each with a value read from chain just now.">
         {sec.ok ? <SecurityScan guards={guards} block={`#${Number(sec.block).toLocaleString("en-US")}`} />
-          : <p className="rounded-[14px] border border-danger/40 p-4 text-[14px] text-danger">Live read unavailable: {sec.reason}. Nothing is shown rather than a stale value.</p>}
+          : <p className="rounded-panel border border-danger/40 p-4 text-[14px] text-danger">Live read unavailable: {sec.reason}. Nothing is shown rather than a stale value.</p>}
       </DocSection>
 
       <DocSection id="threats" title="Threat model" lede="What could go wrong, and what stops it.">
         <ol className="grid gap-3 md:grid-cols-2">
           {THREATS.map(([t, m], i) => (
-            <li key={t} className="rounded-[14px] border border-line bg-surface p-5">
+            <li key={t} className="rounded-panel border border-line bg-surface-a p-5">
               <p className="font-mono text-[12px] text-accent">T{i + 1}</p>
               <p className="mt-1 font-semibold">{t}</p>
               <p className="mt-2 text-[14px] leading-6 text-muted">{m}</p>
@@ -79,7 +79,7 @@ export default async function Security() {
           {[["Contracts", ["Solidity 0.8.24, OpenZeppelin v5.0.2", "Checks before effects; custom errors", "Role split: admin, pauser, attestor", "Pause blocks claims, never passports"]],
             ["API & indexer", ["Read-only: no write route is public", "Parameterised SQL only", "Per-IP rate limit with Retry-After", "Health tells the truth (503 when behind)"]],
             ["Website", ["Injected wallet only; Roski holds no key", "Server-side chain reads; no third-party scripts", "No analytics, no cookies", "Every number traceable to its source"]]].map(([h, items]) => (
-            <div key={h as string} className="rounded-[14px] border border-line bg-surface p-5">
+            <div key={h as string} className="rounded-panel border border-line bg-surface-a p-5">
               <p className="font-semibold">{h as string}</p>
               <ul className="mt-3 space-y-2 text-[14px] text-muted">{(items as string[]).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-ok">✓</span>{x}</li>)}</ul>
             </div>
@@ -88,7 +88,7 @@ export default async function Security() {
       </DocSection>
 
       <DocSection id="evidence" title="Evidence" lede="Reproducible from the repository; the full logs are in docs/AUDIT.md.">
-        <div tabIndex={0} role="region" aria-label="Evidence table" className="overflow-x-auto rounded-[14px] border border-line">
+        <div tabIndex={0} role="region" aria-label="Evidence table" className="overflow-x-auto rounded-panel border border-line">
           <table className="w-full min-w-[560px] text-left text-[14px]">
             <thead className="bg-surface-2 text-[12px] uppercase tracking-wide text-muted"><tr><th className="px-4 py-3">Check</th><th className="px-4 py-3">Command</th><th className="px-4 py-3">Result</th></tr></thead>
             <tbody className="divide-y divide-line">

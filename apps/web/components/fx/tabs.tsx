@@ -9,7 +9,7 @@ export function Tabs({ tabs, label }: { tabs: { id: string; title: string; body:
   useEffect(() => { const b = refs.current[i]; if (b) setPill({ left: b.offsetLeft, width: b.offsetWidth }); }, [i]);
   return (
     <div>
-      <div role="tablist" aria-label={label} className="relative inline-flex rounded-full border border-line bg-surface p-1"
+      <div role="tablist" aria-label={label} className="relative inline-flex rounded-full border border-line bg-surface-a p-1"
            onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; setI(n); refs.current[n]?.focus(); } }}>
         <span aria-hidden="true" className="absolute top-1 bottom-1 rounded-full bg-text transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)]" style={pill} />
         {tabs.map((t, k) => (
@@ -19,7 +19,7 @@ export function Tabs({ tabs, label }: { tabs: { id: string; title: string; body:
         ))}
       </div>
       {tabs.map((t, k) => (
-        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={k !== i} className="mt-4">{t.body}</div>
+        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={k !== i} className={`mt-4 ${k === i ? "swap-in" : ""}`}>{t.body}</div>
       ))}
     </div>
   );

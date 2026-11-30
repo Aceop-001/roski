@@ -62,7 +62,7 @@ export function SigningDesk({ domain, message, separator, guards, block }: {
   return (
     <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
       {/* the message, as the wallet shows it */}
-      <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
+      <div className="overflow-hidden rounded-card border border-line bg-surface-a">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <span className="flex items-center gap-2.5 text-[14px] font-semibold text-text">
             <svg aria-hidden viewBox="0 0 22 22" className="h-5 w-5"><rect x="1.5" y="1.5" width="19" height="19" rx="6" fill="none" className="stroke-accent" strokeWidth="1.6" /><rect x="6" y="6" width="10" height="10" rx="3" className="fill-accent" /></svg>

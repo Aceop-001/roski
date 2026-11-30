@@ -58,12 +58,12 @@ export function Vitals({ initial }: { initial: Tick }) {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-[20px] border border-line bg-surface">
+      <div className="relative overflow-hidden rounded-card border border-line bg-surface-a">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[120px] w-full" aria-hidden="true">
           {[24, 48, 72, 96].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} className="stroke-line" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />)}
           <path d={d} fill="none" className="stroke-ok" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span aria-hidden className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-ok shadow-[0_0_0_4px_rgb(31_122_77/0.18)] motion-safe:animate-pulse" />
+        <span aria-hidden className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-ok shadow-[0_0_0_4px_rgb(var(--stamp-rgb)/0.18)] motion-safe:animate-pulse" />
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-line px-5 py-3 text-[13px]" aria-live="polite">
           <span className="text-muted">Indexed through <span className="font-mono text-text tabular">#{tick.indexed_block?.toLocaleString("en-US") ?? "—"}</span></span>
           <span className="text-muted">{latest ? (since! < 2 ? "Block committed just now" : `Last block committed ${since} s ago`) : "Listening for the next block…"}</span>
@@ -72,7 +72,7 @@ export function Vitals({ initial }: { initial: Tick }) {
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <div className="rounded-[20px] border border-line bg-surface p-5">
+        <div className="rounded-card border border-line bg-surface-a p-5">
           <p className="text-[13px] text-muted">Indexer lag</p>
           <p className="mt-2 font-mono text-[34px] leading-none text-text tabular">{lag ?? "—"}<span className="ml-1.5 font-sans text-[14px] text-muted">blocks</span></p>
           <div className="relative mt-5 h-2 rounded-full bg-surface-2" aria-hidden="true">
@@ -81,7 +81,7 @@ export function Vitals({ initial }: { initial: Tick }) {
           </div>
           <p className="mt-2 flex justify-between text-[11.5px] text-muted"><span>0</span><span>healthy under 12</span><span>stale at 500</span></p>
         </div>
-        <div className="rounded-[20px] border border-line bg-surface p-5">
+        <div className="rounded-card border border-line bg-surface-a p-5">
           <p className="text-[13px] text-muted">RPC latency, 95th percentile</p>
           <p className="mt-2 font-mono text-[34px] leading-none text-text tabular">{tick.rpc_p95_ms === null ? "—" : tick.rpc_p95_ms.toLocaleString("en-US")}<span className="ml-1.5 font-sans text-[14px] text-muted">ms</span></p>
           <svg viewBox="0 0 200 44" preserveAspectRatio="none" className="mt-3 block h-11 w-full" aria-hidden="true">
@@ -89,7 +89,7 @@ export function Vitals({ initial }: { initial: Tick }) {
           </svg>
           <p className="text-[11.5px] text-muted">{rpc.length} sample{rpc.length === 1 ? "" : "s"} taken while this page has been open</p>
         </div>
-        <div className="rounded-[20px] border border-line bg-surface p-5">
+        <div className="rounded-card border border-line bg-surface-a p-5">
           <p className="text-[13px] text-muted">Head of the chain</p>
           <p className="mt-2 font-mono text-[34px] leading-none text-text tabular">#{tick.head_block?.toLocaleString("en-US") ?? "—"}</p>
           <p className="mt-5 text-[12.5px] leading-5 text-muted">The newest block QIE&apos;s RPC reports. The indexer works a few confirmations behind it, so a lag of a few blocks is normal.</p>

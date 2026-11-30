@@ -46,7 +46,7 @@ function BuilderSkeleton({ address }: { address: string }) {
     <div aria-busy="true">
       <h1 className="display mt-2 font-mono text-[clamp(34px,5vw,60px)]" title={address}>{shortAddr(address)}</h1>
       <div className="shimmer mt-5 h-7 w-96 max-w-full" />
-      <div className="mt-10 h-[min(74vh,760px)] min-h-[480px] w-full rounded-[14px] border border-line" />
+      <div className="mt-10 h-[min(74vh,760px)] min-h-[480px] w-full rounded-panel border border-line" />
     </div>
   );
 }
@@ -75,12 +75,11 @@ async function BuilderBody({ address }: { address: string }) {
       </header>
 
       {!d ? (
-        <section className="mt-10 rounded-[14px] border border-line p-6">
+        <section className="mt-10 rounded-panel border border-line p-6">
           <p className="text-text">This builder could not be loaded right now.</p>
           <Link href={`/builder/${address}`} className="mt-3 inline-block text-sm text-accent underline underline-offset-4">Try again</Link>
         </section>
       ) : (<>
-
         <section aria-labelledby="atlas-h" className="mt-10">
           <h2 id="atlas-h" className="sr-only">This builder on the Atlas</h2>
           {near && near.links.length > 0 ? (<>
@@ -90,7 +89,7 @@ async function BuilderBody({ address }: { address: string }) {
             </p>
             <AtlasMap data={near} initialSelected={address} />
           </>) : (
-            <div className="rounded-[18px] border border-line bg-surface p-6">
+            <div className="rounded-card border border-line bg-surface-a p-6">
               <p className="text-text">No contracts deployed by this address that Roski has seen.</p>
               <p className="mt-1 text-sm text-muted">Deployers are known only for contracts our indexer saw being deployed. <Link href="/atlas" className="text-text underline underline-offset-4">Explore the Atlas</Link> to find others.</p>
             </div>
@@ -100,7 +99,7 @@ async function BuilderBody({ address }: { address: string }) {
         {d.contracts.length > 0 && (
           <section aria-labelledby="contracts-h" className="mt-12">
             <h2 id="contracts-h" className="text-[13px] font-medium text-muted">Contracts{d.truncated ? ` — the ${d.contracts.length} most active of ${fmtInt(d.contracts_deployed)}` : ""}</h2>
-            <div tabIndex={0} role="region" aria-label="Contracts table" className="mt-3 overflow-x-auto rounded-[14px] border border-line">
+            <div tabIndex={0} role="region" aria-label="Contracts table" className="mt-3 overflow-x-auto rounded-panel border border-line">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="bg-surface-2 text-[12px] text-muted"><tr>
                   <th className="px-4 py-2.5 font-medium">Address</th><th className="px-4 py-2.5 font-medium">Name</th><th className="px-4 py-2.5 font-medium">Tier</th>
