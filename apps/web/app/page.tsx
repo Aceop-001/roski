@@ -155,7 +155,7 @@ export default async function Home() {
       <section aria-label="What a check tells you" className="interlude py-[var(--space-section)]">
         <div className="interlude-panel flex min-h-[46vh] flex-col items-center justify-center px-6 py-16 text-center">
           <div className="interlude-copy">
-            <p className="font-mono text-[13px] opacity-75">the distinction roski keeps</p>
+            <p className="font-mono text-[13px] opacity-90">the distinction roski keeps</p>
             <p className="display mx-auto mt-4 max-w-[22ch] text-[clamp(30px,4.4vw,56px)]">Published source is <I>not</I> a known owner.</p>
             <p className="mx-auto mt-5 max-w-[52ch] text-[16px] leading-7 opacity-85">An explorer badge says the code was uploaded. Roski records who claimed the contract and whether its own owner() agreed. Neither one means it is safe.</p>
           </div>
@@ -269,7 +269,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="interlude-panel on-accent flex min-w-0 flex-col justify-between p-7 sm:p-10">
-          <p className="font-mono text-[13px] opacity-75">before you send funds</p>
+          <p className="font-mono text-[13px] opacity-90">before you send funds</p>
           <div className="mt-6">
             <h2 id="close" className="display text-[clamp(32px,4vw,50px)]">Check the contract you <I>trust</I> least.</h2>
             <p className="mt-4 max-w-[52ch] text-[16px] leading-7 opacity-85">Paste any QIE address. You get one verdict: passport found, revoked, or none, plus whether the owner was verified.</p>
