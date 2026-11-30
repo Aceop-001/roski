@@ -34,7 +34,7 @@ export function buildOpenApi() {
         responses: { 200: json(env(ref("Resolve"))), ...errors } } },
       "/api/v1/check/{address}": { get: { summary: "Verdict + look-alike warnings against live names (advice, never a block)", parameters: [addr],
         responses: { 200: json(env(ref("Check"))), ...errors } } },
-      "/api/v1/badge/{address}.svg": { get: { summary: "SVG badge: claimed | revoked | unclaimed", parameters: [addr],
+      "/api/v1/badge/{address}.svg": { get: { summary: "SVG badge: name and tier (owner-verified | self-declared | unnamed); 200 for any address; .svg suffix optional", parameters: [addr],
         responses: { 200: { description: "SVG", content: { "image/svg+xml": { schema: { type: "string" } } } } } } },
       "/api/v1/summary": { get: { summary: "Known, named (tier 0-3), owner-verified and verified-source counts",
         responses: { 200: json(env(ref("Summary"))), ...errors } } },

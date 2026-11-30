@@ -1,28 +1,39 @@
 import type { FastifyInstance } from "fastify";
 import { ApiError, parseAddress } from "../errors.js";
-import { resolveFromDb } from "./resolve.js";
 import type { ApiDeps } from "../context.js";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
 
-/** Shields-style SVG with three states (§10). All text is escaped even though passport names are [a-z0-9-]. */
-export function badgeSvg(state: "claimed" | "revoked" | "unclaimed", name: string | null) {
-  const right = state === "claimed" && name ? `claimed · ${name}` : state;
-  const color = state === "claimed" ? "#2f9e44" : state === "revoked" ? "#c92a2a" : "#868e96";
-  const lw = 46, rw = Math.max(64, Math.round(right.length * 6.6 + 14)), w = lw + rw;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="roski: ${esc(right)}">` +
-    `<title>roski: ${esc(right)}</title><rect width="${lw}" height="20" fill="#24292f"/>` +
-    `<rect x="${lw}" width="${rw}" height="20" fill="${color}"/>` +
-    `<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">` +
-    `<text x="${lw / 2}" y="14">roski</text><text x="${lw + rw / 2}" y="14">${esc(right)}</text></g></svg>`;
+export type BadgeTier = "owner-verified" | "self-declared" | "unnamed";
+const COLOR: Record<BadgeTier, string> = { "owner-verified": "#1F7A4D", "self-declared": "#94590A", unnamed: "#6B6B6B" };
+const MAX_NAME = 22;
+
+/** Names over 22 characters keep their first 21 and an ellipsis. */
+export const truncateName = (n: string) => ([...n].length > MAX_NAME ? [...n].slice(0, MAX_NAME - 1).join("") + "…" : n);
+
+/**
+ * Flat two-tone chip, pure vector (sharp at any scale): "Roski" on a neutral left half, then "<name> · <tier>" (or
+ * "unnamed") on the tier colour. No shadow, no gradient. Every user-derived string is escaped — proposal labels are free text.
+ */
+export function badgeSvg(tier: BadgeTier, name: string | null) {
+  const right = tier !== "unnamed" && name ? `${truncateName(name)} · ${tier}` : "unnamed";
+  const lw = 48, rw = Math.max(64, Math.round([...right].length * 6.6 + 16)), w = lw + rw;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" viewBox="0 0 ${w} 20" role="img" aria-label="Roski: ${esc(right)}">` +
+    `<title>Roski: ${esc(right)}</title>` +
+    `<rect width="${lw}" height="20" fill="#2B2B2B"/><rect x="${lw}" width="${rw}" height="20" fill="${COLOR[tier]}"/>` +
+    `<g fill="#FFFFFF" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">` +
+    `<text x="${lw / 2}" y="14">Roski</text><text x="${lw + rw / 2}" y="14">${esc(right)}</text></g></svg>`;
 }
 
 export function badgeRoutes(app: FastifyInstance, deps: ApiDeps) {
+  // directory tier (D-030): 2-3 owner-verified passport · 1 self-declared passport or self-proposal · otherwise unnamed
+  const row = deps.db.prepare("SELECT tier, directory_name FROM v_contract_full WHERE address = ?");
   app.get<{ Params: { file: string } }>("/api/v1/badge/:file", async (req, reply) => {
-    const m = /^(.+)\.svg$/.exec(req.params.file);
+    const m = /^(0x[0-9a-fA-F]{40})(\.svg)?$/.exec(req.params.file);
     if (!m) throw new ApiError(400, "invalid_address", "expected /badge/<address>.svg");
-    const r = resolveFromDb(deps, parseAddress(m[1]));
+    const r = row.get(parseAddress(m[1]!)) as { tier: number | null; directory_name: string | null } | undefined;
+    const tier: BadgeTier = r?.tier != null && r.tier >= 2 ? "owner-verified" : r?.tier === 1 ? "self-declared" : "unnamed";
     reply.header("Content-Type", "image/svg+xml; charset=utf-8").header("Cache-Control", "public, max-age=60, s-maxage=300");
-    return reply.send(badgeSvg(r.claimed ? "claimed" : r.revoked ? "revoked" : "unclaimed", r.name));
+    return reply.send(badgeSvg(tier, r?.directory_name ?? null));
   });
 }

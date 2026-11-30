@@ -179,8 +179,10 @@ npx roski list --verified --limit 10`} />
           <H2 id="recipes">Recipes</H2>
           <div className="space-y-3">
             <h3 className="text-lg text-text">Show a badge in your README</h3>
-            <Code label="markdown" code={`[![Roski passport](${API_URL}/badge/${DEMO}.svg)](${SITE_URL}/check/${DEMO})`} />
-            <p className="text-sm text-muted">Three states: <span className="text-accent">claimed · name</span>, <span className="text-danger">revoked</span>, unclaimed. Cached 60 s in browsers, 300 s at the CDN.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- the live SVG, as the snippet below embeds it */}
+            <img src={`/badge/${DEMO}.svg`} alt="Roski badge for the roski-demo contract" height={20} className="h-5 w-auto" />
+            <Code label="markdown" code={`[![Roski](${SITE_URL}/badge/${DEMO}.svg)](${SITE_URL}/p/${DEMO})`} />
+            <p className="text-sm text-muted">Name and tier on a flat chip: <span className="font-mono">owner-verified</span>, <span className="font-mono">self-declared</span> or <span className="font-mono">unnamed</span>. Any address answers 200. Names over 22 characters are shortened with an ellipsis. Cached 60 s in browsers, 300 s at the CDN.</p>
           </div>
           <div className="space-y-3">
             <h3 className="text-lg text-text">Gate a deploy script on a live passport</h3>

@@ -12,6 +12,8 @@ import { EmptyState, ErrorState } from "@/components/state";
 import { InvalidAddress } from "@/components/invalid";
 import { Endorse, type EndorseNetwork } from "@/components/endorse";
 import { MAINNET_ENDORSE } from "@/lib/endorse";
+import { Code } from "@/components/code";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ address: string }> };
@@ -152,6 +154,16 @@ export default async function Profile({ params }: Props) {
             ["Creation", pv.creation_tx ? <a className="hover:text-accent" href={explorerTx(pv.creation_tx, EXPLORER_URL)} target="_blank" rel="noreferrer noopener">{shortAddr(pv.creation_tx)} · #{fmtInt(pv.creation_block)} ↗</a> : "—"],
             ["Token id", <span key="t" className="break-all">{idn.token_id ?? BigInt(address).toString()}</span>],
           ]} />
+        </div>
+      </section>
+
+      <section aria-labelledby="badge" className="mt-12">
+        <h2 id="badge" className="text-[13px] font-medium text-muted">Badge</h2>
+        <div className="mt-4 space-y-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- the live SVG itself, exactly as an embed shows it */}
+          <img src={`/badge/${address}.svg`} alt={`Roski badge for ${address}`} height={20} className="h-5 w-auto" data-testid="badge-preview" />
+          <Code label="markdown" code={`[![Roski](${SITE_URL}/badge/${address}.svg)](${SITE_URL}/p/${address})`} />
+          <p className="text-[12.5px] text-muted">Shows the name and tier: owner-verified, self-declared or unnamed. Updates within five minutes of a change.</p>
         </div>
       </section>
       <Freshness meta={c.meta} windowHours={stats.ok ? stats.data.window_hours : null} />

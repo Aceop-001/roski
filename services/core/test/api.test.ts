@@ -217,17 +217,42 @@ describe("GET /api/v1/resolve/:address", () => {
   });
 });
 
-describe("GET /api/v1/badge/:address.svg", () => {
-  it("serves three escaped SVG states with the §10 cache header", async () => {
-    const states: Record<string, string> = { [B]: "claimed", [C]: "revoked", [A]: "unclaimed" };
-    for (const [addr, label] of Object.entries(states)) {
-      const r = await get(`/api/v1/badge/${addr}.svg`);
+describe("GET /api/v1/badge/:address(.svg)", () => {
+  const E = "0x" + "1e".repeat(20), F = "0x" + "2f".repeat(20);
+  const setup = () => {
+    const ins = db.prepare("INSERT INTO contracts(address,name_source,origin,updated_at) VALUES (?, 'none', 'indexer', 0) ON CONFLICT(address) DO NOTHING");
+    [B, C, E, F].forEach((a) => ins.run(a));
+    db.prepare(`INSERT INTO passports(address,token_id,owner,name,attested,claimed_at,revoked_at,revocation_count,last_synced_block,owner_verified)
+                VALUES (?,?,?,?,0,1,NULL,0,960,0)`).run(E, BigInt(E).toString(), OWNER, "a-really-long-contract-name-over-limit");
+    // a self-proposal is tier 1 and its label is free text: it must come out escaped
+    db.prepare("INSERT INTO proposals(address,label,proposer,proposed_at,block) VALUES (?,?,?,1,960)").run(F, `<script>&"x'`, F);
+  };
+  const badge = async (path: string) => { const r = await get(path); return { r, body: r.body as string }; };
+
+  it("names the tier in the brief's colours, for claimed and unclaimed alike, with the cache header", async () => {
+    setup();
+    const cases: [string, string, string][] = [
+      [B, "bravo · owner-verified", "#1F7A4D"], [E, "a-really-long-contrac… · self-declared", "#94590A"],
+      [C, "unnamed", "#6B6B6B"], [A, "unnamed", "#6B6B6B"], ["0x" + "7".repeat(40), "unnamed", "#6B6B6B"],
+    ];
+    for (const [addr, text, color] of cases) {
+      const { r, body } = await badge(`/api/v1/badge/${addr}.svg`);
       expect(r.statusCode).toBe(200);
       expect(r.headers["content-type"]).toMatch(/^image\/svg\+xml/);
       expect(r.headers["cache-control"]).toBe("public, max-age=60, s-maxage=300");
-      expect(r.body).toContain(label);
-      expect(r.body.startsWith("<svg")).toBe(true);
+      expect(body.startsWith("<svg")).toBe(true);
+      expect(body).toContain(`>${text}</text>`);
+      expect(body).toContain(`fill="${color}"`);
+      expect(body).toContain(">Roski</text>");
+      expect(body).not.toMatch(/gradient|filter|<image/i);       // flat, vector only
     }
+  });
+
+  it("escapes user-derived names and answers without the .svg suffix too", async () => {
+    setup();
+    const { body } = await badge(`/api/v1/badge/${F}`);
+    expect(body).toContain("&lt;script&gt;&amp;&quot;x&apos; · self-declared");
+    expect(body).not.toContain("<script>");
     expect((await get("/api/v1/badge/0xzz.svg")).statusCode).toBe(400);
   });
 });
