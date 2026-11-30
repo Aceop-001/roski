@@ -23,3 +23,6 @@ apps/web/playwright-report/
 packages/contracts/broadcast/*/31337/
 packages/contracts/script/demo/.forge-last.log
 packages/contracts/script/demo/.rehearsal-rows.tsv
+
+# rendered demo videos (100 MB+; GitHub rejects files over 100 MB)
+video/*.mp4
