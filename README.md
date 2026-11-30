@@ -6,7 +6,7 @@
 
 **Verifiable names and owners for QIE smart contracts.**
 
-[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Leaderboard](https://roski.xyz/leaderboard) · [Learn](https://roski.xyz/learn) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
+[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Learn](https://roski.xyz/learn) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
 
 [![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-ff2e36)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
 [![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.xyz/explore)
@@ -33,7 +33,7 @@ Roski adds that missing layer:
   **owner-verified**; anything else is clearly labelled **self-declared**.
 - **One answer for anyone.** Wallets, dapps, CI pipelines and other contracts can ask "who is this contract?" through
   the website, a REST API, a TypeScript SDK, a CLI, an SVG badge, or on chain.
-- **Endorsements with weight.** Any wallet can endorse a contract once through `RoskiEndorse`. The leaderboard ranks by
+- **Endorsements with weight.** Any wallet can endorse a contract once through `RoskiEndorse`. The directory's "Most endorsed" view ranks by
   endorsers who have their own on-chain activity, so a batch of fresh wallets doesn't move it.
 - **A map of who touches what.** The Atlas draws every known contract and every wallet that called or deployed one.
 
@@ -78,8 +78,8 @@ a proposal is a suggestion, not a claim. Tiers are computed on chain by `RoskiDi
 | Roski Atlas: the QIE contract map | Contract profile with endorsements |
 |---|---|
 | <img src=".github/assets/atlas-dark.jpg" alt="Roski Atlas, an interactive map of QIE contracts and wallets" /> | <img src=".github/assets/profile-dark.jpg" alt="Contract profile with tier, endorsements and badge" /> |
-| **Passport check** | **Endorsement leaderboard** |
-| <img src=".github/assets/check-light.jpg" alt="Passport check page" /> | <img src=".github/assets/leaderboard-dark.jpg" alt="Endorsement leaderboard" /> |
+| **Passport check** | **Directory: names, tiers and endorsements** |
+| <img src=".github/assets/check-light.jpg" alt="Passport check page" /> | <img src=".github/assets/directory-dark.jpg" alt="Directory with tiers and endorsement counts" /> |
 | **Learn: risks, explained with real QIE contracts** | **Live indexer status** |
 | <img src=".github/assets/learn-light.jpg" alt="Learn index" /> | <img src=".github/assets/status-dark.jpg" alt="Status page" /> |
 
@@ -137,7 +137,7 @@ Unclaimed contracts return `200` with `claimed: false`, so it is safe to call fo
 | `GET /resolve/{address}` | Passport details, read live from chain |
 | `GET /contracts` | Search, filter and sort the registry |
 | `GET /contracts/{address}` | One contract's profile and activity |
-| `GET /directory` | Every contract with its name, tier and name source (`filter=named\|verified\|all`) |
+| `GET /directory` | Every contract with its name, tier, name source and endorsements (`filter=named\|verified\|endorsed\|all`) |
 | `GET /summary` | Known, named, owner-verified and endorsement totals |
 | `GET /endorsements/{address}` | Active endorsements of a contract, total and weighted |
 | `GET /leaderboard` | Contracts ranked by weighted, then total endorsements |
@@ -196,7 +196,7 @@ Copy `.env.example` to `.env` first. The indexer needs no private key; keys are 
 ## Project structure
 
 ```
-apps/web             Next.js website (atlas, explore, directory, leaderboard, learn, check, claim, docs, status)
+apps/web             Next.js website (atlas, explore, directory, learn, check, claim, docs, status)
 services/core        Indexer, explorer seed, passport sync and REST API (Fastify + SQLite)
 packages/contracts   BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory, RoskiEndorse (Solidity, Foundry)
 packages/shared      Zod schemas shared by the API, SDK and OpenAPI document
