@@ -285,3 +285,35 @@ On-chain checks with `cast` against that node (§15 DoD contract items):
 | Mainnet guard on a local anvil with `--chain-id 1990` | `Deploy.s.sol` reverted "mainnet deploy needs explicit owner approval"; deployer nonce stayed `0` (nothing sent) |
 
 Source verification (§5 M3) cannot be rehearsed locally — it needs the explorer's API.
+
+## Algorithm demo contracts — QIE MAINNET (chain 1990) — 2026-11-30 — owner-approved ("go")
+
+Ten small contracts, each implementing one classic algorithm (`packages/contracts/src/algorithms/`, 26 tests incl. fuzz
+against independent references). **These are Roski team demo contracts**, not third-party projects: each was deployed
+from one of ten fresh team-controlled wallets (funded by the owner, 0.005 QIE each) so each wallet is its `owner()`, and
+each wallet then claimed an **owner-verified** passport for its contract with `script/DeployAlgorithm.s.sol`. The ten
+wallets look like ten builders on the Atlas and builder pages; they are one team. None of them endorses anything.
+
+| # | Passport name | Contract | Algorithm | Deploy tx | Claim tx | Deployer (team wallet) | Source |
+|---|---|---|---|---|---|---|---|
+| 0 | `euclid-gcd` | [`EuclidGCD`](https://mainnet.qie.digital/address/0x51b980348bf48e80454686145fab576dfb14a5fd) | Euclid's GCD / LCM | [`0xddad7568…`](https://mainnet.qie.digital/tx/0xddad7568f60317152736e62ff6c860c45fdc4f2fae52fa4e892c10a67b2ef05e) #12275013 | [`0xf2909305…`](https://mainnet.qie.digital/tx/0xf29093059fbeca16c7d1fe52d9757f05434ddb0130138b042703e19f50a91f32) #12275014 | `0x67e2…9cd9` | Pass - Verified |
+| 1 | `newton-sqrt` | [`NewtonSqrt`](https://mainnet.qie.digital/address/0xa15de304c7af55e3f8768fa0fa4b98bfe11d08fe) | Newton's integer square root | [`0x46eef37a…`](https://mainnet.qie.digital/tx/0x46eef37af5b3904fd0425a4a7437505c4c0316fd55f11ba7ea710d6409db3886) #12275020 | [`0x70e74462…`](https://mainnet.qie.digital/tx/0x70e744623ee644b850222bf08a6dbcaf5123f0432df571ee3998ca07f81618b4) #12275021 | `0x78c2…2639` | Pass - Verified |
+| 2 | `modexp-square-multiply` | [`ModExp`](https://mainnet.qie.digital/address/0x55a3d7eba44c24a26990bb5b6451bcff7b1251f4) | square-and-multiply modular power | [`0x72d0bfd0…`](https://mainnet.qie.digital/tx/0x72d0bfd0172314394c5b4df427445b33535b6a9a17a8fba4d404308859c90960) #12275027 | [`0xe2791a1d…`](https://mainnet.qie.digital/tx/0xe2791a1df6054ec6cf9cdc71b05f8fbf17ecae84d13b9d4ddaedd6d0c67264e5) #12275028 | `0xbe9b…a6e3` | Pass - Verified |
+| 3 | `miller-rabin-u64` | [`MillerRabin`](https://mainnet.qie.digital/address/0xe79fd4dab4982d2b92be3a31d254087c04d2beeb) | deterministic Miller–Rabin (64-bit) | [`0xdde42d6e…`](https://mainnet.qie.digital/tx/0xdde42d6e706dd80cf342589c9ab399a2c44b6a965a191c894dbbc70c87f1266e) #12275034 | [`0x975affb0…`](https://mainnet.qie.digital/tx/0x975affb0f1ef7d70af0f00b086a3ddb1112cf26cf7a71226baece5f4a28a9599) #12275035 | `0xba24…7b0e` | Pass - Verified |
+| 4 | `fibonacci-doubling` | [`FibonacciDoubling`](https://mainnet.qie.digital/address/0xe3dab31ef285bfa02efcc067de91529022bd5142) | Fibonacci by fast doubling | [`0x3ac71fe0…`](https://mainnet.qie.digital/tx/0x3ac71fe092757752e4b5970948e3b1c542163d1f1e91d19292f919af3b1c03bb) #12275040 | [`0x3015d430…`](https://mainnet.qie.digital/tx/0x3015d4305e1122039516b79d004b0e52918b26da757d2b97512411375ae8c86a) #12275041 | `0x313e…c0e5` | Pass - Verified |
+| 5 | `binomial-coefficient` | [`BinomialCoefficient`](https://mainnet.qie.digital/address/0xec56afbab807e80fbdf93eccda6da0884b208119) | binomial coefficient C(n, k) | [`0x922189a8…`](https://mainnet.qie.digital/tx/0x922189a8b6f0fdbeb4f78a9ca767a6eba7d567186f3617a7e5142b3a44014fe9) #12275047 | [`0x25067a10…`](https://mainnet.qie.digital/tx/0x25067a105fb51ad2540e66a06b830e2e47708f53c32857f3b145c5b0b2e77d4f) #12275048 | `0xa01d…ec9e` | Pass - Verified |
+| 6 | `modular-inverse` | [`ModularInverse`](https://mainnet.qie.digital/address/0x7aaf76bf34213247c549b67166a6578d48682953) | extended-Euclid modular inverse | [`0x293e6055…`](https://mainnet.qie.digital/tx/0x293e6055f0dc30956830adcc2f74713f80843f71fd2d77309b433b48ebdfac14) #12275054 | [`0x310fc576…`](https://mainnet.qie.digital/tx/0x310fc57606464a9dd37be7d503485e73be61b131c39fd572a76e262168678de2) #12275055 | `0x3218…95de` | Pass - Verified |
+| 7 | `collatz-steps` | [`CollatzSteps`](https://mainnet.qie.digital/address/0x45eac9b2a15a3f98d9e3af468e7b3686e77dec21) | Collatz stopping time | [`0x9689caa2…`](https://mainnet.qie.digital/tx/0x9689caa279e33d7631c8ac5ac7f133708142e006cdc5dc1bb7b168265200ba1f) #12275061 | [`0xf8f11461…`](https://mainnet.qie.digital/tx/0xf8f114613a48dc59ffc223afb5af58af686658725951a2aee24c02c1b89d416d) #12275062 | `0x2bdf…4165` | Pass - Verified |
+| 8 | `catalan-numbers` | [`CatalanNumbers`](https://mainnet.qie.digital/address/0xb770c1351cd355b6ad2d9def58300a3fdd9a7a88) | Catalan numbers | [`0x7294f2d1…`](https://mainnet.qie.digital/tx/0x7294f2d19aae0afcff03ec195eba3b2166d3532f20c24d09b7702d78e1b29bf2) #12275068 | [`0x1f0699d6…`](https://mainnet.qie.digital/tx/0x1f0699d6ad15b0ef77f30238e84ff330ce1d6e378398b9dd35440a65f4611c99) #12275069 | `0x0704…dbeb` | Pass - Verified |
+| 9 | `integer-log2` | [`IntegerLog2`](https://mainnet.qie.digital/address/0xc532f8588c08e0664c3df17ae2639d8c1fafb23c) | floor(log2 x) | [`0xdb8ecfea…`](https://mainnet.qie.digital/tx/0xdb8ecfea5bc38318fbf90a272e620d179d6b989e1f4b77f78a26de44281f7281) #12275074 | [`0xd942f987…`](https://mainnet.qie.digital/tx/0xd942f9876674b401ce332ed27f7a192b6897aa838d9258a89e590b64610c4002) #12275075 | `0xc4c6…d00a` | Pass - Verified |
+
+Verified after deploy: every passport reads `claimed = true, ownerVerified = true` from `BuildPassport.resolve`; every
+contract's `owner()` equals its deployer; each algorithm returns the expected value on mainnet (e.g. `gcd(48,18) = 6`,
+`isPrime(2^61-1) = true`, `fib(93) = 12200160415121876738`). The live API went from 5 named / 1 owner-verified to
+15 named / 11 owner-verified. Source verification used standard-JSON input compiled locally with solc 0.8.24; the
+runtime bytecode matched the chain except the `owner` immutable slot.
+
+Funding fix: wallet 5 received 0.01 and wallet 8 none, so wallet 5 sent 0.005 to wallet 8
+([`0xb7b8160c…`](https://mainnet.qie.digital/tx/0xb7b8160c193882ec7aa4d798508b41f6175cb059d290bcbf5791dd4e6611ea60)). Afterwards every
+wallet's remainder was swept back to the owner `0x0FdE…6007` (10 transfers, 0.0501 QIE in total); all ten wallets now
+hold 0. Their keys lived only in the build session and are not in the repository.
