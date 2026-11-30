@@ -18,3 +18,24 @@ test("learn: six explainers, each ending with a real directory contract that ope
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test("learn: every page has a 'Try it' scene a newcomer can click through to a result", async ({ page }) => {
+  const steps: Record<string, string[]> = {
+    "approval-drainers": ["Allow unlimited", "The app takes everything it is allowed"],
+    "proxy-upgrades": ["The owner upgrades it"],
+    "admin-keys": ["48-hour delay", "Admin raises the fee from 1% to 50%"],
+    "fake-token-contracts": [],
+    "signature-phishing": ["\"Claim your free reward\"", "Sign"],
+    "what-a-passport-proves": [],
+  };
+  for (const p of LEARN) {
+    await page.goto(`/learn/${p.slug}`);
+    const demo = page.locator("section[aria-labelledby=try-it]");
+    await expect(demo).toBeVisible();
+    if (p.slug === "fake-token-contracts") await demo.getByRole("button", { name: /Wrapped QIE/ }).first().click();
+    else if (p.slug === "what-a-passport-proves") for (const b of await demo.getByRole("button").all()) await b.click();
+    else for (const name of steps[p.slug]!) await demo.getByRole("button", { name, exact: true }).click();
+    await expect(demo.getByRole("status")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+});

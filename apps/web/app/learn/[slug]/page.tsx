@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEARN, LEARN_READ_ON } from "@/lib/learn";
+import { LearnDemo } from "@/components/learn-demos";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,6 +28,8 @@ export default async function LearnPage({ params }: Props) {
       <div className="mt-8 max-w-[68ch] space-y-5 text-[15.5px] leading-7 text-muted">
         {p.body.map((para, k) => <p key={k}>{para}</p>)}
       </div>
+
+      <LearnDemo slug={p.slug} />
 
       <section aria-labelledby="example" className="mt-10 max-w-[68ch] rounded-panel border border-line bg-surface-a p-5 sm:p-6">
         <h2 id="example" className="text-[13px] font-medium text-muted">Example on QIE mainnet</h2>
