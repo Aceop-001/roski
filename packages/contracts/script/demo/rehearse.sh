@@ -79,12 +79,20 @@ text = open("script/demo/.forge-last.log").read().splitlines()
 fields = {}
 grab = False
 for line in text:
-    if line.strip() == "RESULT":
+    stripped = line.strip()
+    if stripped == "RESULT":
         grab = True
+        fields = {}
         continue
-    if grab and ":" in line and not line.startswith("##"):
-        k, v = line.split(":", 1)
-        fields[k.strip()] = v.strip()
+    if not grab:
+        continue
+    if stripped.startswith("##") or stripped.startswith("=") or stripped == "":
+        if fields:
+            grab = False
+        continue
+    parts = stripped.split(None, 1)
+    if len(parts) == 2:
+        fields[parts[0]] = parts[1]
 expected = fields["expected"]
 verified = fields["ownerVerified"]
 actual = "owner-verified" if verified == "1" else "self-declared"
