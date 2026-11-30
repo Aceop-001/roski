@@ -108,7 +108,7 @@ describe("directory tiers (Nominate Tier)", () => {
   it("summary counts known, named, owner-verified and verified source", async () => {
     const { status, body } = await get("/api/v1/summary");
     expect(status).toBe(200);
-    expect(body.data).toEqual({ known: 8, named: 6, owner_verified: 2, verified_source: 4 });
+    expect(body.data).toEqual({ known: 8, named: 6, owner_verified: 2, verified_source: 4, endorsements_total: 0, endorsers_distinct: 0 });
   });
 
   it("adds tier and tier_source to /contracts rows and the profile without changing existing fields", async () => {

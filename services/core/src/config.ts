@@ -20,4 +20,6 @@ export const config = {
   passportDeployBlock: process.env.PASSPORT_DEPLOY_BLOCK ? Number(process.env.PASSPORT_DEPLOY_BLOCK) : null,
   directoryAddress: process.env.DIRECTORY_ADDRESS || null,
   directoryDeployBlock: process.env.DIRECTORY_DEPLOY_BLOCK ? Number(process.env.DIRECTORY_DEPLOY_BLOCK) : null,
+  endorseAddress: process.env.ENDORSE_ADDRESS || null,
+  endorseDeployBlock: process.env.ENDORSE_DEPLOY_BLOCK ? Number(process.env.ENDORSE_DEPLOY_BLOCK) : null,
 };

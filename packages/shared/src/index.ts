@@ -165,6 +165,8 @@ export const DirectoryItem = z.object({
   is_verified: z.boolean(),
   tx_count_indexed: z.number().int(),
   last_active_at: z.number().int().nullable(),
+  endorsements: z.number().int().default(0),           // active RoskiEndorse endorsements
+  endorsements_weighted: z.number().int().default(0),  // of those, endorsers with their own indexed registry activity
 });
 export type DirectoryItem = z.infer<typeof DirectoryItem>;
 
@@ -173,8 +175,23 @@ export const Summary = z.object({
   named: z.number().int(),                      // tier 0-3
   owner_verified: z.number().int(),             // live passports whose owner() matched at claim
   verified_source: z.number().int(),            // source published on the explorer
+  endorsements_total: z.number().int().default(0),   // active endorsements, all contracts
+  endorsers_distinct: z.number().int().default(0),   // wallets with at least one active endorsement
 });
 export type Summary = z.infer<typeof Summary>;
+
+/** RoskiEndorse, as indexed. "weighted" = the endorser has an indexed transaction of their own that calls or creates a
+ *  registry contract (calls to RoskiEndorse itself don't count). A signal of real activity, never a rating. */
+export const Endorser = z.object({ address: Address, weighted: z.boolean(), block: z.number().int(), tx: z.string(), at: z.number().int() });
+export const Endorsements = z.object({ address: Address, count: z.number().int(), weighted: z.number().int(), endorsers: z.array(Endorser) });
+export type Endorsements = z.infer<typeof Endorsements>;
+export const LeaderboardRow = z.object({
+  rank: z.number().int(), address: Address, name: z.string().nullable(), tier: Tier, tier_source: TierSource,
+  endorsements: z.number().int(), endorsements_weighted: z.number().int(),
+  last_endorsed_at: z.number().int().nullable(), last_active_at: z.number().int().nullable(),
+});
+export type LeaderboardRow = z.infer<typeof LeaderboardRow>;
+export const LeaderboardQuery = z.object({ limit: z.coerce.number().int().min(1).max(100).default(50) });
 
 export const BuilderTier = z.enum(["owner_verified", "self_declared", "unnamed"]);
 export const Builder = z.object({

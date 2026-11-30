@@ -55,10 +55,10 @@ describe("migrate", () => {
   it("runs twice with no error and applies each migration once (M4 acceptance)", () => {
     const first = migrate(db);
     const second = migrate(db);
-    expect(first.applied).toEqual(["001_init", "002_views", "003_directory"]);
+    expect(first.applied).toEqual(["001_init", "002_views", "003_directory", "004_endorse"]);
     expect(second.applied).toEqual([]);
     const versions = db.prepare("SELECT version FROM schema_migrations ORDER BY version").pluck().all();
-    expect(versions).toEqual(["001_init", "002_views", "003_directory"]);
+    expect(versions).toEqual(["001_init", "002_views", "003_directory", "004_endorse"]);
   });
 
   it("creates every §7 table, index and view", () => {
@@ -66,17 +66,17 @@ describe("migrate", () => {
     const names = (type: string) =>
       db.prepare("SELECT name FROM sqlite_master WHERE type=? AND name NOT LIKE 'sqlite_%' ORDER BY name").pluck().all(type);
     expect(names("table")).toEqual(
-      ["blocks", "contracts", "gaps", "passports", "proposals", "schema_migrations", "sync_state", "txs"]);
+      ["blocks", "contracts", "endorsements", "gaps", "passports", "proposals", "schema_migrations", "sync_state", "txs"]);
     expect(names("index")).toEqual(
-      ["idx_contracts_active", "idx_contracts_verified", "idx_passports_owner", "idx_txs_from", "idx_txs_to"]);
-    expect(names("view")).toEqual(["v_activity", "v_contract_full"]);
+      ["idx_contracts_active", "idx_contracts_verified", "idx_endorsements_endorser", "idx_endorsements_target_active", "idx_passports_owner", "idx_txs_from", "idx_txs_to"]);
+    expect(names("view")).toEqual(["v_activity", "v_contract_full", "v_endorse_counts", "v_endorsement_weighted"]);
   });
 
   it("seeds only the sync_state keys that have a true initial value", () => {
     migrate(db);
     const kv = Object.fromEntries(db.prepare("SELECT key,value FROM sync_state").all()
       .map((r: any) => [r.key, r.value]));
-    expect(kv).toEqual({ schema_version: "003_directory", seed_status: "pending", gaps: "0", reorgs_24h: "0" });
+    expect(kv).toEqual({ schema_version: "004_endorse", seed_status: "pending", gaps: "0", reorgs_24h: "0" });
   });
 
   it("rolls back a failing migration entirely", () => {
@@ -179,7 +179,7 @@ describe("backup", () => {
     expect(out).toBe(join(dir, "backups", "roski-2026-11-28.db"));
     expect(existsSync(out)).toBe(true);
     const copy = openDb(out);
-    expect(copy.prepare("SELECT count(*) FROM schema_migrations").pluck().get()).toBe(3);
+    expect(copy.prepare("SELECT count(*) FROM schema_migrations").pluck().get()).toBe(4);
     copy.close();
   });
 });

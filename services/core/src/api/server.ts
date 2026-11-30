@@ -7,6 +7,7 @@ import { tokenBucket } from "./ratelimit.js";
 import { contractRoutes } from "./routes/contracts.js";
 import { directoryRoutes } from "./routes/directory.js";
 import { builderRoutes } from "./routes/builder.js";
+import { endorseRoutes } from "./routes/endorse.js";
 import { atlasRoutes } from "./routes/atlas.js";
 import { checkRoutes } from "./routes/check.js";
 import { resolveRoutes } from "./routes/resolve.js";
@@ -50,6 +51,7 @@ export async function buildServer(deps: ApiDeps & { logger?: boolean }): Promise
   contractRoutes(app, deps);
   directoryRoutes(app, deps);
   builderRoutes(app, deps);
+  endorseRoutes(app, deps);
   atlasRoutes(app, deps);
   resolveRoutes(app, deps);
   checkRoutes(app, deps);

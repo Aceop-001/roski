@@ -7,7 +7,8 @@ export function buildOpenApi() {
   const schema = (s: z.ZodType) => z.toJSONSchema(s, { io: "output", unrepresentable: "any" });
   const components = { Meta: S.Meta, ApiError: S.ApiErrorBody, ContractListItem: S.ContractListItem, ContractProfile: S.ContractProfile,
     Tx: S.Tx, Resolve: S.Resolve, Check: S.Check, Stats: S.Stats, Health: S.Health,
-    DirectoryItem: S.DirectoryItem, Summary: S.Summary, Builder: S.Builder, Atlas: S.Atlas };
+    DirectoryItem: S.DirectoryItem, Summary: S.Summary, Builder: S.Builder, Atlas: S.Atlas,
+    Endorsements: S.Endorsements, LeaderboardRow: S.LeaderboardRow };
   const env = (data: object) => ({ type: "object", required: ["data", "meta", "error"], properties: {
     data: data, meta: { $ref: "#/components/schemas/Meta" }, error: { anyOf: [{ $ref: "#/components/schemas/ApiError" }, { type: "null" }] } } });
   const ref = (n: string) => ({ $ref: `#/components/schemas/${n}` });
@@ -43,6 +44,11 @@ export function buildOpenApi() {
         responses: { 200: json(env({ type: "array", items: ref("DirectoryItem") })), ...errors } } },
       "/api/v1/builder/{address}": { get: { summary: "Builder profile: counts and up to 30 contracts deployed by this address (200 with zeros when none)",
         parameters: [addr], responses: { 200: json(env(ref("Builder"))), ...errors } } },
+      "/api/v1/endorsements/{address}": { get: { summary: "RoskiEndorse: active endorsements of a contract, weighted = endorsers with their own indexed registry activity (200 with zeros when none)",
+        parameters: [addr], responses: { 200: json(env(ref("Endorsements"))), ...errors } } },
+      "/api/v1/leaderboard": { get: { summary: "Contracts by weighted endorsements, then total endorsements",
+        parameters: [q("limit", { type: "integer", minimum: 1, maximum: 100, default: 50 })],
+        responses: { 200: json(env({ type: "array", items: ref("LeaderboardRow") })), ...errors } } },
       "/api/v1/atlas": { get: { summary: "Roski Atlas: every contract, every wallet that called or deployed one, and the call / deploy links",
         responses: { 200: json(env(ref("Atlas"))), ...errors } } },
       "/api/v1/stats": { get: { summary: "Indexer + registry stats", responses: { 200: json(env(ref("Stats"))) } } },
