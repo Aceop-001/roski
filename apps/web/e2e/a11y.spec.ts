@@ -7,7 +7,7 @@ test("axe: zero critical (and zero serious) on all 15 pages, light and dark", as
   test.setTimeout(400_000);
   await page.goto("/explore");
   const first = (await page.locator('a[href^="/p/0x"]').first().getAttribute("href"))!.slice(3);
-  const pages = ["/", "/explore", `/p/${first}`, `/check/${first}`, `${CLAIM_URL}/claim/${first}`, "/atlas", "/directory", "/directory?filter=all", "/directory?filter=endorsed", "/learn", "/learn/proxy-upgrades", "/launch", "/builder/0x656dcd8563eea4add1a60939f666d5e3725b9178", "/docs", "/docs/architecture", "/docs/security", "/docs/legal", "/status"];
+  const pages = ["/", "/explore", `/p/${first}`, `/check/${first}`, `${CLAIM_URL}/claim/${first}`, "/atlas", "/directory", "/directory?filter=all", "/directory?filter=endorsed", "/learn", "/learn/proxy-upgrades", "/builder/0x656dcd8563eea4add1a60939f666d5e3725b9178", "/docs", "/docs/architecture", "/docs/security", "/docs/legal", "/status"];
   const report: Record<string, { critical: string[]; serious: string[] }> = {};
   for (const scheme of ["light", "dark"] as const) for (const url of pages) {
     await page.emulateMedia({ colorScheme: scheme });

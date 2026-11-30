@@ -6,7 +6,7 @@
 
 **Verifiable names and owners for QIE smart contracts.**
 
-[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Learn](https://roski.xyz/learn) · [Launch film](https://roski.xyz/launch) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
+[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Learn](https://roski.xyz/learn) · [Launch demo](https://youtu.be/ZEOSmQICPU8) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
 
 [![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-ff2e36)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
 [![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.xyz/explore)
@@ -14,13 +14,15 @@
 [![Indexer lag](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.lag_blocks&label=indexer%20lag&suffix=%20blocks&color=1f7a4d)](https://roski.xyz/status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b0b0c)](LICENSE)
 
-<a href="https://roski.xyz/launch"><img src=".github/assets/launch-poster.jpg" alt="Watch the Roski launch film (34 seconds, sound on)" width="900" /></a>
-<br /><sub><a href="https://roski.xyz/launch">Watch the launch film</a> · 34 s · sound on</sub>
+<a href="https://youtu.be/ZEOSmQICPU8"><img src="https://img.youtube.com/vi/ZEOSmQICPU8/maxresdefault.jpg" alt="Watch the Roski launch demo on YouTube" width="900" /></a>
+<br /><sub>▶ <a href="https://youtu.be/ZEOSmQICPU8">Watch the launch demo on YouTube</a></sub>
 
+<a href="https://roski.xyz">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/home-dark.jpg" />
   <img src=".github/assets/home-light.jpg" alt="Roski home page" width="900" />
 </picture>
+</a>
 
 </div>
 
@@ -80,26 +82,28 @@ a proposal is a suggestion, not a claim. Tiers are computed on chain by `RoskiDi
 
 | Roski Atlas: the QIE contract map | Contract profile with endorsements |
 |---|---|
-| <img src=".github/assets/atlas-dark.jpg" alt="Roski Atlas, an interactive map of QIE contracts and wallets" /> | <img src=".github/assets/profile-dark.jpg" alt="Contract profile with tier, endorsements and badge" /> |
+| <a href="https://roski.xyz/atlas"><img src=".github/assets/atlas-dark.jpg" alt="Roski Atlas, an interactive map of QIE contracts and wallets" /></a> | <a href="https://roski.xyz/p/0x96466aff3fd5602cea0563bec105e049a56feae0"><img src=".github/assets/profile-dark.jpg" alt="Contract profile with tier, endorsements and badge" /></a> |
 | **Passport check** | **Directory: names, tiers and endorsements** |
-| <img src=".github/assets/check-light.jpg" alt="Passport check page" /> | <img src=".github/assets/directory-dark.jpg" alt="Directory with tiers and endorsement counts" /> |
+| <a href="https://roski.xyz/check/0x96466aff3fd5602cea0563bec105e049a56feae0"><img src=".github/assets/check-light.jpg" alt="Passport check page" /></a> | <a href="https://roski.xyz/directory"><img src=".github/assets/directory-dark.jpg" alt="Directory with tiers and endorsement counts" /></a> |
 | **Learn: risks, explained with real QIE contracts** | **Live indexer status** |
-| <img src=".github/assets/learn-light.jpg" alt="Learn index" /> | <img src=".github/assets/status-dark.jpg" alt="Status page" /> |
+| <a href="https://roski.xyz/learn"><img src=".github/assets/learn-light.jpg" alt="Learn index" /></a> | <a href="https://roski.xyz/status"><img src=".github/assets/status-dark.jpg" alt="Status page" /></a> |
 
 ## Architecture, live
 
-Recorded from [roski.xyz/docs/architecture](https://roski.xyz/docs/architecture), where every diagram is drawn from the
-running system and can be explored.
+These diagrams are not recordings. Each one is drawn by roski.xyz from the running system every time it loads: the block
+numbers, lag and counts in them are live, and the motion is part of the image. Click one to explore it on the site.
 
-<p align="center"><img src=".github/assets/live/system-map.gif" alt="System map: QIE mainnet and the explorer feed the indexer and API, which serve the website, SDK, CLI and badge" width="760" /><br /><sub>System map: blocks flow from QIE mainnet through the indexer to every reader</sub></p>
+<p align="center"><a href="https://roski.xyz/docs/architecture#system"><img src="https://roski.xyz/live/system-map.svg" alt="Roski system map, live: QIE mainnet and the explorer feed the indexer and API, which serve the website, SDK, CLI and badge" width="900" /></a></p>
 
-| Claim sequence | Weighted endorsements |
-|---|---|
-| <img src=".github/assets/live/claim-sequence.gif" alt="The eight steps of a claim, from typed message to passport" /> | <img src=".github/assets/live/weighted-endorsements.gif" alt="Four wallets weighed by the indexer's rule: two weighted, two total only" /> |
-| One signature and one transaction; `owner()` decides owner-verified or self-declared | Only endorsers with their own history on QIE move the ranking |
-| **Indexer frontier** | **Roski Atlas** |
-| <img src=".github/assets/live/indexer-frontier.gif" alt="Batches finish out of order; the checkpoint only advances over a contiguous run" /> | <img src=".github/assets/live/atlas.gif" alt="The live wallet and contract map" /> |
-| Batches finish in any order; the checkpoint only moves over a contiguous run | Every contract and every wallet that called or deployed one |
+<p align="center"><a href="https://roski.xyz/docs/architecture#claim"><img src="https://roski.xyz/live/claim-sequence.svg" alt="Claim sequence, live: the eight steps from typed message to passport" width="900" /></a></p>
+
+<p align="center"><a href="https://roski.xyz/docs/architecture#endorse"><img src="https://roski.xyz/live/weighted-endorsements.svg" alt="Weighted endorsements, live: only endorsers with their own history on QIE move the ranking" width="900" /></a></p>
+
+<p align="center"><a href="https://roski.xyz/docs/architecture#indexer"><img src="https://roski.xyz/live/indexer-frontier.svg" alt="Indexer frontier, live: batches finish in any order and the checkpoint only moves over a contiguous run" width="900" /></a></p>
+
+### The Atlas, in use
+
+<p align="center"><a href="https://roski.xyz/atlas"><img src=".github/assets/atlas-play.gif" alt="Using the Roski Atlas: dragging, zooming, switching wallets, calls, deploys and unlinked contracts on and off, then searching QUSDC and opening its details" width="900" /></a><br /><sub>Drag, zoom, switch layers, search and select. <a href="https://roski.xyz/atlas">Open the live Atlas</a></sub></p>
 
 ## Try it
 

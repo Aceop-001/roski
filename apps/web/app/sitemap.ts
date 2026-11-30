@@ -5,7 +5,7 @@ import { LEARN } from "@/lib/learn";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    ...["/", "/atlas", "/explore", "/directory", "/learn", "/launch", "/docs", "/docs/architecture", "/docs/security", "/docs/legal", "/status"].map((p) => ({ url: `${SITE_URL}${p === "/" ? "" : p}` })),
+    ...["/", "/atlas", "/explore", "/directory", "/learn", "/docs", "/docs/architecture", "/docs/security", "/docs/legal", "/status"].map((p) => ({ url: `${SITE_URL}${p === "/" ? "" : p}` })),
     ...LEARN.map((p) => ({ url: `${SITE_URL}/learn/${p.slug}` })),
     ...ROSKI_CONTRACTS.map((c) => ({ url: `${SITE_URL}/check/${c.address}` })),
   ];
