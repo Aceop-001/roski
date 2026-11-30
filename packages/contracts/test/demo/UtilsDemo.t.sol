@@ -22,6 +22,7 @@ import {UnixTime} from "../../src/demo/utils/UnixTime.sol";
 contract UtilsDemoTest is Test {
     uint256 internal constant WAD = 1e18;
     address constant DEPLOYER = address(0xD00D);
+    /// Stand-in for the single rehearsal HOLDER, distinct from every deployer burner.
     address constant HOLDER = address(0x1111);
 
     IsoWeekDate iso;

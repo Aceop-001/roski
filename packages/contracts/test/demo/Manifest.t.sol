@@ -17,6 +17,7 @@ contract ManifestTest is Test {
     function test_manifest_shape_and_names() public {
         assertEq(json.readUint(".count"), 50);
         assertEq(json.readUint(".walletCount"), 10);
+        assertEq(json.readString(".holder"), "HOLDER");
         bytes32[15] memory taken = [
             keccak256("buildpassport"),
             keccak256("validatornames"),
@@ -40,7 +41,6 @@ contract ManifestTest is Test {
         for (uint256 g; g < 10; ++g) {
             string memory gp = string.concat(".groups[", vm.toString(g), "]");
             assertEq(json.readUint(string.concat(gp, ".walletIndex")), g);
-            assertEq(json.readUint(string.concat(gp, ".holderWalletIndex")), (g + 1) % 10);
             uint256 gMath;
             uint256 gPhys;
             uint256 gUtil;
@@ -70,7 +70,7 @@ contract ManifestTest is Test {
                     ++gUtil;
                     assertEq(tier, "self-declared");
                     assertEq(args.length, 1);
-                    assertEq(args[0], "address");
+                    assertEq(args[0], "HOLDER");
                 }
             }
             assertEq(gMath, 1);
