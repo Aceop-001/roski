@@ -36,7 +36,7 @@ export function CountUp({ value, delay = 0, className, testId }: { value: number
   }, [value, delay]);
   // assistive tech reads the fixed twin; the counting digits are visual only
   return (<>
-    <span className="sr-only">{value.toLocaleString("en-US")}</span>
-    <span ref={ref} aria-hidden="true" className={className} data-testid={testId}>{value.toLocaleString("en-US")}</span>
+    <span className="sr-only" data-testid={testId}>{value.toLocaleString("en-US")}</span>
+    <span ref={ref} aria-hidden="true" className={className}>{value.toLocaleString("en-US")}</span>
   </>);
 }
