@@ -9,7 +9,7 @@ export const PASSPORT_EVENTS = parseAbi([
   "event Revoked(address indexed contractAddr, address indexed by)",
   "event Attested(address indexed contractAddr, address indexed attestor, bool value)",
 ]);
-export const LOG_CHUNK = 50_000;   // §9.5: 100k spans work; chunk at 50k to bound a failure
+export const LOG_CHUNK = 10_000;   // QIE rejects getLogs spans over 10,000 blocks ("maximum [from, to] blocks distance: 10000", 2026-11-30)
 const TOPICS = PASSPORT_EVENTS.map((e) => encodeEventTopics({ abi: [e], eventName: e.name } as any)[0] as string);
 
 const hex = (n: number) => "0x" + n.toString(16);

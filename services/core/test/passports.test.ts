@@ -126,20 +126,20 @@ describe("syncPassports (§9.5)", () => {
     expect((rows()[0] as any)).toMatchObject({ name: "alpha-b", revoked_at: null, revocation_count: 1, attested: 1 });
   });
 
-  it("chunks at 50,000 blocks; rows + cursor commit per chunk; a failed chunk leaves the previous cursor and its rows", async () => {
-    expect(LOG_CHUNK).toBe(50_000);
-    const late = [claimed(DEPLOY + 60_000, 0, T2, ALICE, "late", true)];
+  it("chunks at 10,000 blocks (QIE rejects wider getLogs spans); rows + cursor commit per chunk; a failed chunk leaves the previous cursor and its rows", async () => {
+    expect(LOG_CHUNK).toBe(10_000);
+    const late = [claimed(DEPLOY + 25_000, 0, T2, ALICE, "late", true)];
     const evs = [claimed(1010, 0, T1, ALICE, "alpha", true), ...late];
-    const g = gateway(evs, DEPLOY + 120_000, { failOnFrom: DEPLOY + 50_000 });
+    const g = gateway(evs, DEPLOY + 30_000, { failOnFrom: DEPLOY + 10_000 });
     await expect(sync(g.rpc)).rejects.toThrow(/gateway timeout/);
-    expect(state("passport_cursor_block")).toBe(String(DEPLOY + 49_999));
+    expect(state("passport_cursor_block")).toBe(String(DEPLOY + 9_999));
     expect(rows().length).toBe(1);
-    const ok = gateway(evs, DEPLOY + 120_000);
+    const ok = gateway(evs, DEPLOY + 30_000);
     await sync(ok.rpc);
     expect(ok.getLogsCalls.map((c) => [Number(c.fromBlock), Number(c.toBlock)])).toEqual([
-      [DEPLOY + 50_000, DEPLOY + 99_999], [DEPLOY + 100_000, DEPLOY + 120_000 - 12]]);
+      [DEPLOY + 10_000, DEPLOY + 19_999], [DEPLOY + 20_000, DEPLOY + 30_000 - 12]]);
     expect(rows().length).toBe(2);
-    expect(state("passport_cursor_block")).toBe(String(DEPLOY + 120_000 - 12));
+    expect(state("passport_cursor_block")).toBe(String(DEPLOY + 30_000 - 12));
   });
 
   it("does nothing when head-12 is below the deploy block", async () => {

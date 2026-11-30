@@ -214,7 +214,7 @@ The explorer's 982 stays a third-party claim and is never printed as our count (
 | Item | Choice | Why |
 |---|---|---|
 | Event order | logs sorted by `(blockNumber, logIndex)` before applying | §9.5 "event order within a range is not trusted" |
-| Replay safety | an event applies only if its block > the row's `last_synced_block` as it stood before the chunk; rows + `passport_cursor_block` commit in one transaction per 50k chunk | §9.5; mutation test (guard removed → full-replay test fails on doubled `revocation_count`) |
+| Replay safety | an event applies only if its block > the row's `last_synced_block` as it stood before the chunk; rows + `passport_cursor_block` commit in one transaction per 10k chunk (D-039) | §9.5; mutation test (guard removed → full-replay test fails on doubled `revocation_count`) |
 | `Revoked` | `revoked_at` = block timestamp, `owner` kept, `name` → NULL | §9.5 keeps owner; contract's `nameOf` returns `""` while revoked (§6.6) |
 | Re-claim (`Claimed` after `Revoked`) | `revoked_at` → NULL, `revocation_count` + 1, `attested` kept, new name/owner_verified | mirrors `BuildPassport` (`revocationCount++` on re-claim, attestation survives) |
 | `claimed_at` / `revoked_at` | block timestamps via `eth_getBlockByNumber(hex, false)`, ≤ 5 per batch | events carry no timestamp; the contract's `claimedAt` is `block.timestamp` |
@@ -612,3 +612,9 @@ Owner request. The Roski Lattice (D-031) is removed from builder pages along wit
 when no deployments are known. The tier labels the contracts table needs live in `lib/builder-tier.ts`. The dot field
 behind every Atlas drifts at 30 % of its former speed and redraws at 20 fps for smaller, smoother steps, in blue
 (#60A5FA on dark, #2563EB on paper).
+
+## D-039 — getLogs chunks of 10,000 blocks (2026-11-30)
+QIE's RPC rejects `eth_getLogs` spans wider than 10,000 blocks ("maximum [from, to] blocks distance: 10000"), measured
+while adding the RoskiEndorse sync. The passport and directory syncs chunked at 50k; they only worked because both were
+already near head. All three syncs now share `LOG_CHUNK = 10_000`, so a core that falls far behind catches up instead
+of failing every retry. Endorse sync also asks for one topic per call (two calls per chunk), per the RPC's limits.

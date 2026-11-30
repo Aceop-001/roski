@@ -1,6 +1,7 @@
 import type Database from "better-sqlite3";
 import { decodeEventLog, encodeEventTopics, parseAbi } from "viem";
 import { RPC_BATCH_MAX, type Rpc } from "../rpc/client.js";
+import { LOG_CHUNK } from "./passports.js";
 
 /** Events exactly as emitted by RoskiEndorse.sol. */
 export const ENDORSE_EVENTS = parseAbi([
@@ -9,12 +10,10 @@ export const ENDORSE_EVENTS = parseAbi([
 ]);
 const TOPICS = ENDORSE_EVENTS.map((e) => encodeEventTopics({ abi: [e], eventName: e.name } as any)[0] as string);
 const hex = (n: number) => "0x" + n.toString(16);
-/** QIE's RPC rejects eth_getLogs spans over 10,000 blocks ("maximum [from, to] blocks distance: 10000"), measured 2026-11-30. */
-export const ENDORSE_LOG_CHUNK = 10_000;
 
 /**
  * Same pattern as syncDirectory, within QIE's getLogs limits: one address and ONE topic per call (so two calls per
- * chunk), chunks of ENDORSE_LOG_CHUNK blocks. Both event kinds are merged, sorted by (block, logIndex), and applied with the
+ * chunk), chunks of LOG_CHUNK blocks. Both event kinds are merged, sorted by (block, logIndex), and applied with the
  * cursor in one transaction, so each event is applied exactly once.
  */
 export async function syncEndorse(db: Database.Database, rpc: Pick<Rpc, "batch" | "call">,
@@ -36,7 +35,7 @@ export async function syncEndorse(db: Database.Database, rpc: Pick<Rpc, "batch" 
       WHERE t.from_addr = ? AND coalesce(t.to_addr, '') <> ?)`).pluck();
 
   while (from <= to) {
-    const chunkTo = Math.min(to, from + ENDORSE_LOG_CHUNK - 1);
+    const chunkTo = Math.min(to, from + LOG_CHUNK - 1);
     const logs: any[] = [];
     for (const topic of TOPICS)
       logs.push(...((await rpc.call<any[]>("eth_getLogs", [{ address: endorse, topics: [topic], fromBlock: hex(from), toBlock: hex(chunkTo) }])) ?? []));
