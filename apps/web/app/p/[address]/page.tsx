@@ -14,6 +14,7 @@ import { Endorse, type EndorseNetwork } from "@/components/endorse";
 import { MAINNET_ENDORSE } from "@/lib/endorse";
 import { Code } from "@/components/code";
 import { SITE_URL } from "@/lib/site";
+import { isReference, REFERENCE_NOTE } from "@/lib/reference";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ address: string }> };
@@ -61,6 +62,7 @@ export default async function Profile({ params }: Props) {
       <header>
         <div className="flex flex-wrap gap-1.5">
           <TierChip tier={d.tier} source={d.tier_source} />
+          {isReference(address) && <span data-testid="reference-chip" title={REFERENCE_NOTE} className="inline-flex items-center whitespace-nowrap rounded-full border border-dashed border-line-strong px-2 py-0.5 font-mono text-[11px] uppercase leading-4 tracking-[0.06em] text-muted">reference</span>}
           <Endorse network={endorseNetwork()} target={address as `0x${string}`} count={en.ok ? en.data.count : 0} weighted={en.ok ? en.data.weighted : 0} />
           <Badge {...id} />{idn.ownership_verified && <Badge label="owner-verified" tone="accent" />}<Badge {...src} />
         </div>
@@ -73,6 +75,7 @@ export default async function Profile({ params }: Props) {
                 {d.directory.proposal_block ? <> in block <span className="font-mono">{fmtInt(d.directory.proposal_block)}</span></> : null} · not verified.</>
             : d.tier_source === "derived" ? <>Name from the QIE explorer&apos;s published source · not a claim.</>
             : <>No name yet.</>}
+          {isReference(address) && <span className="mt-1 block" data-testid="reference-note">{REFERENCE_NOTE} <Link href="/docs/architecture#endorse" className="underline underline-offset-4 hover:text-text">How endorsements are weighted</Link></span>}
           {(d.tier === 0 || d.tier === null) && <> <Link href={`/claim/${address}`} data-testid="claim-cta" className="text-accent underline underline-offset-4">Own this contract? Claim the name →</Link></>}
         </p>
         <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-sm text-muted">

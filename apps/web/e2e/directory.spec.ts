@@ -47,3 +47,16 @@ test("claim CTA appears only on unnamed, derived and proposed rows, and on their
   await page.goto(href!);
   await expect(page.getByTestId("claim-cta")).toHaveText(/Claim the name/);
 });
+
+test("reference contracts are labelled as team-deployed on their page and in the directory", async ({ page }) => {
+  const EUCLID = "0x51b980348bf48e80454686145fab576dfb14a5fd";   // euclid-gcd, a Roski reference contract
+  await page.goto(`/p/${EUCLID}`);
+  await expect(page.getByTestId("reference-chip")).toHaveText(/reference/i);
+  await expect(page.getByTestId("reference-note")).toContainText("Not third-party adoption.");
+  await page.goto("/directory?filter=verified");
+  await expect(page.getByTestId("reference-totals")).toContainText("10 Roski reference contracts");
+  const row = page.getByTestId("directory-rows").locator(`li:has(a[href="/p/${EUCLID}"])`);
+  await expect(row.getByTestId("reference-chip")).toBeVisible();
+  const demo = page.getByTestId("directory-rows").locator('li:has(a[href="/p/0x96466aff3fd5602cea0563bec105e049a56feae0"])');
+  await expect(demo.getByTestId("reference-chip")).toHaveCount(0);   // roski-demo is not in the reference set
+});

@@ -8,6 +8,7 @@ import { GlideList } from "@/components/fx/glide-list";
 import { MotionNumber } from "@/components/fx/motion-number";
 import { Freshness } from "@/components/freshness";
 import { EmptyState, ErrorState } from "@/components/state";
+import { REFERENCE_CONTRACTS, isReference, REFERENCE_NOTE } from "@/lib/reference";
 
 export const metadata: Metadata = { title: "Directory", description: "Every QIE contract Roski knows, with its name, tier, where the name comes from, and its endorsements." };
 export const dynamic = "force-dynamic";
@@ -39,6 +40,9 @@ export default async function Directory({ searchParams }: { searchParams: Promis
               </div>
             ))}
           </dl>
+        )}
+        {sum.ok && (
+          <p className="text-[12.5px] text-muted" data-testid="reference-totals">Named and owner-verified include {REFERENCE_CONTRACTS.size} Roski reference contracts, deployed by the team to show naming end to end. They are marked <span className="font-mono uppercase tracking-[0.06em]">reference</span> below and are not third-party adoption.</p>
         )}
       </header>
 
@@ -81,6 +85,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
                   <span className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-1">
                     <TierChip tier={c.tier} source={c.tier_source} />
                     {c.tier_source && <span className="text-[11px] text-muted">{c.tier_source === "derived" ? "explorer name" : c.tier_source}</span>}
+                    {isReference(c.address) && <span data-testid="reference-chip" title={REFERENCE_NOTE} className="inline-flex items-center whitespace-nowrap rounded-full border border-dashed border-line-strong px-2 py-0.5 font-mono text-[11px] uppercase leading-4 tracking-[0.06em] text-muted">reference</span>}
                   </span>
                   <span className="font-mono text-sm text-text tabular md:text-right" data-testid="row-endorsements"
                         title={`${c.endorsements_weighted} of ${c.endorsements} from wallets with their own indexed activity`}>
