@@ -6,11 +6,11 @@
 
 **Verifiable names and owners for QIE smart contracts.**
 
-[Website](https://roski.xyz) · [Directory](https://roski.xyz/directory) · [Check a contract](https://roski.xyz/check) · [Docs](https://roski.xyz/docs) · [Architecture](https://roski.xyz/docs/architecture) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
+[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Leaderboard](https://roski.xyz/leaderboard) · [Learn](https://roski.xyz/learn) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
 
-[![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-c8342b)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
+[![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-ff2e36)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
 [![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.xyz/explore)
-[![Passports](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_with_passport&label=passports&color=c8342b)](https://roski.xyz/explore?identity=claimed)
+[![Passports](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_with_passport&label=passports&color=ff2e36)](https://roski.xyz/explore?identity=claimed)
 [![Indexer lag](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.lag_blocks&label=indexer%20lag&suffix=%20blocks&color=1f7a4d)](https://roski.xyz/status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b0b0c)](LICENSE)
 
@@ -33,6 +33,9 @@ Roski adds that missing layer:
   **owner-verified**; anything else is clearly labelled **self-declared**.
 - **One answer for anyone.** Wallets, dapps, CI pipelines and other contracts can ask "who is this contract?" through
   the website, a REST API, a TypeScript SDK, a CLI, an SVG badge, or on chain.
+- **Endorsements with weight.** Any wallet can endorse a contract once through `RoskiEndorse`. The leaderboard ranks by
+  endorsers who have their own on-chain activity, so a batch of fresh wallets doesn't move it.
+- **A map of who touches what.** The Atlas draws every known contract and every wallet that called or deployed one.
 
 > Roski identifies contracts. It does not audit them, and a passport is not a safety rating. "Source published" and
 > "owner verified" are always shown as two separate facts.
@@ -52,8 +55,8 @@ All five contracts are deployed on QIE mainnet (chain 1990) and source-verified 
 Every deployment, role transfer and claim transaction is listed in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
 <p align="center">
-  <img src="https://roski-core-production.up.railway.app/api/v1/badge/0x96466aff3fd5602cea0563bec105e049a56feae0.svg" alt="Live Roski badge for roski-demo" />
-  <br /><sub>A live badge, served by the API for any contract</sub>
+  <a href="https://roski.xyz/p/0x96466aff3fd5602cea0563bec105e049a56feae0"><img src="https://roski.xyz/badge/0x96466aff3fd5602cea0563bec105e049a56feae0.svg" alt="Live Roski badge for roski-demo" /></a>
+  <br /><sub>A live badge: name and tier, for any contract. Embed code is on every contract page.</sub>
 </p>
 
 ## Directory and tiers
@@ -72,13 +75,15 @@ a proposal is a suggestion, not a claim. Tiers are computed on chain by `RoskiDi
 
 ## Screenshots
 
-| Check a contract | Signing, checked live on chain |
+| Roski Atlas: the QIE contract map | Contract profile with endorsements |
 |---|---|
-| <img src=".github/assets/check-light.jpg" alt="Passport check page" /> | <img src=".github/assets/security-dark.jpg" alt="Live signing security checks" /> |
-| **Registry** | **Architecture, drawn live** |
-| <img src=".github/assets/explore-dark.jpg" alt="Contract registry" /> | <img src=".github/assets/architecture-dark.jpg" alt="System architecture diagram" /> |
-| **Claim sequence** | **Indexer status** |
-| <img src=".github/assets/sequence-light.jpg" alt="Claim sequence diagram" /> | <img src=".github/assets/status-light.jpg" alt="Status page" /> |
+| <img src=".github/assets/atlas-dark.jpg" alt="Roski Atlas, an interactive map of QIE contracts and wallets" /> | <img src=".github/assets/profile-dark.jpg" alt="Contract profile with tier, endorsements and badge" /> |
+| **Passport check** | **Endorsement leaderboard** |
+| <img src=".github/assets/check-light.jpg" alt="Passport check page" /> | <img src=".github/assets/leaderboard-dark.jpg" alt="Endorsement leaderboard" /> |
+| **Learn: risks, explained with real QIE contracts** | **Live indexer status** |
+| <img src=".github/assets/learn-light.jpg" alt="Learn index" /> | <img src=".github/assets/status-dark.jpg" alt="Status page" /> |
+
+<p align="center"><img src=".github/assets/architecture-light.jpg" alt="Architecture, drawn live on the docs page" width="760" /><br /><sub>Architecture, drawn live with real values at <a href="https://roski.xyz/docs/architecture">roski.xyz/docs/architecture</a></sub></p>
 
 ## Try it
 
@@ -133,8 +138,12 @@ Unclaimed contracts return `200` with `claimed: false`, so it is safe to call fo
 | `GET /contracts` | Search, filter and sort the registry |
 | `GET /contracts/{address}` | One contract's profile and activity |
 | `GET /directory` | Every contract with its name, tier and name source (`filter=named\|verified\|all`) |
-| `GET /summary` | Known, named and owner-verified counts |
-| `GET /badge/{address}.svg` | Embeddable badge |
+| `GET /summary` | Known, named, owner-verified and endorsement totals |
+| `GET /endorsements/{address}` | Active endorsements of a contract, total and weighted |
+| `GET /leaderboard` | Contracts ranked by weighted, then total endorsements |
+| `GET /builder/{address}` | A deployer's profile and the contracts it deployed |
+| `GET /atlas` | The wallet ↔ contract graph behind the Atlas |
+| `GET /badge/{address}.svg` | Embeddable badge (also at `roski.xyz/badge/{address}.svg`) |
 | `GET /stats`, `GET /health` | Indexer state |
 
 **SDK** (from a clone)
@@ -187,7 +196,7 @@ Copy `.env.example` to `.env` first. The indexer needs no private key; keys are 
 ## Project structure
 
 ```
-apps/web             Next.js website (explore, directory, check, claim, docs, status)
+apps/web             Next.js website (atlas, explore, directory, leaderboard, learn, check, claim, docs, status)
 services/core        Indexer, explorer seed, passport sync and REST API (Fastify + SQLite)
 packages/contracts   BuildPassport, ValidatorNames, RoskiGate, RoskiDirectory, RoskiEndorse (Solidity, Foundry)
 packages/shared      Zod schemas shared by the API, SDK and OpenAPI document
@@ -197,17 +206,20 @@ docs                 Deployments, audit log, decisions, gas report
 ```
 
 **Stack:** Solidity 0.8.24 · OpenZeppelin 5 · Foundry · Node 22 · Fastify 5 · SQLite · viem · Next.js 15 ·
-Tailwind 4 · wagmi. Hosted on Vercel (web) and Railway (API).
+Tailwind 4 · wagmi. The website runs on Vercel at [roski.xyz](https://roski.xyz); the indexer and API run on Railway.
 
 ## Testing
+
+Counts from the last full run on 2026-11-30.
+
 
 | Suite | Command | Tests |
 |---|---|---:|
 | Contracts (unit, fuzz, gas) | `cd packages/contracts && forge test` | 141 |
-| Indexer and API | `npm test -w @roski/core` | 147 |
-| Website | `npm test -w @roski/web` | 42 |
+| Indexer and API | `npm test -w @roski/core` | 163 |
+| Website | `npm test -w @roski/web` | 49 |
 | SDK / CLI | `npm test -w @roski/sdk` · `-w @roski/cli` | 7 / 6 |
-| End-to-end + accessibility | `cd apps/web && ./e2e/run-local.sh` | 20 |
+| End-to-end + accessibility (390 px and 1440 px, light and dark) | `cd apps/web && ./e2e/run-local.sh` | 32 |
 
 `BuildPassport` has 100% line coverage and Slither reports no high or medium findings on any contract. Results and
 methods are recorded in [`docs/AUDIT.md`](docs/AUDIT.md); there has been no third-party audit.
