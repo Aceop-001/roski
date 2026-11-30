@@ -2,12 +2,12 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { CLAIM_URL } from "./env";
 
-/** §15: axe, zero critical on all 15 pages in both themes. Serious findings are reported too (and expected to be zero). */
+/** §15: axe, zero critical on all 17 pages in both themes. Serious findings are reported too (and expected to be zero). */
 test("axe: zero critical (and zero serious) on all 15 pages, light and dark", async ({ page }) => {
   test.setTimeout(400_000);
   await page.goto("/explore");
   const first = (await page.locator('a[href^="/p/0x"]').first().getAttribute("href"))!.slice(3);
-  const pages = ["/", "/explore", `/p/${first}`, `/check/${first}`, `${CLAIM_URL}/claim/${first}`, "/atlas", "/directory", "/directory?filter=all", "/leaderboard", "/builder/0x656dcd8563eea4add1a60939f666d5e3725b9178", "/docs", "/docs/architecture", "/docs/security", "/docs/legal", "/status"];
+  const pages = ["/", "/explore", `/p/${first}`, `/check/${first}`, `${CLAIM_URL}/claim/${first}`, "/atlas", "/directory", "/directory?filter=all", "/leaderboard", "/learn", "/learn/proxy-upgrades", "/builder/0x656dcd8563eea4add1a60939f666d5e3725b9178", "/docs", "/docs/architecture", "/docs/security", "/docs/legal", "/status"];
   const report: Record<string, { critical: string[]; serious: string[] }> = {};
   for (const scheme of ["light", "dark"] as const) for (const url of pages) {
     await page.emulateMedia({ colorScheme: scheme });
