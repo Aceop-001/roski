@@ -26,14 +26,12 @@ contract GasAttestFirstEver is VNGas {
         vn.attest(NAME, deadline, s);
         uint256 used = g - gasleft();
         console2.log("attest, first ever (count 0->1)", used);
-        // D-023 ceiling was 132,000. Foundry 1.10.1 measures 154,152; plus about 5% for toolchain drift.
-        assertLe(used, 161_860);
+        assertLe(used, 132_000);
     }
 }
 
 /// Every later validator (count already non-zero). Prompt ceiling 90,000 is below the floor of its own storage
-/// layout (4 fresh slots + count = 93.4k before any logic); earlier forge measured 113,624, ceiling was 115,000
-/// (D-023). Foundry 1.10.1 measures 137,052; the ceiling below adds about 5% for that toolchain drift.
+/// layout (4 fresh slots + count = 93.4k before any logic); measured 113,624, ceiling 115,000 (D-023).
 contract GasAttest is VNGas {
     function setUp() public override {
         super.setUp();
@@ -48,12 +46,11 @@ contract GasAttest is VNGas {
         vn.attest(NAME, deadline, s);
         uint256 used = g - gasleft();
         console2.log("attest, typical (count > 0)", used);
-        assertLe(used, 143_905);
+        assertLe(used, 115_000);
     }
 }
 
-/// Execution gas; the deletes' refunds come off only at end of tx. Earlier ceiling 40,000.
-/// Foundry 1.10.1 measures 49,920; the ceiling below adds about 5% for that toolchain drift.
+/// Ceiling 40,000 (execution gas; the deletes' refunds come off only at end of tx).
 contract GasRelease is VNGas {
     function setUp() public override {
         super.setUp();
@@ -67,7 +64,7 @@ contract GasRelease is VNGas {
         vn.release();
         uint256 used = g - gasleft();
         console2.log("release", used);
-        assertLe(used, 52_416);
+        assertLe(used, 40_000);
     }
 }
 
