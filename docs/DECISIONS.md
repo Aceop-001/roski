@@ -625,3 +625,7 @@ endorsements it was an empty page in the main nav. The directory now has an Endo
 filter (`/directory?filter=endorsed`, ranked by weighted then total endorsements, one page of up to 100, no cursor).
 `/leaderboard` permanently redirects there so old links keep working; `GET /api/v1/leaderboard` stays for API users.
 Learn takes the freed nav slot.
+
+## D-041 — The Atlas dot field is red (2026-11-30)
+Owner request. The drifting braille field behind the Atlas (D-037, D-038) now uses the site accent instead of blue:
+`#ff2e36` on dark, `#c42b20` on light, at the same low opacity, so it matches the red theme and stays behind the map.

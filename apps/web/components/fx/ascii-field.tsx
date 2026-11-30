@@ -26,9 +26,9 @@ export function AsciiField({ className = "" }: { className?: string }) {
     if (!c) return;
     const ctx = c.getContext("2d")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, ink = "37 99 235";
-    // blue: a bright sky blue on dark, a deeper blue on paper
-    const readInk = () => { ink = document.documentElement.dataset.theme === "dark" ? "96 165 250" : "37 99 235"; };
+    let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, ink = "255 46 54";
+    // the site's accent red: scarlet (--accent, #ff2e36) on dark, the deeper accent (#c42b20) on paper
+    const readInk = () => { ink = document.documentElement.dataset.theme === "dark" ? "255 46 54" : "196 43 32"; };
 
     const size = () => {
       const r = c.getBoundingClientRect();
