@@ -1,5 +1,5 @@
 {
-  "description": "Roski team demo contracts. These are not third-party adoption. Phase 1 is source, tests and this manifest only: nothing here is a deploy script and nothing here touches a network.",
+  "description": "Roski team demo contracts. These are not third-party adoption. script/demo/DeployDemoEntry.s.sol deploys one manifest entry and claims its passport. HOLDER is a placeholder resolved at deploy time.",
   "count": 50,
   "walletCount": 10,
   "holder": "HOLDER",
