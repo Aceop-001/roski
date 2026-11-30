@@ -8,18 +8,23 @@ import { Flow } from "@/components/fx/flow";
 import { Frontier } from "@/components/fx/frontier";
 import { Sequence } from "@/components/fx/sequence";
 import { Seal } from "@/components/fx/seal";
+import { Weigh } from "@/components/fx/weigh";
+import { MAINNET_ENDORSE } from "@/lib/endorse";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Architecture", description: "How Roski works: indexer, API, contracts, claim flow and deployment — each drawn live." };
 
 const SECTIONS = [["system", "System map"], ["indexer", "Indexer frontier"], ["window", "Rolling 72 h window"], ["lifecycle", "Passport lifecycle"],
-  ["claim", "Claim sequence"], ["gate", "RoskiGate tiers"], ["names", "Name rules & look-alikes"], ["deploy", "Deployment & authority"]] as const;
+  ["claim", "Claim sequence"], ["gate", "RoskiGate tiers"], ["endorse", "Weighted endorsements"], ["names", "Name rules & look-alikes"], ["deploy", "Deployment & authority"]] as const;
 
 /** Steps 2–3 of the look-alike engine's normalise() (services/core/src/identity/similarity.ts), for the worked example only. */
 const swap = (s: string) => s.toLowerCase().replace(/[0135$]/g, (c) => ({ "0": "o", "1": "l", "3": "e", "5": "s", $: "s" })[c]!).replace(/rn/g, "m").replace(/vv/g, "w");
 
 export default async function Architecture() {
-  const [s, claimed, revoked] = await Promise.all([api.stats(), api.contracts("identity=claimed&limit=100"), api.contracts("identity=revoked&limit=100")]);
+  const [s, claimed, revoked, sum, endorsed] = await Promise.all([api.stats(), api.contracts("identity=claimed&limit=100"), api.contracts("identity=revoked&limit=100"),
+    api.summary(), api.directory("filter=endorsed&limit=100")]);
+  const eTotal = sum.ok ? sum.data.endorsements_total : null, eWallets = sum.ok ? sum.data.endorsers_distinct : null;
+  const eWeighted = endorsed.ok ? endorsed.data.reduce((n, r) => n + r.endorsements_weighted, 0) : null;
   const sec = await readSecurity(null);
   const st = s.ok ? s.data : null;
   const live = (v: string | number | null | undefined) => (v === null || v === undefined ? "—" : typeof v === "number" ? fmtInt(v) : v);
@@ -104,6 +109,28 @@ export default async function Architecture() {
                     { id: "id", x: 650, y: 190, w: 150, label: "QIE ID resolve()", about: "the QIE ID reverse lookup, capped at 30,000 gas.", sub: "30k gas cap" }]}
             edges={[{ from: "t1", to: "t2", label: "and" }, { from: "t2", to: "t3", label: "and" }, { from: "q", to: "t2" }, { from: "id", to: "t3" }]} />
         </Figure>
+      </DocSection>
+
+      <DocSection id="endorse" title="Weighted endorsements" lede="Any wallet can endorse a contract once on RoskiEndorse, and revoke it later. Every endorsement counts in the total. Only endorsers with their own history on QIE count in the weighted number that ranks the directory, so a batch of brand-new wallets adds to the total but doesn't move the ranking.">
+        <Figure caption={<>Live: {live(eTotal)} endorsements from {live(eWallets)} wallets, {live(eWeighted)} weighted, read from the indexer when this page was rendered. RoskiEndorse {shortAddr(MAINNET_ENDORSE.toLowerCase())}.</>}>
+          <Flow title="Weighted endorsements" width={760} height={260}
+            nodes={[{ id: "w", x: 90, y: 70, w: 130, label: "Any wallet", about: "connects on the contract's page and presses Endorse; one endorsement per wallet per contract.", sub: "endorse(target)" },
+                    { id: "e", x: 290, y: 70, w: 150, label: "RoskiEndorse", about: "stores who endorsed what and emits Endorsed / EndorsementRevoked. No owner, no fees, no admin.", sub: shortAddr(MAINNET_ENDORSE.toLowerCase()), tone: "accent" },
+                    { id: "i", x: 500, y: 70, w: 150, label: "Indexer", about: "reads both events in 10,000-block chunks and keeps one row per endorser and contract; a revoke switches the row off.", sub: `${live(eTotal)} active` },
+                    { id: "t", x: 470, y: 200, w: 250, label: "Own history on QIE?", about: "the endorser has an indexed transaction of its own that calls or deploys a contract in the registry. Calls to RoskiEndorse don't count.", sub: "calls or deploys a registry contract" },
+                    { id: "c", x: 690, y: 70, w: 120, label: "Total", about: "every active endorsement.", sub: live(eTotal) },
+                    { id: "g", x: 690, y: 200, w: 120, label: "Weighted", about: "endorsements from wallets with their own history; this ranks the directory's Most endorsed view.", sub: live(eWeighted), tone: "ok" }]}
+            edges={[{ from: "w", to: "e", label: "tx" }, { from: "e", to: "i", label: "events" }, { from: "i", to: "c" }, { from: "i", to: "t", label: "per endorser" }, { from: "t", to: "g", label: "yes" }]} />
+        </Figure>
+        <Figure caption={<>The four endorsers from the test suite (services/core/test/endorse.test.ts), weighed by the same rule the indexer runs. Pick one.</>}>
+          <Weigh />
+        </Figure>
+        <p className="max-w-[68ch] text-[14px] leading-7 text-muted">
+          <span className="text-text">What it does not do:</span> it can&apos;t tell a person from a script. Any wallet with real activity counts, including
+          wallets a team controls. Our own ten algorithm wallets each deployed a contract, so they would count as weighted. None of them endorses anything.
+          The rule filters out throwaway wallets and makes faking the ranking cost real activity; it is not proof of personhood.
+          The flag is fixed when an endorsement is indexed, so it doesn&apos;t fade when the 72 h activity window moves on.
+        </p>
       </DocSection>
 
       <DocSection id="names" title="Name rules & look-alikes" lede="Names are 1–64 characters of a–z, 0–9 and inner hyphens, unique across Roski. Because names are first-come, /check warns when a live name is close to another: it normalises look-alike characters, then compares.">
