@@ -111,7 +111,7 @@ Each concept is drawn as a live animated diagram at <https://roski.vercel.app/do
 | Docs: API & SDK, Architecture, Security, Legal | <https://roski.vercel.app/docs> |
 | Status | <https://roski.vercel.app/status> |
 | API | `curl https://roski-core-production.up.railway.app/api/v1/check/0x96466aff3fd5602cea0563bec105e049a56feae0` |
-| CLI (**from a clone — not published to npm**) | `git clone https://github.com/Aceop-001/roski && cd roski && npm ci && npx roski check 0x96466aff3fd5602cea0563bec105e049a56feae0` (exit 0/1/2 so CI can gate a deploy) |
+| CLI (**from a clone — not published to npm**) | `git clone https://github.com/Aceop-001/roski && cd roski && npm ci && node packages/cli/bin/roski.mjs check 0x96466aff3fd5602cea0563bec105e049a56feae0` (exit 0/1/2 so CI can gate a deploy) |
 | On-chain gate | `RoskiGate.isEligible(address, 2)` from any contract |
 
 Light and dark themes; works at 390 px with no horizontal overflow on any top-level page.

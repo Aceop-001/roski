@@ -87,17 +87,18 @@ export default async function Security() {
         </div>
       </DocSection>
 
-      <DocSection id="evidence" title="Evidence" lede="Reproducible from the repository; the full logs are in docs/AUDIT.md.">
+      <DocSection id="evidence" title="Evidence" lede="Reproducible from the repository. Test counts are from a run on 2026-11-30; the full logs are in docs/AUDIT.md.">
         <div tabIndex={0} role="region" aria-label="Evidence table" className="overflow-x-auto rounded-panel border border-line">
           <table className="w-full min-w-[560px] text-left text-[14px]">
             <thead className="bg-surface-2 text-[12px] uppercase tracking-wide text-muted"><tr><th className="px-4 py-3">Check</th><th className="px-4 py-3">Command</th><th className="px-4 py-3">Result</th></tr></thead>
             <tbody className="divide-y divide-line">
-              {[["Contract tests (unit, fuzz, gas)", "forge test", "91 passed, 0 failed"],
+              {[["Contract tests (unit, fuzz, gas)", "forge test", "141 passed, 0 failed"],
                 ["BuildPassport coverage", "forge coverage", "lines 100 % (98/98), branches 94.74 %"],
                 ["Static analysis", "slither . (0.11.6)", "0 High, 0 Medium"],
                 ["Mutation checks", "edit → test → restore", "every listed mutation caught"],
-                ["Indexer + API tests", "npm test -w @roski/core", "127 passed"],
-                ["Website tests", "npm test -w @roski/web", "30 passed"],
+                ["Indexer + API tests", "npm test -w @roski/core", "163 passed"],
+                ["Website tests", "npm test -w @roski/web", "49 passed"],
+                ["SDK + CLI tests", "npm test -w @roski/sdk -w @roski/cli", "7 + 6 passed"],
                 ["End-to-end + accessibility", "Playwright + axe", "0 critical / serious"]].map(([a, b, c]) => (
                 <tr key={a}><td className="px-4 py-3">{a}</td><td className="px-4 py-3 font-mono text-[12.5px] text-muted">{b}</td><td className="px-4 py-3 text-good">{c}</td></tr>
               ))}

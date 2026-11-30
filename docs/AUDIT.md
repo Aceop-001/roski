@@ -540,3 +540,28 @@ E2E **24/24** (atlas: render, search, relationships panel, wallet toggle shrinks
 overflow; home section links to /atlas). axe 0 critical / 0 serious on 14 pages, light and dark.
 Measured against a mainnet DB copy: 465 nodes / 292 links (345 contracts, 120 wallets, 201 call links, 91 deploy
 links); 61 fps while the layout moves; payload 113 kB uncompressed. No new dependency.
+
+## Copy truth pass — 2026-11-30 (phase 5)
+
+Every command, URL and number the site displays, and how it was checked this day.
+
+| Claim on the site | Where | How it was verified | Result |
+|---|---|---|---|
+| `npx roski check 0x…` (old homepage demo) | `/` | `registry.npmjs.org` for `roski`, `@roski/cli`, `@roski/sdk` | all **404**: replaced by `node packages/cli/bin/roski.mjs …` everywhere (site, README, progress report) |
+| `git clone … && cd roski && npm ci` | `/`, `/docs`, README | fresh clone in a scratch dir, `npm ci` | exit 0 |
+| `node packages/cli/bin/roski.mjs check <BuildPassport>` and its printed output | `/` terminal | run in the fresh clone against the live API | exit 0, same text as the terminal shows |
+| `… resolve`, `… check`, `… list --verified --limit 10` | `/docs` | run in the fresh clone | exit 0 each; list printed 10 rows |
+| CI-gate recipe `… resolve "$CONTRACT" > /dev/null \|\| …` | `/docs` | run for roski-demo and for an unclaimed address | passes for roski-demo, blocks for the unclaimed one |
+| SDK snippet: `resolve`, `getContract`, `listContracts`, `badgeUrl`, `RoskiError` | `/`, `/docs` | imported in the fresh clone, called against the live API | all exported; `resolve` and `getContract` returned live data |
+| 10 `curl` examples (`/resolve`, `/stats`, `/health`, `/contracts…`, `/check`, `/badge`, `/openapi.json`) | `/`, `/docs` | `curl` against the production API | all 200 with the stated content type |
+| Badge embed `https://roski.vercel.app/badge/<addr>.svg` | `/p/[address]`, `/docs` | `curl` claimed + unclaimed addresses | 200 `image/svg+xml`; CDN `x-vercel-cache: HIT` |
+| RoskiGate `TIER_PRO()` / `isEligible(address,uint8)` | `/docs` | `cast call` on QIE mainnet | `TIER_PRO = 2`; `isEligible` answers |
+| "60 requests/min per IP, burst 20" | `/docs` | `services/core/src/api/ratelimit.ts` | capacity 20, 60/min |
+| "Cached 60 s in browsers, 300 s at the CDN" | `/docs` | response headers on the API and the site route | `max-age=60, s-maxage=300` |
+| "30-minute deadline" | `/claim` | `components/claim-flow.tsx` | `now + 30 * 60` |
+| Known / named / owner-verified counts | `/`, `/directory`, `/leaderboard` | source: rendered from `/summary` at request time; E2E `directory.spec.ts` compares page to API | match, no hardcoded counts |
+| Test counts on `/docs/security` (were 91 / 127 / 30) | `/docs/security` | re-run today: `forge test`, `npm test -w` core / web / sdk / cli | **141 / 163 / 49 / 7 + 6**: page updated and dated |
+| "3 verified contracts" on the share image | `/opengraph-image` | Roski has 5 source-verified mainnet contracts | count removed (static image) |
+| Every link on 16 pages (33 distinct targets) | site-wide | Playwright crawl, then `curl -L` each | all 200 |
+
+Not re-run today: forge coverage and slither (BuildPassport is unchanged since those runs).

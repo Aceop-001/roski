@@ -96,8 +96,8 @@ The CLI runs from a clone of this repository (it is not published to npm yet) an
 ```bash
 git clone https://github.com/Aceop-001/roski && cd roski
 npm ci                                                        # also builds the SDK and CLI
-npx roski check 0x96466aff3fd5602cea0563bec105e049a56feae0    # Passport found — "roski-demo"
-npx roski list --limit 5
+node packages/cli/bin/roski.mjs check 0x96466aff3fd5602cea0563bec105e049a56feae0   # Passport found — "roski-demo"
+node packages/cli/bin/roski.mjs list --limit 5
 ```
 
 ## How it works

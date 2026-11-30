@@ -18,7 +18,7 @@ export default async function OpengraphImage() {
           <div style={{ fontFamily: "Instrument Serif", fontSize: 168, lineHeight: 1 }}>Roski</div>
           <div style={{ fontFamily: "Instrument Serif", fontSize: 60, marginTop: 24, color: "#0B0B0C" }}>Verifiable names for QIE contracts</div>
         </div>
-        <div style={{ fontSize: 28, color: "#4A4A48", letterSpacing: 1 }}>mainnet · chain 1990 · 3 verified contracts</div>
+        <div style={{ fontSize: 28, color: "#4A4A48", letterSpacing: 1 }}>QIE mainnet · chain 1990 · open source</div>
       </div>
     ),
     { ...size, fonts: [{ name: "Instrument Serif", data: serif, style: "normal", weight: 400 }] },

@@ -152,9 +152,9 @@ badgeUrl("0x…");                                 // → …/badge/0x….svg`} 
         <section aria-labelledby="cli" className="space-y-5">
           <H2 id="cli">CLI</H2>
           <p className="max-w-[68ch] text-[15px] leading-7 text-muted">The CLI and SDK are not on npm yet. Run them from a clone: <code className="font-mono text-text">git clone https://github.com/Aceop-001/roski &amp;&amp; cd roski &amp;&amp; npm ci</code>. They talk to the live API by default.</p>
-          <Code label="shell" code={`npx roski resolve 0x…              # name, owner, attested
-npx roski check 0x…                # one verdict: found / revoked / none
-npx roski list --verified --limit 10`} />
+          <Code label="shell" code={`node packages/cli/bin/roski.mjs resolve 0x…   # name, owner, attested
+node packages/cli/bin/roski.mjs check 0x…     # one verdict: found / revoked / none
+node packages/cli/bin/roski.mjs list --verified --limit 10`} />
           <dl className="divide-y divide-line border-y border-line text-sm">
             {([["0", "success — every check verdict, every list"], ["1", "not_found — resolve found no live passport, or the API answered 404"], ["2", "transport error, invalid address or usage error"]] as const).map(([c, d]) => (
               <div key={c} className="grid grid-cols-[4rem_1fr] gap-3 py-3"><dt className="font-mono text-text">exit {c}</dt><dd className="text-muted">{d}</dd></div>
@@ -186,7 +186,7 @@ npx roski list --verified --limit 10`} />
           </div>
           <div className="space-y-3">
             <h3 className="text-lg text-text">Gate a deploy script on a live passport</h3>
-            <Code label="shell" code={`npx roski resolve "$CONTRACT" > /dev/null || { echo "no live Roski passport for $CONTRACT"; exit 1; }`} />
+            <Code label="shell" code={`node packages/cli/bin/roski.mjs resolve "$CONTRACT" > /dev/null || { echo "no live Roski passport for $CONTRACT"; exit 1; }`} />
           </div>
           <div className="space-y-3">
             <h3 className="text-lg text-text">Check before you interact</h3>

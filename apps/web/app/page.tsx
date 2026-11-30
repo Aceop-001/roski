@@ -245,11 +245,11 @@ export default async function Home() {
           lede={<>A REST API, a TypeScript SDK, a CLI and an SVG badge. Unclaimed contracts answer <span className="font-mono text-[15px] text-text">claimed: false</span> with HTTP 200, so you can ask about any address.</>}
           action={<Link href="/docs" className="btn-line"><span className="roll" data-label="Read the docs"><span>Read the docs</span></span></Link>} />
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
-          <p className="reveal max-w-[40ch] text-[15px] leading-7 text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />. The CLI runs from a clone of the repo; it is not on npm yet.</p>
+          <p className="reveal max-w-[40ch] text-[15px] leading-7 text-muted">The terminal shows the real answer for BuildPassport, <Decrypt text={shortAddr(passport)} className="font-mono text-text" delay={400} />. The CLI and SDK run from a clone of the repo (<span className="font-mono text-[13px] text-text">git clone https://github.com/Aceop-001/roski &amp;&amp; cd roski &amp;&amp; npm ci</span>); they are not on npm yet.</p>
           <div className="reveal reveal-2 min-w-0">
             <Tabs label="Ways to check a contract" tabs={[
-              { id: "cli", title: "CLI", body: <Terminal command={`npx roski check ${passport}`} output={termOut} /> },
-              { id: "sdk", title: "SDK", body: <Code label="TypeScript" code={'import { resolve } from "@roski/sdk";\n\nconst p = await resolve("' + passport + '");\nif (p.claimed) console.log(p.name, p.owner, p.owner_verified);'} /> },
+              { id: "cli", title: "CLI", body: <Terminal command={`node packages/cli/bin/roski.mjs check ${passport}`} output={termOut} /> },
+              { id: "sdk", title: "SDK", body: <Code label="TypeScript" code={'// inside a clone of the repo: @roski/sdk is a workspace package, not on npm yet\nimport { resolve } from "@roski/sdk";\n\nconst p = await resolve("' + passport + '");\nif (p.claimed) console.log(p.name, p.owner, p.owner_verified);'} /> },
               { id: "api", title: "API", body: <Code label="curl" code={`curl -s ${API_URL}/resolve/${passport}`} /> },
             ]} />
           </div>
