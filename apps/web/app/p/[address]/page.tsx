@@ -10,6 +10,8 @@ import { Facts } from "@/components/facts";
 import { Freshness, StaleBanner } from "@/components/freshness";
 import { EmptyState, ErrorState } from "@/components/state";
 import { InvalidAddress } from "@/components/invalid";
+import { Endorse, type EndorseNetwork } from "@/components/endorse";
+import { MAINNET_ENDORSE } from "@/lib/endorse";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ address: string }> };
@@ -19,13 +21,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: isAddress(address) ? shortAddr(address.toLowerCase()) : "Invalid address" };
 }
 
+/** RoskiEndorse network, read at request time (D-016). Mainnet falls back to the deployed contract; other chains need the env. */
+function endorseNetwork(): EndorseNetwork | null {
+  const chainId = Number(process.env["NEXT_PUBLIC_CHAIN_ID"] ?? 1990);
+  const endorse = process.env["NEXT_PUBLIC_ENDORSE_ADDRESS"] ?? (chainId === 1990 ? MAINNET_ENDORSE : undefined);
+  if (!endorse || !isAddress(endorse)) return null;
+  return { chainId, chainName: chainId === 1990 ? "QIE" : chainId === 1983 ? "QIE Testnet" : `chain ${chainId}`,
+    rpcUrl: process.env["NEXT_PUBLIC_RPC_URL"] ?? "https://mainnet.qie.digital/api/eth-rpc", explorerUrl: EXPLORER_URL,
+    endorse: endorse as `0x${string}` };
+}
+
 const date = (unix: number | null) => (unix === null ? "—" : new Date(unix * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC");
 
 export default async function Profile({ params }: Props) {
   const { address: raw } = await params;
   if (!isAddress(raw)) return <InvalidAddress raw={raw} />;
   const address = raw.toLowerCase();
-  const [c, txs, stats] = await Promise.all([api.contract(address), api.transactions(address, 10), api.stats()]);
+  const [c, txs, stats, en] = await Promise.all([api.contract(address), api.transactions(address, 10), api.stats(), api.endorsements(address)]);
 
   if (!c.ok) {
     if (c.code === "not_found") return (
@@ -47,6 +59,7 @@ export default async function Profile({ params }: Props) {
       <header>
         <div className="flex flex-wrap gap-1.5">
           <TierChip tier={d.tier} source={d.tier_source} />
+          <Endorse network={endorseNetwork()} target={address as `0x${string}`} count={en.ok ? en.data.count : 0} weighted={en.ok ? en.data.weighted : 0} />
           <Badge {...id} />{idn.ownership_verified && <Badge label="owner-verified" tone="accent" />}<Badge {...src} />
         </div>
         <h1 className={`display mt-4 break-words text-[clamp(40px,6vw,80px)] ${d.tier === null || d.tier === 0 ? "text-muted" : ""}`}>

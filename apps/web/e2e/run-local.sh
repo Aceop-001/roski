@@ -15,12 +15,13 @@ for _ in $(seq 1 50); do cast chain-id --rpc-url $RPC >/dev/null 2>&1 && break; 
 
 (cd $CONTRACTS && forge build >/dev/null 2>&1)
 PASSPORT=$(cd $CONTRACTS && forge create src/BuildPassport.sol:BuildPassport --rpc-url $RPC --private-key $KEY0 --broadcast --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["deployedTo"])')
-echo "local passport: $PASSPORT (chain $CHAIN)"
+ENDORSE=$(cd $CONTRACTS && forge create src/RoskiEndorse.sol:RoskiEndorse --rpc-url $RPC --private-key $KEY0 --broadcast --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["deployedTo"])')
+echo "local passport: $PASSPORT · local endorse: $ENDORSE (chain $CHAIN)"
 
 NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://127.0.0.1:4000/api/v1} \
-  NEXT_PUBLIC_PASSPORT_ADDRESS=$PASSPORT NEXT_PUBLIC_CHAIN_ID=$CHAIN NEXT_PUBLIC_RPC_URL=$RPC \
+  NEXT_PUBLIC_PASSPORT_ADDRESS=$PASSPORT NEXT_PUBLIC_ENDORSE_ADDRESS=$ENDORSE NEXT_PUBLIC_CHAIN_ID=$CHAIN NEXT_PUBLIC_RPC_URL=$RPC \
   ROSKI_INTERNAL_TOKEN=${ROSKI_INTERNAL_TOKEN:-} npx next start -p 3002 >/dev/null 2>&1 & WEB=$!
 for _ in $(seq 1 100); do curl -sf -o /dev/null http://127.0.0.1:3002/ && break; sleep 0.3; done
 
-E2E_PASSPORT=$PASSPORT E2E_ANVIL_RPC=$RPC E2E_ANVIL_CHAIN_ID=$CHAIN E2E_CLAIM_URL=http://127.0.0.1:3002 \
+E2E_PASSPORT=$PASSPORT E2E_ENDORSE=$ENDORSE E2E_ANVIL_RPC=$RPC E2E_ANVIL_CHAIN_ID=$CHAIN E2E_CLAIM_URL=http://127.0.0.1:3002 \
   npx playwright test --trace off "$@"

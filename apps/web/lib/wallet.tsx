@@ -5,9 +5,10 @@ import { WagmiProvider, createConfig, http, injected } from "wagmi";   // not "w
 import { defineChain } from "viem";
 
 /** Network the claim page writes to; passed from the server at request time (one build serves testnet + mainnet). */
-export type ClaimNetwork = { chainId: number; chainName: string; rpcUrl: string; explorerUrl: string; passport: `0x${string}` };
+export type ChainNetwork = { chainId: number; chainName: string; rpcUrl: string; explorerUrl: string };
+export type ClaimNetwork = ChainNetwork & { passport: `0x${string}` };
 
-export const chainOf = (n: ClaimNetwork) => defineChain({
+export const chainOf = (n: ChainNetwork) => defineChain({
   id: n.chainId, name: n.chainName,
   nativeCurrency: { name: "QIE", symbol: "QIE", decimals: 18 },
   rpcUrls: { default: { http: [n.rpcUrl] } },
@@ -15,7 +16,7 @@ export const chainOf = (n: ClaimNetwork) => defineChain({
 });
 
 /** wagmi + viem, injected connector only (§11): no WalletConnect project id, no hosted modal. */
-export function WalletProvider({ network, children }: { network: ClaimNetwork; children: React.ReactNode }) {
+export function WalletProvider({ network, children }: { network: ChainNetwork; children: React.ReactNode }) {
   const [state] = useState(() => {
     const chain = chainOf(network);
     return {

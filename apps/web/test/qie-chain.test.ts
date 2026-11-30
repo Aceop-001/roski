@@ -33,7 +33,7 @@ describe("addOrSwitchChain (site fix T6)", () => {
     expect(QIE_MAINNET_PARAMS).toEqual({ chainId: "0x7c6", chainName: "QIE Mainnet",
       nativeCurrency: { name: "QIE", symbol: "QIE", decimals: 18 },
       rpcUrls: ["https://mainnet.qie.digital/api/eth-rpc"], blockExplorerUrls: ["https://mainnet.qie.digital"] });
-    expect(chainParams({ chainId: 1990, chainName: "QIE", rpcUrl: "https://rpc1mainnet.qie.digital", explorerUrl: "https://mainnet.qie.digital", passport: "0x0000000000000000000000000000000000000001" }))
+    expect(chainParams({ chainId: 1990, chainName: "QIE", rpcUrl: "https://rpc1mainnet.qie.digital", explorerUrl: "https://mainnet.qie.digital" }))
       .toEqual(QIE_MAINNET_PARAMS);
   });
 

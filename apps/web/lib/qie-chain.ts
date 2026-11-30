@@ -1,4 +1,4 @@
-import type { ClaimNetwork } from "./wallet";
+import type { ChainNetwork } from "./wallet";
 
 /** Minimal EIP-1193 surface of an injected wallet. */
 export type Eip1193 = { request(a: { method: string; params?: unknown[] }): Promise<unknown> };
@@ -11,7 +11,7 @@ export const QIE_MAINNET_PARAMS: AddChainParams = {
   rpcUrls: ["https://mainnet.qie.digital/api/eth-rpc"], blockExplorerUrls: ["https://mainnet.qie.digital"],
 };
 
-export function chainParams(n: ClaimNetwork): AddChainParams {
+export function chainParams(n: ChainNetwork): AddChainParams {
   if (n.chainId === 1990) return QIE_MAINNET_PARAMS;
   return { chainId: "0x" + n.chainId.toString(16), chainName: n.chainId === 1983 ? "QIE Testnet" : n.chainName,
            nativeCurrency: { name: "QIE", symbol: "QIE", decimals: 18 }, rpcUrls: [n.rpcUrl], blockExplorerUrls: [n.explorerUrl] };
