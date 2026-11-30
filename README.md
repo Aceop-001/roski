@@ -14,6 +14,8 @@
 [![Indexer lag](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.lag_blocks&label=indexer%20lag&suffix=%20blocks&color=1f7a4d)](https://roski.xyz/status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b0b0c)](LICENSE)
 
+<!-- Launch video: edit this README on github.com and drag roski-launch.mp4 onto the line below this comment. -->
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/home-dark.jpg" />
   <img src=".github/assets/home-light.jpg" alt="Roski home page" width="900" />
@@ -83,7 +85,20 @@ a proposal is a suggestion, not a claim. Tiers are computed on chain by `RoskiDi
 | **Learn: risks, explained with real QIE contracts** | **Live indexer status** |
 | <img src=".github/assets/learn-light.jpg" alt="Learn index" /> | <img src=".github/assets/status-dark.jpg" alt="Status page" /> |
 
-<p align="center"><img src=".github/assets/architecture-light.jpg" alt="Architecture, drawn live on the docs page" width="760" /><br /><sub>Architecture, drawn live with real values at <a href="https://roski.xyz/docs/architecture">roski.xyz/docs/architecture</a></sub></p>
+## Architecture, live
+
+Recorded from [roski.xyz/docs/architecture](https://roski.xyz/docs/architecture), where every diagram is drawn from the
+running system and can be explored.
+
+<p align="center"><img src=".github/assets/live/system-map.gif" alt="System map: QIE mainnet and the explorer feed the indexer and API, which serve the website, SDK, CLI and badge" width="760" /><br /><sub>System map: blocks flow from QIE mainnet through the indexer to every reader</sub></p>
+
+| Claim sequence | Weighted endorsements |
+|---|---|
+| <img src=".github/assets/live/claim-sequence.gif" alt="The eight steps of a claim, from typed message to passport" /> | <img src=".github/assets/live/weighted-endorsements.gif" alt="Four wallets weighed by the indexer's rule: two weighted, two total only" /> |
+| One signature and one transaction; `owner()` decides owner-verified or self-declared | Only endorsers with their own history on QIE move the ranking |
+| **Indexer frontier** | **Roski Atlas** |
+| <img src=".github/assets/live/indexer-frontier.gif" alt="Batches finish out of order; the checkpoint only advances over a contiguous run" /> | <img src=".github/assets/live/atlas.gif" alt="The live wallet and contract map" /> |
+| Batches finish in any order; the checkpoint only moves over a contiguous run | Every contract and every wallet that called or deployed one |
 
 ## Try it
 
