@@ -5,6 +5,7 @@ import { decodeCursor, encodeCursor } from "../cursor.js";
 import { meta, memo, syncState, type ApiDeps } from "../context.js";
 
 const FILTERS = { all: "1 = 1", named: "tier IS NOT NULL", verified: "tier >= 2" } as const;
+const ENDORSED_MAX = 100;   // endorsed contracts are few: one page, ranked, no cursor
 
 export const directoryItem = (r: any) => ({
   address: r.address, name: r.directory_name ?? null, tier: r.tier ?? null, tier_source: r.tier_source ?? null,
@@ -39,11 +40,20 @@ export function directoryRoutes(app: FastifyInstance, deps: ApiDeps) {
     requireIndexer();
     const parsed = DirectoryQuery.safeParse(req.query);
     if (!parsed.success) throw new ApiError(400, "invalid_query", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
-    const q = parsed.data, cur = decodeCursor(q.cursor, "number");
+    const q = parsed.data;
+    if (q.filter === "endorsed") {
+      // ranked like the leaderboard: weighted endorsements, then total, then most recent endorsement
+      const data = m30(req.url, () => (db.prepare(`SELECT v.*, b.timestamp AS last_active_at, e.endorsements, e.endorsements_weighted
+          FROM v_endorse_counts e JOIN v_contract_full v ON v.address = e.address LEFT JOIN blocks b ON b.number = v.last_seen_block
+          ORDER BY e.endorsements_weighted DESC, e.endorsements DESC, e.last_endorsed_at DESC, v.address ASC LIMIT ?`)
+        .all(Math.min(q.limit, ENDORSED_MAX)) as any[]).map((r) => DirectoryItem.parse(directoryItem(r))));
+      return { data, meta: meta(db, { cursor: null }), error: null };
+    }
+    const filter = q.filter, cur = decodeCursor(q.cursor, "number");   // narrowed: "endorsed" returned above
     const out = m30(req.url, () => {
       const rows = db.prepare(`SELECT v.*, b.timestamp AS last_active_at, e.endorsements, e.endorsements_weighted FROM v_contract_full v
           LEFT JOIN blocks b ON b.number = v.last_seen_block LEFT JOIN v_endorse_counts e ON e.address = v.address
-        WHERE ${FILTERS[q.filter]} ${cur ? "AND (v.tx_count_indexed < @k OR (v.tx_count_indexed = @k AND v.address > @i))" : ""}
+        WHERE ${FILTERS[filter]} ${cur ? "AND (v.tx_count_indexed < @k OR (v.tx_count_indexed = @k AND v.address > @i))" : ""}
         ORDER BY v.tx_count_indexed DESC, v.address ASC LIMIT @limit`).all({ k: cur?.k, i: cur?.i, limit: q.limit + 1 }) as any[];
       const page = rows.slice(0, q.limit), last = page.at(-1);
       return { data: page.map((r) => DirectoryItem.parse(directoryItem(r))), cursor: rows.length > q.limit && last ? encodeCursor({ k: last.tx_count_indexed, i: last.address }) : null };

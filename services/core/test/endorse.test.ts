@@ -144,6 +144,13 @@ describe("endorsement API", () => {
     expect(s).toMatchObject({ known: 4, endorsements_total: 5, endorsers_distinct: 4 });
   });
 
+  it("/directory?filter=endorsed lists endorsed contracts only, by weighted then total, without a cursor", async () => {
+    const { status, body } = await get("/api/v1/directory?filter=endorsed&limit=50");
+    expect(status).toBe(200);
+    expect(body.data.map((r: any) => [r.address, r.endorsements_weighted, r.endorsements])).toEqual([[A, 2, 4], [B, 1, 1]]);
+    expect(body.meta.cursor).toBeNull();
+  });
+
   it("OpenAPI documents both new routes", () => {
     const doc = buildOpenApi();
     expect(Object.keys(doc.paths)).toEqual(expect.arrayContaining(["/api/v1/endorsements/{address}", "/api/v1/leaderboard"]));

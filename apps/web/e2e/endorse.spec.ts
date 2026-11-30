@@ -6,11 +6,13 @@ import { ENDORSE_ABI } from "../lib/endorse";
 const noOverflow = async (page: import("@playwright/test").Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
-test("leaderboard: ranked rows or the empty state that explains how to get on it, no overflow", async ({ page }) => {
+test("directory 'Most endorsed': ranked rows with endorsement counts, or the empty state; /leaderboard redirects there", async ({ page }) => {
   await page.goto("/leaderboard");
-  await expect(page.getByRole("heading", { name: "Leaderboard", level: 1 })).toBeVisible();
-  const rows = page.getByTestId("leaderboard-rows").locator("li");
-  if (await rows.count()) await expect(rows.first().locator('a[href^="/p/0x"]').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/directory\?filter=endorsed$/);
+  await expect(page.getByRole("heading", { name: "Directory", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Most endorsed" })).toHaveAttribute("aria-current", /page|true/);
+  const rows = page.getByTestId("directory-rows").locator("li[data-tier]");
+  if (await rows.count()) await expect(rows.first().getByTestId("row-endorsements")).not.toHaveText(/^\D*0$/);
   else await expect(page.getByText("No endorsements yet.")).toBeVisible();
   await noOverflow(page);
 });

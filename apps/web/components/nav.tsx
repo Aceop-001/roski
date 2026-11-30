@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 import { DockLinks } from "./fx/dock";
 
-const LINKS = [["/atlas", "Atlas"], ["/explore", "Explore"], ["/directory", "Directory"], ["/leaderboard", "Leaderboard"], ["/docs", "Docs"]] as const;
+const LINKS = [["/atlas", "Atlas"], ["/explore", "Explore"], ["/directory", "Directory"], ["/learn", "Learn"], ["/docs", "Docs"]] as const;
 // links that stay in the bar on a phone; the rest are reached from the footer and the pages themselves
 const ON_MOBILE = new Set(["/atlas", "/explore"]);
 

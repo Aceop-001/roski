@@ -39,7 +39,7 @@ export function buildOpenApi() {
       "/api/v1/summary": { get: { summary: "Known, named (tier 0-3), owner-verified and verified-source counts",
         responses: { 200: json(env(ref("Summary"))), ...errors } } },
       "/api/v1/directory": { get: { summary: "Directory: every contract with its name, tier and name source (keyset cursor)",
-        parameters: [q("filter", { enum: ["all", "named", "verified"], default: "named" }), q("limit", { type: "integer", minimum: 1, maximum: 100 }),
+        parameters: [q("filter", { enum: ["all", "named", "verified", "endorsed"], default: "named" }), q("limit", { type: "integer", minimum: 1, maximum: 100 }),
           q("cursor", { type: "string" })],
         responses: { 200: json(env({ type: "array", items: ref("DirectoryItem") })), ...errors } } },
       "/api/v1/builder/{address}": { get: { summary: "Builder profile: counts and up to 30 contracts deployed by this address (200 with zeros when none)",

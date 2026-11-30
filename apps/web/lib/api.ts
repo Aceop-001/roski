@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats, Check, Summary, DirectoryItem, Builder, Atlas, Endorsements, LeaderboardRow } from "@roski/shared";
+import { envelope, ContractListItem, ContractProfile, Tx, Resolve, Stats, Check, Summary, DirectoryItem, Builder, Atlas, Endorsements } from "@roski/shared";
 
 // Bracket access: read at request time on the server instead of being inlined at build, so one build can serve
 // mainnet and testnet deployments (D-016).
@@ -59,5 +59,4 @@ export const api = {
   builder: (a: string) => get(`/builder/${a.toLowerCase()}`, Builder, 60),
   directory: (query: string) => get(`/directory?${query}`, z.array(DirectoryItem), 30),
   endorsements: (a: string) => get(`/endorsements/${a.toLowerCase()}`, Endorsements, 0),
-  leaderboard: (limit = 50) => get(`/leaderboard?limit=${limit}`, z.array(LeaderboardRow), 30),
 };

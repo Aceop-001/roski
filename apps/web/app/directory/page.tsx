@@ -9,10 +9,11 @@ import { MotionNumber } from "@/components/fx/motion-number";
 import { Freshness } from "@/components/freshness";
 import { EmptyState, ErrorState } from "@/components/state";
 
-export const metadata: Metadata = { title: "Directory", description: "Every QIE contract Roski knows, with its name, tier and where the name comes from." };
+export const metadata: Metadata = { title: "Directory", description: "Every QIE contract Roski knows, with its name, tier, where the name comes from, and its endorsements." };
 export const dynamic = "force-dynamic";
 
-const FILTERS = [["named", "Named"], ["verified", "Owner-verified"], ["all", "All contracts"]] as const;
+const FILTERS = [["named", "Named"], ["verified", "Owner-verified"], ["endorsed", "Most endorsed"], ["all", "All contracts"]] as const;
+const COLS = "md:grid-cols-[minmax(0,2fr)_1.2fr_0.7fr_0.7fr_0.9fr_0.6fr]";
 type Filter = (typeof FILTERS)[number][0];
 
 export default async function Directory({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -28,10 +29,10 @@ export default async function Directory({ searchParams }: { searchParams: Promis
     <div className="pt-10 sm:pt-14">
       <header className="flex flex-col gap-3">
         <h1 className="display text-[clamp(40px,6vw,72px)]">Directory</h1>
-        <p className="max-w-2xl text-sm text-muted">Every contract Roski knows, with its name, its tier, and where that name comes from.</p>
+        <p className="max-w-2xl text-sm text-muted">Every contract Roski knows, with its name, its tier, where that name comes from, and how many wallets endorse it. <span className="text-text">Most endorsed</span> ranks by endorsers who have their own on-chain activity, so a batch of fresh wallets doesn&apos;t move it. An endorsement is a signal from a wallet, not a safety rating.</p>
         {sum.ok && (
           <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-3" aria-label="Directory totals">
-            {([["Known", sum.data.known], ["Named", sum.data.named], ["Owner-verified", sum.data.owner_verified]] as const).map(([l, v]) => (
+            {([["Known", sum.data.known], ["Named", sum.data.named], ["Owner-verified", sum.data.owner_verified], ["Endorsements", sum.data.endorsements_total]] as const).map(([l, v]) => (
               <div key={l} className="flex items-baseline gap-2">
                 <dd className="font-mono text-2xl text-text"><MotionNumber value={v} /></dd>
                 <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{l}</dt>
@@ -49,10 +50,15 @@ export default async function Directory({ searchParams }: { searchParams: Promis
             ? <EmptyState title="That page link has expired."><Link className="text-accent underline" href={href(filter)}>Start from the first page</Link></EmptyState>
             : <ErrorState code={list.code} message={list.message} />
         ) : list.data.length === 0 ? (
-          <EmptyState title="Nothing here yet.">{filter === "verified" ? "No owner-verified names yet." : "No named contracts yet."}</EmptyState>
+          filter === "endorsed" ? (
+            <EmptyState title="No endorsements yet.">
+              Open any contract from this directory or from <Link className="text-accent underline" href="/explore">explore</Link>, connect a browser
+              wallet on QIE, and press Endorse. Any wallet can endorse a contract once; endorsers with their own on-chain activity count toward the ranking.
+            </EmptyState>
+          ) : <EmptyState title="Nothing here yet.">{filter === "verified" ? "No owner-verified names yet." : "No named contracts yet."}</EmptyState>
         ) : (<>
-          <div className="hidden grid-cols-[minmax(0,2fr)_1.2fr_0.7fr_0.9fr_0.6fr] gap-4 border-b border-line pb-2 text-[11px] font-medium text-muted md:grid">
-            <span>Name · address</span><span>Tier · source</span><span className="text-right">Txs ({stats.ok ? stats.data.window_hours : 72} h)</span>
+          <div className={`hidden gap-4 border-b border-line pb-2 text-[11px] font-medium text-muted md:grid ${COLS}`}>
+            <span>Name · address</span><span>Tier · source</span><span className="text-right">Endorsed</span><span className="text-right">Txs ({stats.ok ? stats.data.window_hours : 72} h)</span>
             <span className="text-right">Last active</span><span />
           </div>
           <GlideList className="divide-y divide-line" label="Directory" testId="directory-rows">
@@ -60,7 +66,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
               const name = directoryName(c.name, c.tier_source);
               const claimable = c.tier === 0 || c.tier === null;
               return (
-                <li key={c.address} data-tier={c.tier ?? "none"} className="grid grid-cols-2 items-center gap-x-4 gap-y-2 py-4 md:grid-cols-[minmax(0,2fr)_1.2fr_0.7fr_0.9fr_0.6fr] md:px-2">
+                <li key={c.address} data-tier={c.tier ?? "none"} className={`grid grid-cols-2 items-center gap-x-4 gap-y-2 py-4 ${COLS} md:px-2`}>
                   <Link href={`/p/${c.address}`} className="col-span-2 min-w-0 hover:underline md:col-span-1">
                     <span className={`block truncate text-[15px] ${c.tier === null ? "italic text-muted" : c.tier === 0 ? "text-muted" : "text-text"}`}>
                       {name ?? "Unnamed contract"}
@@ -75,6 +81,10 @@ export default async function Directory({ searchParams }: { searchParams: Promis
                   <span className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-1">
                     <TierChip tier={c.tier} source={c.tier_source} />
                     {c.tier_source && <span className="text-[11px] text-muted">{c.tier_source === "derived" ? "explorer name" : c.tier_source}</span>}
+                  </span>
+                  <span className="font-mono text-sm text-text tabular md:text-right" data-testid="row-endorsements"
+                        title={`${c.endorsements_weighted} of ${c.endorsements} from wallets with their own indexed activity`}>
+                    <span className="text-muted md:hidden">Endorsed </span>{fmtInt(c.endorsements)}
                   </span>
                   <span className="font-mono text-sm text-text tabular md:text-right"><span className="text-muted md:hidden">Txs </span>{fmtInt(c.tx_count_indexed)}</span>
                   <span className="font-mono text-xs text-muted tabular md:text-right">{c.last_active_at ? relTime(c.last_active_at, nowTs) : "—"}</span>

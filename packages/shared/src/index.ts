@@ -237,7 +237,7 @@ export type AtlasNode = z.infer<typeof AtlasNode>;
 export type AtlasLink = z.infer<typeof AtlasLink>;
 
 export const DirectoryQuery = z.object({
-  filter: z.enum(["all", "named", "verified"]).default("named"),
+  filter: z.enum(["all", "named", "verified", "endorsed"]).default("named"),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().optional(),
 });

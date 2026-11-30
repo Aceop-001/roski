@@ -618,3 +618,10 @@ QIE's RPC rejects `eth_getLogs` spans wider than 10,000 blocks ("maximum [from, 
 while adding the RoskiEndorse sync. The passport and directory syncs chunked at 50k; they only worked because both were
 already near head. All three syncs now share `LOG_CHUNK = 10_000`, so a core that falls far behind catches up instead
 of failing every retry. Endorse sync also asks for one topic per call (two calls per chunk), per the RPC's limits.
+
+## D-040 — The endorsement ranking lives in the directory (2026-11-30)
+Owner decision. A separate /leaderboard page duplicated the directory with one extra number, and while mainnet has no
+endorsements it was an empty page in the main nav. The directory now has an Endorsed column and a "Most endorsed"
+filter (`/directory?filter=endorsed`, ranked by weighted then total endorsements, one page of up to 100, no cursor).
+`/leaderboard` permanently redirects there so old links keep working; `GET /api/v1/leaderboard` stays for API users.
+Learn takes the freed nav slot.
