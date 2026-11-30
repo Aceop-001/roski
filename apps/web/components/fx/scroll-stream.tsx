@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
  * - Scroll position is the source of truth. One seek is in flight at a time; if the page moved on meanwhile, the next
  *   seek goes straight to the latest position, so the stream never trails behind the scroll.
  * - The first frame is a plain <img> rendered by the server: correct on first paint, without JS, and under reduced
- *   motion (where the video is never loaded).
+ *   motion, on phones and tablets, with data saver on, or on 2g/3g (where the video is never loaded).
  */
 const SRC = "/bg/stream.mp4";
 const FRAMES = 240;
@@ -21,6 +21,9 @@ export function ScrollStream() {
   useEffect(() => {
     const v = video.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 3.8 MB is too much to spend on decoration on phones, with data saver on, or on a slow link: the still stays
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (!matchMedia("(min-width: 768px) and (pointer: fine)").matches || net?.saveData || /(^|-)(2g|3g)$/.test(net?.effectiveType ?? "")) return;
     let url = "", seeking = false, queued = false, alive = true, dur = 0;
     const ctl = new AbortController();
 

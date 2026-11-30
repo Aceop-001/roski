@@ -22,6 +22,8 @@
   --accent-2: #e11d48;                    /* rose: second stop of accent gradients */
   --accent-ink: #120807;                  /* text on accent fills, 5.3:1 */
   --ok: var(--accent);                    /* verified = the seal */
+  --good: #4ade80;                        /* healthy / check passed: system state, never identity */
+  --good-rgb: 74 222 128;
   --warn: #f2b14c;
   --danger: #ff6b9a;                      /* rose, always paired with a word */
   --glow-1: 255 46 54;                    /* scarlet glow */
@@ -56,6 +58,8 @@
   --accent-2: #e0603a;
   --accent-ink: #ffffff;                  /* 5.9:1 on accent */
   --ok: var(--accent);
+  --good: #157a46;
+  --good-rgb: 21 122 70;
   --warn: #8f560a;
   --danger: #b3215a;
   --glow-1: 214 62 46;
@@ -114,6 +118,7 @@ a, button, summary, [role="tab"], input, select, textarea {
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
+  --color-good: var(--good);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --font-display: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;

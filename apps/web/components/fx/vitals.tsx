@@ -61,9 +61,9 @@ export function Vitals({ initial }: { initial: Tick }) {
       <div className="relative overflow-hidden rounded-card border border-line bg-surface-a">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[120px] w-full" aria-hidden="true">
           {[24, 48, 72, 96].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} className="stroke-line" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />)}
-          <path d={d} fill="none" className="stroke-ok" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d={d} fill="none" className="stroke-good" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span aria-hidden className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-ok shadow-[0_0_0_4px_rgb(var(--stamp-rgb)/0.18)] motion-safe:animate-pulse" />
+        <span aria-hidden className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-good shadow-[0_0_0_4px_rgb(var(--good-rgb)/0.18)] motion-safe:animate-pulse" />
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-line px-5 py-3 text-[13px]" aria-live="polite">
           <span className="text-muted">Indexed through <span className="font-mono text-text tabular">#{tick.indexed_block?.toLocaleString("en-US") ?? "—"}</span></span>
           <span className="text-muted">{latest ? (since! < 2 ? "Block committed just now" : `Last block committed ${since} s ago`) : "Listening for the next block…"}</span>
@@ -76,7 +76,7 @@ export function Vitals({ initial }: { initial: Tick }) {
           <p className="text-[13px] text-muted">Indexer lag</p>
           <p className="mt-2 font-mono text-[34px] leading-none text-text tabular">{lag ?? "—"}<span className="ml-1.5 font-sans text-[14px] text-muted">blocks</span></p>
           <div className="relative mt-5 h-2 rounded-full bg-surface-2" aria-hidden="true">
-            <div className="absolute inset-y-0 left-0 rounded-full bg-ok transition-[width] duration-700" style={{ width: `${Math.max(1.5, lagPct)}%` }} />
+            <div className="absolute inset-y-0 left-0 rounded-full bg-good transition-[width] duration-700" style={{ width: `${Math.max(1.5, lagPct)}%` }} />
             <span className="absolute -top-1 h-4 w-px bg-text/50" style={{ left: `${(12 / 500) * 100}%` }} />
           </div>
           <p className="mt-2 flex justify-between text-[11.5px] text-muted"><span>0</span><span>healthy under 12</span><span>stale at 500</span></p>

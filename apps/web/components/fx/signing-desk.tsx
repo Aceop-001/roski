@@ -107,7 +107,7 @@ export function SigningDesk({ domain, message, separator, guards, block }: {
                         className={`group grid w-full grid-cols-[32px_minmax(0,1fr)] items-start gap-2 rounded-xl py-2 pr-2 text-left transition-colors duration-200 ${on ? "bg-surface" : "hover:bg-surface/60"}`}>
                   <span className="relative mt-[3px] grid h-[30px] place-items-center">
                     <span className={`grid h-[18px] w-[18px] place-items-center rounded-full border transition-[background-color,border-color,transform] duration-300 ${seen
-                      ? g.ok === false ? "border-danger bg-danger text-bg" : "border-ok bg-ok text-bg" : "border-line bg-bg text-transparent"} ${on ? "scale-110" : ""}`}>
+                      ? g.ok === false ? "border-danger bg-danger text-bg" : "border-good bg-good text-bg" : "border-line bg-bg text-transparent"} ${on ? "scale-110" : ""}`}>
                       <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden><path d={g.ok === false ? "M3 3l6 6M9 3l-6 6" : "M2.5 6.2 5 8.5 9.5 3.5"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </span>
                     {on && touring && <span aria-hidden className="absolute h-[26px] w-[26px] animate-ping rounded-full border border-accent/50" />}

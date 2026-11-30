@@ -99,7 +99,7 @@ export default async function Security() {
                 ["Indexer + API tests", "npm test -w @roski/core", "127 passed"],
                 ["Website tests", "npm test -w @roski/web", "30 passed"],
                 ["End-to-end + accessibility", "Playwright + axe", "0 critical / serious"]].map(([a, b, c]) => (
-                <tr key={a}><td className="px-4 py-3">{a}</td><td className="px-4 py-3 font-mono text-[12.5px] text-muted">{b}</td><td className="px-4 py-3 text-ok">{c}</td></tr>
+                <tr key={a}><td className="px-4 py-3">{a}</td><td className="px-4 py-3 font-mono text-[12.5px] text-muted">{b}</td><td className="px-4 py-3 text-good">{c}</td></tr>
               ))}
             </tbody>
           </table>

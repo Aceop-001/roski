@@ -34,7 +34,7 @@ export default async function Status() {
   const worst = rows.some((r) => r.state === "down") ? "down" : rows.some((r) => r.state === "warn") ? "warn" : "ok";
 
   const counts = { ok: rows.filter((r) => r.state === "ok").length, total: rows.length };
-  const LIGHT: Record<Row["state"], string> = { ok: "bg-ok", warn: "bg-warn", down: "bg-danger" };
+  const LIGHT: Record<Row["state"], string> = { ok: "bg-good", warn: "bg-warn", down: "bg-danger" };
   const WORD: Record<Row["state"], string> = { ok: "Healthy", warn: "Needs a look", down: "Down" };
 
   return (
@@ -67,7 +67,7 @@ export default async function Status() {
                 <span className="flex items-center gap-2.5 text-[15px] font-medium text-text">
                   <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${LIGHT[r.state]}`} />{r.name}
                 </span>
-                <span className={`text-[12px] font-medium ${r.state === "ok" ? "text-ok" : r.state === "warn" ? "text-warn" : "text-danger"}`}>{WORD[r.state]}</span>
+                <span className={`text-[12px] font-medium ${r.state === "ok" ? "text-good" : r.state === "warn" ? "text-warn" : "text-danger"}`}>{WORD[r.state]}</span>
               </div>
               <p className="mt-2 font-mono text-[15px] text-text tabular">{r.value}</p>
               <p className="mt-1 text-[12.5px] leading-5 text-muted">{r.note}</p>
