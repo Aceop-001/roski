@@ -6,7 +6,7 @@
 
 **Verifiable names and owners for QIE smart contracts.**
 
-[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Learn](https://roski.xyz/learn) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
+[Website](https://roski.xyz) · [Atlas](https://roski.xyz/atlas) · [Directory](https://roski.xyz/directory) · [Learn](https://roski.xyz/learn) · [Launch film](https://roski.xyz/launch) · [Docs](https://roski.xyz/docs) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
 
 [![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-ff2e36)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
 [![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.xyz/explore)
@@ -14,7 +14,8 @@
 [![Indexer lag](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.lag_blocks&label=indexer%20lag&suffix=%20blocks&color=1f7a4d)](https://roski.xyz/status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b0b0c)](LICENSE)
 
-<!-- Launch video: edit this README on github.com and drag roski-launch.mp4 onto the line below this comment. -->
+<a href="https://roski.xyz/launch"><img src=".github/assets/launch-poster.jpg" alt="Watch the Roski launch film (34 seconds, sound on)" width="900" /></a>
+<br /><sub><a href="https://roski.xyz/launch">Watch the launch film</a> · 34 s · sound on</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/home-dark.jpg" />

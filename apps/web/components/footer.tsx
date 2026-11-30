@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Mark } from "./nav";
 
 const COLS = [
-  ["registry", [["/atlas", "Atlas"], ["/explore", "Explore"], ["/directory", "Directory"], ["/learn", "Learn"], ["/check", "Check a contract"]]],
+  ["registry", [["/atlas", "Atlas"], ["/explore", "Explore"], ["/directory", "Directory"], ["/learn", "Learn"], ["/launch", "Launch film"], ["/check", "Check a contract"]]],
   ["developers", [["/docs", "API & SDK"], ["/docs/architecture", "Architecture"], ["/status", "Status"]]],
   ["trust", [["/docs/security", "Security"], ["/docs/legal", "Legal"]]],
 ] as const;
