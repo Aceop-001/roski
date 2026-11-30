@@ -6,12 +6,12 @@
 
 **Verifiable names and owners for QIE smart contracts.**
 
-[Website](https://roski.vercel.app) · [Directory](https://roski.vercel.app/directory) · [Check a contract](https://roski.vercel.app/check) · [Docs](https://roski.vercel.app/docs) · [Architecture](https://roski.vercel.app/docs/architecture) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
+[Website](https://roski.xyz) · [Directory](https://roski.xyz/directory) · [Check a contract](https://roski.xyz/check) · [Docs](https://roski.xyz/docs) · [Architecture](https://roski.xyz/docs/architecture) · [API](https://roski-core-production.up.railway.app/api/v1/stats)
 
 [![QIE mainnet](https://img.shields.io/badge/QIE-mainnet%20%C2%B7%201990-c8342b)](https://mainnet.qie.digital/address/0x3C70e3ae2Fc985BD41d47249a4668c8Bc612b8c7)
-[![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.vercel.app/explore)
-[![Passports](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_with_passport&label=passports&color=c8342b)](https://roski.vercel.app/explore?identity=claimed)
-[![Indexer lag](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.lag_blocks&label=indexer%20lag&suffix=%20blocks&color=1f7a4d)](https://roski.vercel.app/status)
+[![Contracts indexed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_total&label=contracts%20indexed&color=0b0b0c)](https://roski.xyz/explore)
+[![Passports](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.contracts_with_passport&label=passports&color=c8342b)](https://roski.xyz/explore?identity=claimed)
+[![Indexer lag](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Froski-core-production.up.railway.app%2Fapi%2Fv1%2Fstats&query=%24.data.lag_blocks&label=indexer%20lag&suffix=%20blocks&color=1f7a4d)](https://roski.xyz/status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b0b0c)](LICENSE)
 
 <picture>
@@ -58,7 +58,7 @@ Every deployment, role transfer and claim transaction is listed in [`docs/DEPLOY
 
 ## Directory and tiers
 
-Every contract Roski knows is listed at [roski.vercel.app/directory](https://roski.vercel.app/directory) with a
+Every contract Roski knows is listed at [roski.xyz/directory](https://roski.xyz/directory) with a
 name, a tier and the source of that name. Anyone can propose a name for a contract through `RoskiDirectory`;
 a proposal is a suggestion, not a claim. Tiers are computed on chain by `RoskiDirectory.tierOf(address)`:
 
@@ -89,7 +89,7 @@ No setup needed for the first two:
 curl -s https://roski-core-production.up.railway.app/api/v1/check/0x96466aff3fd5602cea0563bec105e049a56feae0
 ```
 
-Or open <https://roski.vercel.app/check/0x96466aff3fd5602cea0563bec105e049a56feae0>.
+Or open <https://roski.xyz/check/0x96466aff3fd5602cea0563bec105e049a56feae0>.
 
 The CLI runs from a clone of this repository (it is not published to npm yet) and talks to the live API by default:
 
@@ -119,7 +119,7 @@ Other protocols ──isEligible()──▶ RoskiGate ──▶ BuildPassport ·
    `/check` also warns when a name looks like another one (`qu5dc` vs `qusdc`).
 
 Each step is drawn as an animated diagram, with live values, at
-[roski.vercel.app/docs/architecture](https://roski.vercel.app/docs/architecture).
+[roski.xyz/docs/architecture](https://roski.xyz/docs/architecture).
 
 ## For developers
 

@@ -19,7 +19,7 @@ Only test against passports, wallets and contracts you control. There is no bug 
 | `ValidatorNames` (QIE mainnet) | `0x2035dCe456B5B74C563a86FbDB036541b2bE1CA6` |
 | `RoskiGate` (QIE mainnet) | `0xb3022B4736BD2AEC04F4662eB7661886C4B6F650` |
 | API | `https://roski-core-production.up.railway.app/api/v1` |
-| Website | `https://roski.vercel.app` |
+| Website | `https://roski.xyz` |
 
 The threat model, the measures at each layer and the known limits are documented at
-<https://roski.vercel.app/docs/security>.
+<https://roski.xyz/docs/security>.

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
  * Claim sequence you can step through. Lifelines for the four actors; the current message is drawn in the accent,
  * those before it stay inked, those after it wait faintly. Plays when it scrolls into view; any control takes over.
  */
-const ACTORS = ["Your wallet", "roski.vercel.app", "BuildPassport", "Your contract"] as const;
+const ACTORS = ["Your wallet", "roski.xyz", "BuildPassport", "Your contract"] as const;
 const STEPS: [number, number, string, string][] = [
   [1, 0, "typed message: contract, you, name, nonce, deadline", "The claim page builds the message and hands it to your wallet. Nothing is signed yet."],
   [0, 0, "you read every field and sign (EIP-712)", "Your wallet shows each field in plain text. Signing happens on your device; Roski never sees a key."],

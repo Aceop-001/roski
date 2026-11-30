@@ -1,7 +1,7 @@
 # Roski — full build report for review against the QIE hackathon criteria
 
 **Prepared 2026-11-29 07:46 UTC.** Repo: <https://github.com/Aceop-001/roski> (public), head `4e251c3`.
-Live site: <https://roski.vercel.app> · Live API: <https://roski-core-production.up.railway.app/api/v1>.
+Live site: <https://roski.xyz> · Live API: <https://roski-core-production.up.railway.app/api/v1>.
 Every figure below was produced by a command run on 2026-11-29 or read live at the time above. Full logs are in
 `docs/AUDIT.md`; every transaction is in `docs/DEPLOYMENTS.md`; 28 recorded decisions are in `docs/DECISIONS.md`.
 
@@ -84,7 +84,7 @@ Wallet ──EIP-712 sign + claim tx──▶ BuildPassport (soulbound ERC-721 +
 Other protocols ──isEligible(who, tier)──▶ RoskiGate ──▶ BuildPassport / ValidatorNames / QUSDC / QIE ID
 ```
 
-Each concept is drawn as a live animated diagram at <https://roski.vercel.app/docs/architecture>.
+Each concept is drawn as a live animated diagram at <https://roski.xyz/docs/architecture>.
 
 - **BuildPassport:** token id = contract address (one passport per contract). EIP-712 domain pinned to
   {Roski, 1, chain 1990, passport}; per-wallet nonce; 30-minute deadline; `recover(sig) == msg.sender`. Soulbound:
@@ -104,12 +104,12 @@ Each concept is drawn as a live animated diagram at <https://roski.vercel.app/do
 
 | Surface | Link / command |
 |---|---|
-| Home (live stats, live signing-security checks read from chain) | <https://roski.vercel.app> |
-| Registry | <https://roski.vercel.app/explore> |
-| Checker — owner-verified passport | <https://roski.vercel.app/check/0x96466aff3fd5602cea0563bec105e049a56feae0> |
+| Home (live stats, live signing-security checks read from chain) | <https://roski.xyz> |
+| Registry | <https://roski.xyz/explore> |
+| Checker — owner-verified passport | <https://roski.xyz/check/0x96466aff3fd5602cea0563bec105e049a56feae0> |
 | Claim flow (connect wallet, sign EIP-712, one tx) | `/claim/<address>` on the site |
-| Docs: API & SDK, Architecture, Security, Legal | <https://roski.vercel.app/docs> |
-| Status | <https://roski.vercel.app/status> |
+| Docs: API & SDK, Architecture, Security, Legal | <https://roski.xyz/docs> |
+| Status | <https://roski.xyz/status> |
 | API | `curl https://roski-core-production.up.railway.app/api/v1/check/0x96466aff3fd5602cea0563bec105e049a56feae0` |
 | CLI (**from a clone — not published to npm**) | `git clone https://github.com/Aceop-001/roski && cd roski && npm ci && node packages/cli/bin/roski.mjs check 0x96466aff3fd5602cea0563bec105e049a56feae0` (exit 0/1/2 so CI can gate a deploy) |
 | On-chain gate | `RoskiGate.isEligible(address, 2)` from any contract |
@@ -167,7 +167,7 @@ P10 ownership-drift detection, P11 RPC failover, P12 `/metrics` + scheduled back
 | Item | Status |
 |---|---|
 | Public repo, clean install (`npm ci`) | ✅ public since 2026-11-29 |
-| Live URL | ✅ <https://roski.vercel.app> |
+| Live URL | ✅ <https://roski.xyz> |
 | Demo video | ❌ to do |
 | Tests run with command and count | ✅ section 6 |
 | On-chain proof | ✅ explorer links in section 3 |
