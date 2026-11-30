@@ -1,0 +1,122 @@
+{
+  "description": "Roski team demo contracts. These are not third-party adoption. Phase 1 is source, tests and this manifest only: nothing here is a deploy script and nothing here touches a network.",
+  "count": 50,
+  "walletCount": 10,
+  "assignment": "Wallet i (0-9) is the deployer and the later passport claimant for its five contracts. Math and physics set owner to msg.sender, so that claim is owner-verified. Each utility is constructed with owner = wallet (i + 1) mod 10, a holder distinct from the deployer, so that claim is honestly self-declared.",
+  "tiers": {
+    "owner-verified": "claimant == contract.owner(), and owner is the deployer",
+    "self-declared": "claimant is the deployer, contract.owner() is a different holder"
+  },
+  "groups": [
+    {
+      "walletIndex": 0,
+      "holderWalletIndex": 1,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/FermatsLittleTheorem.sol", "contract": "FermatsLittleTheorem", "passportName": "fermat-little-theorem", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/SuvatDisplacement.sol", "contract": "SuvatDisplacement", "passportName": "suvat-displacement", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/IsoWeekDate.sol", "contract": "IsoWeekDate", "passportName": "iso-week-date", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/GregorianCalendar.sol", "contract": "GregorianCalendar", "passportName": "gregorian-leap-year", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Luhn.sol", "contract": "Luhn", "passportName": "luhn-checksum", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 1,
+      "holderWalletIndex": 2,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/WilsonsTheorem.sol", "contract": "WilsonsTheorem", "passportName": "wilsons-theorem", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/SuvatSpeed.sol", "contract": "SuvatSpeed", "passportName": "suvat-speed", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/Base58.sol", "contract": "Base58", "passportName": "base58-alphabet", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Popcount.sol", "contract": "Popcount", "passportName": "popcount-256", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/ByteReverse.sol", "contract": "ByteReverse", "passportName": "byte-reverse", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 2,
+      "holderWalletIndex": 3,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/EulersTotient.sol", "contract": "EulersTotient", "passportName": "euler-totient", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/NewtonGravitation.sol", "contract": "NewtonGravitation", "passportName": "newton-gravitation", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/RomanNumerals.sol", "contract": "RomanNumerals", "passportName": "roman-numerals", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Temperature.sol", "contract": "Temperature", "passportName": "celsius-fahrenheit", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/LengthUnits.sol", "contract": "LengthUnits", "passportName": "metre-foot-inch", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 3,
+      "holderWalletIndex": 4,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/ChineseRemainder.sol", "contract": "ChineseRemainder", "passportName": "crt-two-moduli", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/OhmsLaw.sol", "contract": "OhmsLaw", "passportName": "ohms-law", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/MassUnits.sol", "contract": "MassUnits", "passportName": "kilogram-pound", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/BinaryUnits.sol", "contract": "BinaryUnits", "passportName": "binary-byte-units", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/AngleUnits.sol", "contract": "AngleUnits", "passportName": "degree-radian", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 4,
+      "holderWalletIndex": 5,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/PythagoreanTriple.sol", "contract": "PythagoreanTriple", "passportName": "euclid-pythagorean", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/HookesLaw.sol", "contract": "HookesLaw", "passportName": "hookes-law", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/IPv4Address.sol", "contract": "IPv4Address", "passportName": "ipv4-address", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Eip55.sol", "contract": "Eip55", "passportName": "eip55-checksum", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/UnixTime.sol", "contract": "UnixTime", "passportName": "unix-civil-time", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 5,
+      "holderWalletIndex": 6,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/LagrangeFourSquare.sol", "contract": "LagrangeFourSquare", "passportName": "lagrange-four-square", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/IdealGas.sol", "contract": "IdealGas", "passportName": "ideal-gas-law", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/Crc32.sol", "contract": "Crc32", "passportName": "crc32-ieee", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Adler32.sol", "contract": "Adler32", "passportName": "adler32-checksum", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/HexCodec.sol", "contract": "HexCodec", "passportName": "hex-codec", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 6,
+      "holderWalletIndex": 7,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/BezoutCoefficients.sol", "contract": "BezoutCoefficients", "passportName": "bezout-coefficients", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/ElasticCollision.sol", "contract": "ElasticCollision", "passportName": "elastic-collision-1d", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/BasisPoints.sol", "contract": "BasisPoints", "passportName": "basis-points", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/WadLerp.sol", "contract": "WadLerp", "passportName": "wad-lerp", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/BitFlags.sol", "contract": "BitFlags", "passportName": "bit-flags", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 7,
+      "holderWalletIndex": 8,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/PicksTheorem.sol", "contract": "PicksTheorem", "passportName": "picks-theorem", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/KeplersThirdLaw.sol", "contract": "KeplersThirdLaw", "passportName": "kepler-third-law", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/UuidFormat.sol", "contract": "UuidFormat", "passportName": "uuid-rfc4122", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Semver.sol", "contract": "Semver", "passportName": "semver-core", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/JulianDay.sol", "contract": "JulianDay", "passportName": "julian-day-number", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 8,
+      "holderWalletIndex": 9,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/GoldbachPair.sol", "contract": "GoldbachPair", "passportName": "goldbach-pair", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/MassEnergy.sol", "contract": "MassEnergy", "passportName": "mass-energy", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/IbanMod97.sol", "contract": "IbanMod97", "passportName": "iban-mod97", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Ean13.sol", "contract": "Ean13", "passportName": "ean13-check", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Utf8Validator.sol", "contract": "Utf8Validator", "passportName": "utf8-validator", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    },
+    {
+      "walletIndex": 9,
+      "holderWalletIndex": 0,
+      "contracts": [
+        {"kind": "math", "source": "src/demo/math/AmGmMeans.sol", "contract": "AmGmMeans", "passportName": "am-gm-means", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "physics", "source": "src/demo/physics/ProjectileRange.sol", "contract": "ProjectileRange", "passportName": "projectile-range", "tier": "owner-verified", "constructorArgs": []},
+        {"kind": "util", "source": "src/demo/utils/SafeArithmetic.sol", "contract": "SafeArithmetic", "passportName": "safe-arithmetic", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/GrayCode.sol", "contract": "GrayCode", "passportName": "binary-gray-code", "tier": "self-declared", "constructorArgs": ["address"]},
+        {"kind": "util", "source": "src/demo/utils/Soundex.sol", "contract": "Soundex", "passportName": "soundex-phonetic", "tier": "self-declared", "constructorArgs": ["address"]}
+      ]
+    }
+  ]
+}
