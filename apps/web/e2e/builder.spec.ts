@@ -30,3 +30,11 @@ test("contract pages link to their builder when the deployer is known", async ({
   await page.getByRole("link", { name: "View builder" }).click();
   await expect(page).toHaveURL(new RegExp(`/builder/${ROSKI_DEPLOYER}$`));
 });
+
+test("every address page answers a malformed address with a real 404 and says why", async ({ page }) => {
+  for (const p of ["/p/0xzz", "/check/abc", "/claim/0x12"]) {
+    const r = await page.goto(p);
+    expect(r!.status(), p).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("That is not a contract address.");
+  }
+});

@@ -7,6 +7,7 @@ import { syncPassports } from "./indexer/passports.js";
 import { syncDirectory } from "./indexer/directory.js";
 import { syncEndorse } from "./indexer/endorse.js";
 import { createRpc } from "./rpc/client.js";
+import { createMultiRpc } from "./rpc/multi.js";
 import { buildServer } from "./api/server.js";
 
 const db = openDb(config.dbPath);
@@ -43,7 +44,8 @@ if (config.endorseAddress && config.endorseDeployBlock !== null) {
   void tick();
 } else console.log("core: ENDORSE_ADDRESS / ENDORSE_DEPLOY_BLOCK not set — endorse sync off");
 const app = await buildServer({ db, windowHours: config.windowHours, logger: true, internalToken: config.internalToken,
-  passport: config.passportAddress, rpc: config.passportAddress ? createRpc(config.rpcUrl, { timeoutMs: 5000 }) : null });
+  passport: config.passportAddress, rpc: config.passportAddress ? createMultiRpc(config.readRpcUrls.length ? config.readRpcUrls : [config.rpcUrl], { timeoutMs: 5000 }) : null });
+if (config.readRpcUrls.length) console.log(`core: live reads over ${config.readRpcUrls.length} RPC endpoints, fastest first`);
 await app.listen({ port: config.port, host: "0.0.0.0" });
 await startIndexer(db, config, { stop: () => stopping });
 db.close();

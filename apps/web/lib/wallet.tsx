@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { WagmiProvider, createConfig, http, injected } from "wagmi";   // not "wagmi/connectors": that barrel pulls every connector's SDK
+import { WagmiProvider, createConfig, injected } from "wagmi";   // not "wagmi/connectors": that barrel pulls every connector's SDK
 import { defineChain } from "viem";
+import { readTransport } from "@/lib/rpc";
 
 /** Network the claim page writes to; passed from the server at request time (one build serves testnet + mainnet). */
 export type ChainNetwork = { chainId: number; chainName: string; rpcUrl: string; explorerUrl: string };
@@ -20,7 +21,7 @@ export function WalletProvider({ network, children }: { network: ChainNetwork; c
   const [state] = useState(() => {
     const chain = chainOf(network);
     return {
-      config: createConfig({ chains: [chain], connectors: [injected()], transports: { [chain.id]: http(network.rpcUrl) }, ssr: true }),
+      config: createConfig({ chains: [chain], connectors: [injected()], transports: { [chain.id]: readTransport(network.chainId, network.rpcUrl) }, ssr: true }),
       query: new QueryClient(),
     };
   });

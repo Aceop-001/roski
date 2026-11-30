@@ -52,7 +52,7 @@ export const api = {
   contracts: (query: string) => get(`/contracts?${query}`, z.array(ContractListItem), 30),
   contract: (a: string) => get(`/contracts/${a}`, ContractProfile, 30),
   transactions: (a: string, limit = 10) => get(`/contracts/${a}/transactions?limit=${limit}`, z.array(Tx), 30),
-  resolve: (a: string) => get(`/resolve/${a}`, Resolve, 0),
+  resolve: (a: string, revalidate = 0) => get(`/resolve/${a}`, Resolve, revalidate),   // 0 = live; cached pages pass their window
   check: (a: string) => get(`/check/${a}`, Check, 0),
   summary: () => get("/summary", Summary, 10),
   atlas: () => get("/atlas", Atlas, 60),

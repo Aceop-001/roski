@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { NavProgress } from "@/components/nav-progress";
 import "@fontsource-variable/inter-tight/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">
           Skip to content
         </a>
+        <Suspense fallback={null}><NavProgress /></Suspense>
         <ScrollStream />
         <Nav />
         <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-10">{children}</main>

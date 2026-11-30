@@ -23,7 +23,9 @@ import { AtlasMap } from "@/components/atlas/atlas-map";
 import { GlideList } from "@/components/fx/glide-list";
 import { readSecurity } from "@/lib/chain";
 
-export const dynamic = "force-dynamic";
+// Rendered in the background at most every 15 s and served from the cache, so the chain reads below never hold a
+// visitor up. Every figure on the page says which block it reflects.
+export const revalidate = 15;
 export const metadata: Metadata = {
   title: { absolute: "Roski — verifiable names for QIE contracts" },
   description: "A registry that gives every deployed QIE smart contract a verifiable name and owner: live activity, on-chain passports, an API, SDK and CLI.",
@@ -37,11 +39,11 @@ const SAFETY = "Verified source code means the source was published. It does not
 export default async function Home() {
   const passport = ROSKI_CONTRACTS[0].address;
   const [s, top, claimed, demo, sum, atlas] = await Promise.all([
-    api.stats(), api.contracts("sort=activity&limit=6"), api.contracts("identity=claimed&sort=recent&limit=12"), api.resolve(passport),
+    api.stats(), api.contracts("sort=activity&limit=6"), api.contracts("identity=claimed&sort=recent&limit=12"), api.resolve(passport, 15),
     api.summary(), api.atlas(),
   ]);
   const latestItem = claimed.ok ? claimed.data[0] : undefined;
-  const latestRes = latestItem ? await api.resolve(latestItem.address) : null;
+  const latestRes = latestItem ? await api.resolve(latestItem.address, 15) : null;
   const latest = latestItem && latestRes?.ok && latestRes.data.owner
     ? { address: latestItem.address as `0x${string}`, name: latestItem.name ?? "", owner: latestRes.data.owner as `0x${string}`, ownerVerified: latestRes.data.owner_verified } : null;
   const sec = await readSecurity(latest);

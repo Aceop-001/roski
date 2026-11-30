@@ -11,7 +11,7 @@ import { Seal } from "@/components/fx/seal";
 import { Weigh } from "@/components/fx/weigh";
 import { MAINNET_ENDORSE } from "@/lib/endorse";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;   // cached; the caption names the block the live values were read at
 export const metadata: Metadata = { title: "Architecture", description: "How Roski works: indexer, API, contracts, claim flow and deployment — each drawn live." };
 
 const SECTIONS = [["system", "System map"], ["indexer", "Indexer frontier"], ["window", "Rolling 72 h window"], ["lifecycle", "Passport lifecycle"],

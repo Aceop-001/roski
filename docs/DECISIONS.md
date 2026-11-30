@@ -629,3 +629,14 @@ Learn takes the freed nav slot.
 ## D-041 — The Atlas dot field is red (2026-11-30)
 Owner request. The drifting braille field behind the Atlas (D-037, D-038) now uses the site accent instead of blue:
 `#ff2e36` on dark, `#c42b20` on light, at the same low opacity, so it matches the red theme and stays behind the map.
+
+## D-042 — Faster pages: cached home, ranked RPC endpoints, navigation feedback (2026-11-30)
+The home page took about 2 s on every visit: six API calls, then a second live resolve, then seven direct RPC reads,
+all uncached and in sequence. It is now cached and re-rendered in the background (revalidate 10–15 s), as are
+/docs/architecture and /docs/security; each still names the block its figures were read at. QIE has six public RPC
+endpoints whose latency differs 4× (0.2–1 s measured); the API's live reads (resolve, check, builder) now go to the
+fastest of `QIE_RPC_URLS` with failover (`rpc/multi.ts`), and the site's own chain reads use viem `fallback` with
+latency ranking. The indexer stays on one endpoint so its head never steps backwards. A thin progress bar starts on
+every internal click. A root loading.tsx was tried and dropped: it hid page content from clients without JavaScript
+and turned malformed-address 404s into 200s; middleware now returns a real 404 for malformed addresses on all four
+address pages. The search and scan inputs read the box itself on submit and work as plain GET forms before hydration.

@@ -9,6 +9,8 @@ export const config = {
   dbPath: resolve(process.env.DB_PATH ?? "./data/roski.db"),
   explorerApi: process.env.EXPLORER_API ?? "https://mainnet.qie.digital/api/v2",
   rpcUrl: process.env.QIE_RPC_URL ?? "https://mainnet.qie.digital/api/eth-rpc",
+  // live reads a page waits on (resolve, check, builder) go to the fastest of these; the indexer keeps rpcUrl
+  readRpcUrls: (process.env.QIE_RPC_URLS ?? "").split(",").map((u) => u.trim()).filter(Boolean),
   chainId: Number(process.env.QIE_CHAIN_ID ?? 1990),
   windowHours: Number(process.env.INDEX_WINDOW_HOURS ?? 72),
   concurrency: Number(process.env.INDEX_CONCURRENCY ?? 16),

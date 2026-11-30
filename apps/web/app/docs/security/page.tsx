@@ -9,7 +9,7 @@ import { DocShell, DocSection, Figure } from "@/components/doc-shell";
 import { SecurityScan } from "@/components/fx/security-scan";
 import { Flow } from "@/components/fx/flow";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;   // cached; the evidence on this page names the block it was read at
 export const metadata: Metadata = { title: "Security", description: "Roski's threat model, the measures at each layer, the evidence behind them, and live on-chain checks." };
 
 const SECTIONS = [["scope", "What Roski claims"], ["live", "Live checks"], ["threats", "Threat model"], ["layers", "Measures by layer"],
@@ -30,7 +30,7 @@ export default async function Security() {
   const claimed = await api.contracts("identity=claimed&sort=recent&limit=100");
   const list = claimed.ok ? claimed.data : [];
   const first = list[0];
-  const res = first ? await api.resolve(first.address) : null;
+  const res = first ? await api.resolve(first.address, 60) : null;
   const latest = first && res?.ok && res.data.owner
     ? { address: first.address as `0x${string}`, name: first.name ?? "", owner: res.data.owner as `0x${string}`, ownerVerified: res.data.owner_verified } : null;
   const sec = await readSecurity(latest);

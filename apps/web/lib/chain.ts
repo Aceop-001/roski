@@ -1,5 +1,6 @@
 import "server-only";
-import { createPublicClient, defineChain, domainSeparator, http, parseAbi } from "viem";
+import { readTransport } from "@/lib/rpc";
+import { createPublicClient, defineChain, domainSeparator, parseAbi } from "viem";
 import { ROSKI_ROLES } from "./contracts";
 
 const ABI = parseAbi([
@@ -28,7 +29,7 @@ export async function readSecurity(latest: { address: `0x${string}`; name: strin
   const rpc = process.env["NEXT_PUBLIC_RPC_URL"] ?? "https://rpc1mainnet.qie.digital";
   if (!passport) return { ok: false, reason: "no passport contract configured on this deployment" };
   const chain = defineChain({ id: chainId, name: "QIE", nativeCurrency: { name: "QIE", symbol: "QIE", decimals: 18 }, rpcUrls: { default: { http: [rpc] } } });
-  const c = createPublicClient({ chain, transport: http(rpc, { timeout: 5000, retryCount: 1 }) });
+  const c = createPublicClient({ chain, transport: readTransport(chainId, rpc, { timeout: 5000, retryCount: 1 }) });
   const read = <T,>(functionName: string, args: unknown[] = []) => c.readContract({ address: passport, abi: ABI, functionName: functionName as never, args: args as never }) as Promise<T>;
   try {
     const [block, dom, deployerIsAdmin, ownerIsAdmin, totalClaims, nonce, locked] = await Promise.all([
