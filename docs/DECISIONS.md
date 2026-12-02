@@ -649,3 +649,10 @@ Now: the indexer retries for as long as it takes (backoff to once a minute); the
 exiting; main.ts restarts a stopped indexer after 60 s without touching the API; the indexer and syncs use the
 configured endpoint first and fail over to the other QIE endpoints (`createMultiRpc(..., { sticky: true })`); Railway
 restart policy is ALWAYS. Verified locally with a dead primary endpoint: API up at once, indexer kept going on rpc5.
+
+## D-044 — Gaps are filled in later and age out with the window (2026-12-02)
+A batch that fails 5 times becomes a gap and the frontier passes it (§9.1). Nothing ever re-fetched them, so after the
+D-043 outage production showed 9 gaps and every API response said `partial: true`. Now the indexer re-fetches one
+in-window gap per pass (`fillGap`): the blocks are written only if they join the stored neighbours on both sides
+(parent hashes), the checkpoint and window are left alone, and a gap that still fails is retried 10 minutes later.
+Gaps entirely below the rolling window are deleted when the window rolls and no longer counted.

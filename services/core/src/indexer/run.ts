@@ -2,7 +2,7 @@ import type Database from "better-sqlite3";
 import { createRpc, type Rpc } from "../rpc/client.js";
 import { AdaptivePool } from "../rpc/pool.js";
 import { fetchBatch } from "./blocks.js";
-import { commitBatch, commitGap, ReorgDetected } from "./commit.js";
+import { commitBatch, commitGap, fillGap, ReorgDetected } from "./commit.js";
 import { runFrontier } from "./frontier.js";
 import { rewind } from "./reorg.js";
 
@@ -70,6 +70,7 @@ export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
   const pool = new AdaptivePool({ start: cfg.concurrency, max: cfg.maxConcurrency });
   let lastLog = 0, lastThrough = Number(get("indexed_through") ?? get("window_start_block")), lastT = Date.now();
   let progressMark = Number(get("indexed_through") ?? -1), lastProgressAt = now();
+  const gapRetryAt = new Map<number, number>();               // gap id -> earliest next attempt (ms)
 
   while (!stop()) {
     head = Number(await retrying("eth_blockNumber", () => rpc.call("eth_blockNumber", [])));
@@ -97,6 +98,21 @@ export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
                                       e.block, { now: unix() });
         log(`indexer: rewound to common ancestor ${ancestor}`);
         continue;
+      }
+    }
+    // Fill one recorded gap per pass, oldest first, if it is still inside the window. A gap is a batch that failed
+    // 5 times; later the RPC usually serves it. If not, try that gap again in 10 minutes.
+    const gap = db.prepare(`SELECT id, from_block AS f, to_block AS t FROM gaps WHERE from_block >= ? AND to_block <= ? ORDER BY from_block`)
+      .all(Number(get("window_start_block")), Number(get("indexed_through") ?? -1)).find((g: any) => (gapRetryAt.get(g.id) ?? 0) <= now()) as
+      { id: number; f: number; t: number } | undefined;
+    if (gap) {
+      try {
+        const ok = fillGap(db, gap.id, await fetchBatch(rpc, gap.f, gap.t), { now: unix() });
+        log(ok ? `indexer: filled gap ${gap.f}-${gap.t}` : `indexer: gap ${gap.f}-${gap.t} does not join its neighbours yet — kept`);
+        if (!ok) gapRetryAt.set(gap.id, now() + 10 * 60_000);
+      } catch (e) {
+        log(`indexer: gap ${gap.f}-${gap.t} refetch failed: ${(e as Error).message} — kept`);
+        gapRetryAt.set(gap.id, now() + 10 * 60_000);
       }
     }
     const p = pool.p95(); if (p !== null) set.run("rpc_p95_ms", String(p));

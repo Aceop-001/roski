@@ -8,7 +8,7 @@ import { migrate } from "../src/db/migrate.js";
 import { createRpc, RateLimited, RPC_BATCH_MAX } from "../src/rpc/client.js";
 import { AdaptivePool } from "../src/rpc/pool.js";
 import { fetchBatch, type BatchData } from "../src/indexer/blocks.js";
-import { commitBatch, commitGap, ReorgDetected } from "../src/indexer/commit.js";
+import { commitBatch, commitGap, fillGap, ReorgDetected } from "../src/indexer/commit.js";
 import { windowBlocksFor, initWindow, startIndexer, isStalled } from "../src/indexer/run.js";
 import { RpcError } from "../src/rpc/client.js";
 import { runFrontier } from "../src/indexer/frontier.js";
@@ -227,6 +227,46 @@ describe("commitBatch (§9.2)", () => {
   });
 });
 
+// ---------------------------------------------------------------- gap backfill (2026-12-02)
+describe("gaps are filled in later, and stop counting once they leave the window", () => {
+  beforeEach(() => setState("window_start_block", "100"));
+  const gapId = () => db.prepare("SELECT id FROM gaps").pluck().get() as number;
+
+  it("fillGap stores the missing blocks and txs, recounts the contract, removes the gap, leaves the checkpoint alone", () => {
+    contract(A);
+    commitBatch(db, batch(100, 104), { now: 1 });
+    commitGap(db, 105, 109, "poison", { now: 1 });
+    commitBatch(db, batch(110, 114), { now: 1 });
+    expect(state("gaps")).toBe("1");
+    const filled = fillGap(db, gapId(), batch(105, 109, (n) => (n === 107 ? [txTo(n, 0, A), txTo(n, 1, A)] : [])), { now: 2 });
+    expect(filled).toBe(true);
+    expect(db.prepare("SELECT COUNT(*) FROM blocks WHERE number BETWEEN 105 AND 109").pluck().get()).toBe(5);
+    expect(db.prepare("SELECT tx_count_indexed FROM contracts WHERE address=?").pluck().get(A)).toBe(2);
+    expect(db.prepare("SELECT COUNT(*) FROM gaps").pluck().get()).toBe(0);
+    expect(state("gaps")).toBe("0");
+    expect(state("indexed_through")).toBe("114");                     // unchanged
+  });
+
+  it("refuses blocks that don't join their stored neighbours, and keeps the gap", () => {
+    commitBatch(db, batch(100, 104), { now: 1 });
+    commitGap(db, 105, 109, "poison", { now: 1 });
+    commitBatch(db, batch(110, 114), { now: 1 });
+    expect(fillGap(db, gapId(), batch(105, 109, () => [], "f"), { now: 2 })).toBe(false);   // a different fork: 110's parent won't match
+    expect(db.prepare("SELECT COUNT(*) FROM blocks WHERE number BETWEEN 105 AND 109").pluck().get()).toBe(0);
+    expect(state("gaps")).toBe("1");
+  });
+
+  it("a gap that falls below the rolling window is dropped and no longer counted", () => {
+    setState("window_floor_block", "100");
+    commitBatch(db, batch(100, 104), { now: 1 });
+    commitGap(db, 105, 109, "poison", { now: 1 });
+    expect(state("gaps")).toBe("1");
+    commitBatch(db, batch(110, 120), { now: 1, windowBlocks: 5 });     // window start moves to 115
+    expect(db.prepare("SELECT COUNT(*) FROM gaps").pluck().get()).toBe(0);
+    expect(state("gaps")).toBe("0");
+  });
+});
+
 // ---------------------------------------------------------------- frontier (§9.1)
 function deferred<T>() { let resolve!: (v: T) => void, reject!: (e: unknown) => void;
   const promise = new Promise<T>((r, j) => { resolve = r; reject = j; }); return { promise, resolve, reject }; }
@@ -442,6 +482,20 @@ describe("indexer survives transient RPC failures (mainnet push T1)", () => {
     expect(state("chain_id")).toBe("1990");                  // never gave up
     expect(slept.length).toBe(25);
     expect(Math.max(...slept)).toBe(60_000);                 // capped
+  });
+
+  it("the loop fills a recorded gap inside the window once the RPC serves it again", async () => {
+    setState("window_start_block", "900");
+    commitBatch(db, batch(985, 989), { now: 1 });
+    commitGap(db, 990, 994, "poison", { now: 1 });
+    commitBatch(db, batch(995, 1000), { now: 1 });
+    expect(state("gaps")).toBe("1");
+    const rpc = { ...flaky({}), batch: chainRpc().rpc.batch };
+    let iterations = 0;
+    await startIndexer(db, cfg, { rpc: rpc as any, log: () => {}, stop: () => ++iterations > 1, sleep: async () => {}, pollMs: 0 });
+    expect(state("gaps")).toBe("0");
+    expect(db.prepare("SELECT COUNT(*) FROM blocks WHERE number BETWEEN 990 AND 994").pluck().get()).toBe(5);
+    expect(state("indexed_through")).toBe("1000");
   });
 
   it("a wrong chain is still refused, not retried", async () => {

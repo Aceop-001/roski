@@ -68,6 +68,7 @@ export function commitBatch(db: Database.Database, data: BatchData, o: { now: nu
       const pruned = db.prepare("SELECT DISTINCT to_addr FROM txs WHERE block_number < ? AND to_addr IS NOT NULL").pluck().all(ws) as string[];
       db.prepare("DELETE FROM blocks WHERE number < ?").run(ws);    // cascades to txs
       touched.push(...pruned);
+      if (db.prepare("DELETE FROM gaps WHERE to_block < ?").run(ws).changes > 0) recountGaps(db);   // aged out of the window
     }
     recompute(db, touched, ws, o.now);                              // 4. recompute against the (new) window
   })();
@@ -79,5 +80,53 @@ export function commitGap(db: Database.Database, from: number, to: number, reaso
     db.prepare("INSERT INTO gaps(from_block,to_block,reason,created_at) VALUES (?,?,?,?)").run(from, to, reason, o.now);
     db.prepare(setStateSql).run("gaps", String(db.prepare("SELECT COUNT(*) FROM gaps").pluck().get()));
     db.prepare(setStateSql).run("indexed_through", String(to));
+  })();
+}
+
+function recountGaps(db: Database.Database) {
+  db.prepare(setStateSql).run("gaps", String(db.prepare("SELECT COUNT(*) FROM gaps").pluck().get()));
+}
+
+/**
+ * Fill a recorded gap with its blocks, fetched again later. Only if they join up with the stored neighbours on both
+ * sides (parent hashes match); otherwise nothing is written and false is returned. The checkpoint and the window are
+ * not touched: the frontier has already passed this range.
+ */
+export function fillGap(db: Database.Database, gapId: number, data: BatchData, o: { now: number }): boolean {
+  const insBlock = db.prepare("INSERT OR IGNORE INTO blocks(number,hash,parent_hash,timestamp,tx_count,indexed_at) VALUES (?,?,?,?,?,?)");
+  const insTx = db.prepare("INSERT OR IGNORE INTO txs(hash,block_number,tx_index,from_addr,to_addr,status,value_wei) VALUES (?,?,?,?,?,NULL,?)");
+  const upCreation = db.prepare(`INSERT INTO contracts(address, origin, creator, creation_tx, creation_block, creation_status,
+      first_seen_block, updated_at) VALUES (@address, 'indexer', @creator, @tx, @block, 'confirmed', @block, @now)
+    ON CONFLICT(address) DO UPDATE SET
+      origin = CASE WHEN contracts.origin = 'seed_explorer' THEN 'both' ELSE contracts.origin END,
+      creator = excluded.creator, creation_tx = excluded.creation_tx, creation_block = excluded.creation_block,
+      creation_status = 'confirmed', first_seen_block = COALESCE(contracts.first_seen_block, excluded.first_seen_block),
+      updated_at = excluded.updated_at`);
+  return db.transaction(() => {
+    const gap = db.prepare("SELECT from_block, to_block FROM gaps WHERE id = ?").get(gapId) as { from_block: number; to_block: number } | undefined;
+    if (!gap || data.blocks.length !== gap.to_block - gap.from_block + 1 || data.blocks[0]!.number !== gap.from_block) return false;
+    const hashAt = db.prepare("SELECT hash FROM blocks WHERE number = ?").pluck();
+    const parentAt = db.prepare("SELECT parent_hash FROM blocks WHERE number = ?").pluck();
+    let prev = hashAt.get(gap.from_block - 1) as string | undefined;
+    for (const b of data.blocks) {
+      if (prev !== undefined && b.parentHash !== prev) return false;
+      prev = b.hash;
+    }
+    const nextParent = parentAt.get(gap.to_block + 1) as string | undefined;
+    if (nextParent !== undefined && nextParent !== prev) return false;
+    const touched: string[] = [];
+    for (const b of data.blocks) {
+      insBlock.run(b.number, b.hash, b.parentHash, b.timestamp, b.txs.length, o.now);
+      for (const t of b.txs) { insTx.run(t.hash, b.number, t.index, t.from, t.to, t.value); if (t.to) touched.push(t.to); }
+    }
+    for (const c of data.creations) {
+      upCreation.run({ address: c.address, creator: c.creator, tx: c.txHash, block: c.block, now: o.now });
+      db.prepare("UPDATE txs SET created_contract = ? WHERE hash = ?").run(c.address, c.txHash);
+      touched.push(c.address);
+    }
+    db.prepare("DELETE FROM gaps WHERE id = ?").run(gapId);
+    recountGaps(db);
+    recompute(db, touched, windowStartOf(db), o.now);
+    return true;
   })();
 }
