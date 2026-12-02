@@ -14,7 +14,7 @@ const hex = (n: number) => "0x" + n.toString(16);
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 const STALL_MS = 10 * 60_000;                                 // watchdog: no progress this long while > 500 behind
-const RETRIES = 10;                                           // boot / head-poll attempts (backoff 1 s … 30 s, ≈ 4 min)
+const RETRY_CAP_MS = 60_000;                                  // boot / head-poll backoff: 1 s, 2 s, 4 s … then every 60 s
 
 /** Watchdog decision: behind by more than 500 blocks and no committed progress for 10 minutes. */
 export const isStalled = (s: { lag: number; lastProgressAt: number; now: number }) =>
@@ -41,14 +41,17 @@ export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
                                    o: { rpc?: Rpc; log?: (m: string) => void; stop?: () => boolean; pollMs?: number;
                                         sleep?: (ms: number) => Promise<void>; now?: () => number; onFatal?: () => void } = {}) {
   const rpc = o.rpc ?? createRpc(cfg.rpcUrl), log = o.log ?? console.log, stop = o.stop ?? (() => false);
-  const sleep = o.sleep ?? wait, now = o.now ?? Date.now, onFatal = o.onFatal ?? (() => process.exit(1));
-  /** A 502 from the QIE gateway must not kill the process (Railway 2026-11-29 03:48): bounded retry, then throw. */
+  const sleep = o.sleep ?? wait, now = o.now ?? Date.now;
+  /**
+   * An unreachable RPC must never kill the process: the API shares it and keeps serving what is indexed. It used to
+   * give up after 10 tries (≈ 4 min), and on 2026-12-02 an expired TLS certificate on the QIE endpoint took the API down
+   * for 12 h. Now it retries for as long as it takes, backing off to once a minute.
+   */
   const retrying = async <T>(what: string, f: () => Promise<T>): Promise<T> => {
     for (let attempt = 1; ; attempt++) {
       try { return await f(); } catch (e) {
-        if (attempt >= RETRIES) throw e;
-        const ms = Math.min(1000 * 2 ** (attempt - 1), 30_000);
-        log(`indexer: ${what} failed (${attempt}/${RETRIES}): ${(e as Error).message} — retrying in ${ms / 1000} s`);
+        const ms = Math.min(1000 * 2 ** (attempt - 1), RETRY_CAP_MS);
+        log(`indexer: ${what} failed (attempt ${attempt}): ${(e as Error).message} — retrying in ${ms / 1000} s`);
         await sleep(ms);
       }
     }
@@ -100,8 +103,11 @@ export async function startIndexer(db: Database.Database, cfg: IndexerConfig,
     const through = Number(get("indexed_through") ?? -1);
     if (through > progressMark) { progressMark = through; lastProgressAt = now(); }
     if (isStalled({ lag: head - through, lastProgressAt, now: now() })) {
-      log(`FATAL indexer_stalled: indexed_through ${through}, head ${head}, no progress for ${Math.round((now() - lastProgressAt) / 60_000)} min — exiting so the host restarts the process`);
-      onFatal(); return;
+      // Exiting used to take the API down with it, and the host stops restarting after a few crashes (2026-12-02).
+      // Stay up: the API keeps serving, /health reports degraded, and the loop keeps trying.
+      log(`indexer_stalled: indexed_through ${through}, head ${head}, no progress for ${Math.round((now() - lastProgressAt) / 60_000)} min — staying up and retrying`);
+      if (o.onFatal) { o.onFatal(); return; }
+      lastProgressAt = now();
     }
     await sleep(o.pollMs ?? 3000);
   }

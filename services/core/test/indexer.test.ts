@@ -436,6 +436,14 @@ describe("indexer survives transient RPC failures (mainnet push T1)", () => {
     expect(n).toBeGreaterThanOrEqual(3);                     // boot + failed poll + retried poll
   });
 
+  it("keeps retrying for as long as the RPC is down, backing off to 60 s, then boots (Railway 2026-12-02: expired TLS cert, 12 h)", async () => {
+    const rpc = flaky({ eth_chainId: 25 }), slept: number[] = [];
+    await startIndexer(db, cfg, { rpc, log: () => {}, stop: () => true, sleep: async (ms) => { slept.push(ms); } });
+    expect(state("chain_id")).toBe("1990");                  // never gave up
+    expect(slept.length).toBe(25);
+    expect(Math.max(...slept)).toBe(60_000);                 // capped
+  });
+
   it("a wrong chain is still refused, not retried", async () => {
     const rpc = { call: async () => "0x7bf", batch: async () => [] } as any;
     await expect(startIndexer(db, cfg, { rpc, log: () => {}, stop: () => true, sleep: async () => {} })).rejects.toThrow(/expected 1990/);

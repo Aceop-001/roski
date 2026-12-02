@@ -640,3 +640,12 @@ latency ranking. The indexer stays on one endpoint so its head never steps backw
 every internal click. A root loading.tsx was tried and dropped: it hid page content from clients without JavaScript
 and turned malformed-address 404s into 200s; middleware now returns a real 404 for malformed addresses on all four
 address pages. The search and scan inputs read the box itself on submit and work as plain GET forms before hydration.
+
+## D-043 — An unreachable RPC never takes the API down (2026-12-02 incident)
+At 04:23 UTC the QIE endpoint the indexer used served an expired TLS certificate. The indexer gave up after 10
+boot attempts (about 4 min) and exited; the API shares the process, so it went down too, and Railway (restart policy
+ON_FAILURE, max 10) stopped restarting it. The API returned 502 for about 12.5 h until a manual restart at 17:03.
+Now: the indexer retries for as long as it takes (backoff to once a minute); the stall watchdog logs instead of
+exiting; main.ts restarts a stopped indexer after 60 s without touching the API; the indexer and syncs use the
+configured endpoint first and fail over to the other QIE endpoints (`createMultiRpc(..., { sticky: true })`); Railway
+restart policy is ALWAYS. Verified locally with a dead primary endpoint: API up at once, indexer kept going on rpc5.

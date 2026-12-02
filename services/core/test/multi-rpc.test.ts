@@ -63,4 +63,17 @@ describe("createMultiRpc", () => {
     await rpc.call("x", []); await rpc.call("x", []);
     expect(rpc.endpoints().map((e) => [e.url, e.ms])).toEqual([["b", 200], ["a", 400]]);
   });
+
+  it("sticky mode stays on the primary, fails over when it fails, and stays on the endpoint that works", async () => {
+    const t = setup({ a: { ms: 900 }, b: { ms: 100 }, c: { ms: 50 } });
+    const rpc = createMultiRpc(["a", "b", "c"], { fetchImpl: t.fetchImpl, now: t.now, sticky: true });
+    for (let i = 0; i < 3; i++) expect(await rpc.call("x", [])).toBe("a");   // the primary, even though slower
+    t.spec.a!.fail = true;
+    expect(await rpc.call("x", [])).toBe("b");                               // fails over in the same call
+    t.spec.a!.fail = false;
+    t.hits.length = 0;
+    expect(await rpc.call("x", [])).toBe("b");                               // and stays there
+    expect(t.hits).toEqual(["b"]);
+  });
 });
+
